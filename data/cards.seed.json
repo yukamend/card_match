@@ -1,0 +1,1694 @@
+[
+  {
+    "id": "card_gnosis_pay",
+    "slug": "gnosis-pay",
+    "name": "Gnosis Pay",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Crypto card product from Gnosis Pay.",
+      "shortDescription": "Draft shell for a Gnosis Pay card offering. Product details require verification from official sources.",
+      "bestFor": "Users researching Gnosis Pay",
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Gnosis",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://gnosispay.com/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://gnosispay.com/",
+      "terms": "https://gnosispay.com/legal",
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "mint",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Gnosis Pay official site",
+          "url": "https://gnosispay.com/"
+        }
+      ],
+      "notes": [
+        "Verify supported assets, regions, and program terms on official Gnosis Pay pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify supported assets, regions, and program terms on official Gnosis Pay pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://gnosispay.com/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_redotpay",
+    "slug": "redotpay",
+    "name": "RedotPay",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Crypto payment card from RedotPay.",
+      "shortDescription": "Draft shell for RedotPay card products. Regional availability and funding methods need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "RedotPay",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://www.redotpay.com/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://www.redotpay.com/",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "orange",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "RedotPay official site",
+          "url": "https://www.redotpay.com/"
+        }
+      ],
+      "notes": [
+        "Verify card availability, supported assets, and top-up methods on RedotPay official pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify card availability, supported assets, and top-up methods on RedotPay official pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://www.redotpay.com/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_crypto_com",
+    "slug": "crypto-com-card",
+    "name": "Crypto.com Card",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card program from Crypto.com.",
+      "shortDescription": "Draft shell for Crypto.com card tiers and benefits. Tier-specific fees and rewards require verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Crypto.com",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://crypto.com/cards",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://crypto.com/cards",
+      "terms": "https://crypto.com/document/crypto_com_card",
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "navy",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Crypto.com Card official site",
+          "url": "https://crypto.com/cards"
+        }
+      ],
+      "notes": [
+        "Verify tier names, staking requirements, and regional benefits on Crypto.com official card pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify tier names, staking requirements, and regional benefits on Crypto.com official card pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "unverified_tier",
+        "name": "Tier structure unverified",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://crypto.com/cards",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_nexo",
+    "slug": "nexo-card",
+    "name": "Nexo Card",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card product from Nexo.",
+      "shortDescription": "Draft shell for Nexo Card. Debit/credit modes, collateral rules, and rewards need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Nexo",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://nexo.com/nexo-card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://nexo.com/nexo-card",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "blue",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Nexo Card official site",
+          "url": "https://nexo.com/nexo-card"
+        }
+      ],
+      "notes": [
+        "Verify spending modes, eligibility, and rewards on Nexo official card pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify spending modes, eligibility, and rewards on Nexo official card pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://nexo.com/nexo-card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_wirex",
+    "slug": "wirex-card",
+    "name": "Wirex",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card linked to a Wirex account.",
+      "shortDescription": "Draft shell for Wirex card products. Current network, fees, and availability require verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Wirex",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://wirexapp.com/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://wirexapp.com/card",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "purple",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Wirex official site",
+          "url": "https://wirexapp.com/card"
+        }
+      ],
+      "notes": [
+        "Verify current card status, supported regions, and rewards on Wirex official pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify current card status, supported regions, and rewards on Wirex official pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://wirexapp.com/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_bitpanda",
+    "slug": "bitpanda-card",
+    "name": "Bitpanda Card",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card for Bitpanda account customers.",
+      "shortDescription": "Draft shell for Bitpanda Card. Country eligibility and supported spending assets need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Bitpanda",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://www.bitpanda.com/en/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://www.bitpanda.com/en/card",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "mint",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Bitpanda Card official site",
+          "url": "https://www.bitpanda.com/en/card"
+        }
+      ],
+      "notes": [
+        "Verify European eligibility and supported assets on Bitpanda official card pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify European eligibility and supported assets on Bitpanda official card pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://www.bitpanda.com/en/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_bybit",
+    "slug": "bybit-card",
+    "name": "Bybit Card",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card product from Bybit.",
+      "shortDescription": "Draft shell for Bybit Card. Regional availability and conversion rules require verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Bybit",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://www.bybit.com/cards",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://www.bybit.com/cards",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "orange",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Bybit Card official site",
+          "url": "https://www.bybit.com/cards"
+        }
+      ],
+      "notes": [
+        "Verify regional availability and funding sources on Bybit official card pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify regional availability and funding sources on Bybit official card pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://www.bybit.com/cards",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_coinbase",
+    "slug": "coinbase-card",
+    "name": "Coinbase Card",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card for eligible Coinbase customers.",
+      "shortDescription": "Draft shell for Coinbase Card. Supported regions, assets, and rewards need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Coinbase",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://www.coinbase.com/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://www.coinbase.com/card",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "blue",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Coinbase Card official site",
+          "url": "https://www.coinbase.com/card"
+        }
+      ],
+      "notes": [
+        "Verify availability and supported spending assets on Coinbase official card pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify availability and supported spending assets on Coinbase official card pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://www.coinbase.com/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_metamask",
+    "slug": "metamask-card",
+    "name": "MetaMask Card",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Card product from MetaMask.",
+      "shortDescription": "Draft shell for MetaMask Card. Rollout geography, wallet requirements, and assets need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "MetaMask",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://metamask.io/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://metamask.io/card",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "orange",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "MetaMask Card official site",
+          "url": "https://metamask.io/card"
+        }
+      ],
+      "notes": [
+        "Verify supported regions, assets, and wallet setup on MetaMask official card pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify supported regions, assets, and wallet setup on MetaMask official card pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://metamask.io/card",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_etherfi_cash",
+    "slug": "etherfi-cash",
+    "name": "Ether.fi Cash",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Cash and card product from ether.fi.",
+      "shortDescription": "Draft shell for Ether.fi Cash. Product type, collateral requirements, and plan terms need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Ether.fi",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://www.ether.fi/cash",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://www.ether.fi/cash",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "purple",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Ether.fi Cash official site",
+          "url": "https://www.ether.fi/cash"
+        }
+      ],
+      "notes": [
+        "Verify product structure, collateral rules, and geography on ether.fi official pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify product structure, collateral rules, and geography on ether.fi official pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://www.ether.fi/cash",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_plutus",
+    "slug": "plutus",
+    "name": "Plutus",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Crypto rewards card from Plutus.",
+      "shortDescription": "Draft shell for Plutus card products. Perks, staking rules, and availability require verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Plutus",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://plutus.it/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://plutus.it/",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "navy",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Plutus official site",
+          "url": "https://plutus.it/"
+        }
+      ],
+      "notes": [
+        "Verify current card tiers, PLU requirements, and regional availability on Plutus official pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify current card tiers, PLU requirements, and regional availability on Plutus official pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://plutus.it/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  },
+  {
+    "id": "card_oobit",
+    "slug": "oobit",
+    "name": "Oobit",
+    "status": "draft",
+    "positioning": {
+      "tagline": "Crypto spending card from Oobit.",
+      "shortDescription": "Draft shell for Oobit card products. Supported regions, assets, and fees need verification.",
+      "bestFor": null,
+      "warnings": [
+        "Draft seed record. Verify availability, fees, and benefits before publishing."
+      ],
+      "needsVerification": true
+    },
+    "basics": {
+      "issuer": "Oobit",
+      "network": null,
+      "type": "unknown",
+      "custodyModel": "unknown",
+      "fundingModel": "unknown",
+      "needsVerification": true
+    },
+    "availability": {
+      "countries": [],
+      "regions": [],
+      "exclusions": [],
+      "blocksUSPersons": null,
+      "sourceUrl": "https://oobit.com/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    },
+    "compatibility": {
+      "supportedAssets": [],
+      "supportedChains": [],
+      "needsVerification": true
+    },
+    "fees": {
+      "monthly": null,
+      "issuance": null,
+      "annual": null,
+      "foreignExchange": null,
+      "cryptoConversion": null,
+      "spending": null,
+      "atm": null,
+      "atmNote": "Unknown / needs verification",
+      "needsVerification": true
+    },
+    "features": {
+      "applePay": null,
+      "googlePay": null,
+      "physicalCard": null,
+      "virtualCard": null,
+      "atmWithdrawals": null,
+      "lockupRequired": null,
+      "needsVerification": true
+    },
+    "rewards": {
+      "summary": "Unknown / needs verification",
+      "rate": null,
+      "token": null,
+      "cap": null,
+      "notes": [],
+      "needsVerification": true
+    },
+    "links": {
+      "website": "https://oobit.com/",
+      "terms": null,
+      "fees": null,
+      "eligibility": null,
+      "rewards": null,
+      "referral": null,
+      "needsVerification": true
+    },
+    "editorial": {
+      "featured": false,
+      "color": "mint",
+      "reviewedAt": null,
+      "sourceQuality": "unknown",
+      "sources": [
+        {
+          "label": "Oobit official site",
+          "url": "https://oobit.com/"
+        }
+      ],
+      "notes": [
+        "Verify availability, supported assets, and fee pages on Oobit official pages."
+      ],
+      "criticalFieldsComplete": false,
+      "publicNotes": [
+        "Verify availability, supported assets, and fee pages on Oobit official pages."
+      ],
+      "needsVerification": true
+    },
+    "tiers": [
+      {
+        "id": "standard",
+        "name": "Standard tier (unverified)",
+        "level": "entry",
+        "networkTier": "Unknown",
+        "monthlyFee": null,
+        "issuanceFee": null,
+        "requiresTokenLockup": "unknown",
+        "requiresSubscription": "unknown",
+        "lockupAmountNote": null,
+        "minBalanceNote": null,
+        "physicalCardMaterial": "unknown",
+        "metalCardAvailable": "unknown",
+        "metalCardIncluded": "unknown",
+        "metalCardExtraIssuanceFee": null,
+        "metalCardRequirementNote": "Unknown / needs verification",
+        "metalCardReplacementFeeNote": null,
+        "cashbackBasePercent": null,
+        "cashbackCapNote": null,
+        "rewards": [
+          {
+            "category": "general_cashback",
+            "cashbackPercent": null,
+            "capNote": null,
+            "conditionsNote": "Unknown / needs verification",
+            "needsVerification": true
+          }
+        ],
+        "sourceUrl": null,
+        "lastVerified": null,
+        "confidence": null,
+        "needsVerification": true
+      }
+    ],
+    "topUp": {
+      "methods": [],
+      "supportedCurrencies": [],
+      "supportedStablecoins": [],
+      "supportedTopUpChains": [],
+      "notes": "Unknown / needs verification",
+      "sourceUrl": "https://oobit.com/",
+      "lastVerified": null,
+      "confidence": null,
+      "needsVerification": true
+    }
+  }
+]

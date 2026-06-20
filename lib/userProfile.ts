@@ -1,0 +1,48 @@
+import type { UserProfile } from "@/lib/types";
+
+export function createEmptyUserProfile(): UserProfile {
+  return {
+    useCases: [],
+    assets: [],
+    chains: [],
+    topUpMethods: [],
+    priorities: [],
+    rewardPreferences: [],
+    requiredFeatures: [],
+    skippedQuestions: [],
+  };
+}
+
+export function normalizeUserProfile(value: unknown): UserProfile {
+  const empty = createEmptyUserProfile();
+  if (typeof value !== "object" || value === null || Array.isArray(value)) return empty;
+
+  const candidate = value as Partial<UserProfile>;
+  return {
+    ...candidate,
+    useCases: Array.isArray(candidate.useCases) ? candidate.useCases : [],
+    assets: Array.isArray(candidate.assets) ? candidate.assets : [],
+    chains: Array.isArray(candidate.chains) ? candidate.chains : [],
+    topUpMethods: Array.isArray(candidate.topUpMethods) ? candidate.topUpMethods : [],
+    priorities: Array.isArray(candidate.priorities) ? candidate.priorities : [],
+    rewardPreferences: Array.isArray(candidate.rewardPreferences) ? candidate.rewardPreferences : [],
+    requiredFeatures: Array.isArray(candidate.requiredFeatures) ? candidate.requiredFeatures : [],
+    skippedQuestions: Array.isArray(candidate.skippedQuestions) ? candidate.skippedQuestions : [],
+  };
+}
+
+export function hasUserProfileAnswers(profile: UserProfile): boolean {
+  return Boolean(
+    profile.country
+    || profile.usPerson !== undefined
+    || profile.monthlySpendBand
+    || profile.lockupTolerance
+    || profile.custodyPreference
+    || profile.useCases.length
+    || profile.assets.length
+    || profile.chains.length
+    || profile.topUpMethods.length
+    || profile.priorities.length
+    || profile.rewardPreferences.length,
+  );
+}

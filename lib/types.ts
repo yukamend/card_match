@@ -40,10 +40,12 @@ export interface UserProfile {
   topUpMethods: TopUpMethod[];
   priorities: string[];
   rewardPreferences: RewardPreference[];
+  rewardImportance?: number;
   preferredTier?: PreferredTier;
   tierTolerance?: TierTolerance;
   lockupTolerance?: "yes" | "maybe" | "no";
   custodyPreference?: "provider_custody_ok" | "prefer_self_custody" | "depends";
+  custodyPreferenceLevel?: number;
   requiredFeatures: string[];
   skippedQuestions: string[];
 }
@@ -139,6 +141,51 @@ export interface CardTierReward extends VerificationFlag {
   conditionsNote: string | null;
 }
 
+export type CashbackCategory =
+  | "general" | "travel" | "airlines" | "hotels" | "ai_software"
+  | "subscriptions" | "dining" | "groceries" | "online_shopping"
+  | "atm" | "other";
+
+export type CashbackPeriod =
+  | "transaction" | "daily" | "weekly" | "monthly" | "annual"
+  | "lifetime" | "unknown";
+
+export type CashbackRewardAsset =
+  | "fiat" | "stablecoin" | "card_token" | "platform_token" | "points"
+  | "miles" | "crypto" | "other" | "unknown";
+
+export interface CashbackBand extends VerificationFlag {
+  id: string;
+  label: string;
+  cashbackPercent: number | null;
+  appliesFromSpend: number | null;
+  appliesToSpend: number | null;
+  spendCurrency: string | null;
+  period: CashbackPeriod;
+  capAmount: number | null;
+  capCurrency: string | null;
+  capPeriod: CashbackPeriod;
+  conditionsNote: string | null;
+}
+
+export interface CashbackProgram extends VerificationFlag {
+  id: string;
+  name: string;
+  category: CashbackCategory;
+  rewardAsset: CashbackRewardAsset;
+  rewardAssetSymbol: string | null;
+  isDefault: boolean;
+  merchantCategoryNote: string | null;
+  eligibleSpendNote: string | null;
+  exclusionNote: string | null;
+  bands: CashbackBand[];
+  capNote: string | null;
+  conditionsNote: string | null;
+  sourceUrl: string | null;
+  lastVerified: string | null;
+  confidence: "high" | "medium" | "low" | "unknown";
+}
+
 export interface CardTier extends VerificationFlag {
   id: string;
   name: string;
@@ -165,9 +212,13 @@ export interface CardTier extends VerificationFlag {
   metalCardExtraIssuanceFee?: number | null;
   metalCardRequirementNote?: string | null;
   metalCardReplacementFeeNote?: string | null;
+  /** @legacy Prefer cashbackPrograms. */
   cashbackBasePercent: number | null;
+  /** @legacy Prefer cashbackPrograms. */
   cashbackCapNote: string | null;
+  /** @legacy Prefer cashbackPrograms. */
   rewards: CardTierReward[];
+  cashbackPrograms: CashbackProgram[];
   sourceUrl?: string | null;
   lastVerified?: string | null;
   confidence?: number | null;
@@ -230,10 +281,3 @@ export interface ExclusionReason {
   category: string;
   reason: string;
 }
-
-export type MatchResult = {
-  card: CryptoCard;
-  score: number;
-  reasons: string[];
-  excludedReason?: string;
-};

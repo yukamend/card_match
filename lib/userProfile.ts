@@ -1,4 +1,5 @@
 import type { UserProfile } from "@/lib/types";
+import { custodyLevelFromPreference } from "@/lib/profileMappings";
 
 export function createEmptyUserProfile(): UserProfile {
   return {
@@ -18,6 +19,7 @@ export function normalizeUserProfile(value: unknown): UserProfile {
   if (typeof value !== "object" || value === null || Array.isArray(value)) return empty;
 
   const candidate = value as Partial<UserProfile>;
+  const legacyCustodyLevel = custodyLevelFromPreference(candidate.custodyPreference);
   return {
     ...candidate,
     useCases: Array.isArray(candidate.useCases) ? candidate.useCases : [],
@@ -28,6 +30,9 @@ export function normalizeUserProfile(value: unknown): UserProfile {
     rewardPreferences: Array.isArray(candidate.rewardPreferences) ? candidate.rewardPreferences : [],
     requiredFeatures: Array.isArray(candidate.requiredFeatures) ? candidate.requiredFeatures : [],
     skippedQuestions: Array.isArray(candidate.skippedQuestions) ? candidate.skippedQuestions : [],
+    custodyPreferenceLevel: typeof candidate.custodyPreferenceLevel === "number"
+      ? Math.max(0, Math.min(4, Math.round(candidate.custodyPreferenceLevel)))
+      : legacyCustodyLevel,
   };
 }
 
@@ -38,6 +43,7 @@ export function hasUserProfileAnswers(profile: UserProfile): boolean {
     || profile.monthlySpendBand
     || profile.lockupTolerance
     || profile.custodyPreference
+    || profile.custodyPreferenceLevel !== undefined
     || profile.useCases.length
     || profile.assets.length
     || profile.chains.length

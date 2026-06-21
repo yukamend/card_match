@@ -11,6 +11,7 @@ import { formatNetworkTier, formatRewardCategory, formatTopUpMethods } from "@/l
 import { cn } from "@/lib/cn";
 import { getTierRequirementSummary, UNKNOWN_TIER_DATA } from "@/lib/tierRequirements";
 import type { CardTier } from "@/lib/types";
+import { CASHBACK_CATEGORY_LABELS } from "@/lib/cashback";
 
 export const dynamic = "force-dynamic";
 
@@ -56,13 +57,36 @@ function formatPercent(value: number | null) {
   return value === null ? UNKNOWN_VALUE : `${value}%`;
 }
 
+function CashbackPrograms({ tier }: { tier: CardTier }) {
+  if (!tier.cashbackPrograms.length) return <Card className="p-4 text-sm text-muted">Cashback data unknown / needs verification</Card>;
+  return <div className="grid gap-4">{tier.cashbackPrograms.map((program) => (
+    <Card key={program.id} className="overflow-hidden p-0">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[#fbfaf7] p-4">
+        <div><h4 className="font-semibold">{program.name}</h4><p className="mt-1 text-sm text-muted">{CASHBACK_CATEGORY_LABELS[program.category]} · Reward asset: {program.rewardAssetSymbol ?? program.rewardAsset.replaceAll("_", " ")}</p></div>
+        {program.needsVerification ? <Badge className="border-[#e4c99f] bg-[#fff4e2] text-[#704711]">Needs verification</Badge> : null}
+      </div>
+      <div className="grid gap-2 p-4 text-sm text-muted">
+        <p><span className="font-semibold text-ink">Merchant categories:</span> {formatText(program.merchantCategoryNote)}</p>
+        <p><span className="font-semibold text-ink">Eligible spend:</span> {formatText(program.eligibleSpendNote)}</p>
+        <p><span className="font-semibold text-ink">Exclusions:</span> {formatText(program.exclusionNote)}</p>
+      </div>
+      {program.bands.length ? <div className="overflow-x-auto border-y border-line"><table className="min-w-[820px] w-full text-left text-xs"><thead className="bg-canvas text-muted"><tr>{["Band", "Cashback", "Spend from", "Spend to", "Period", "Cap", "Conditions"].map((label) => <th key={label} className="px-3 py-2 font-semibold">{label}</th>)}</tr></thead><tbody>{program.bands.map((band) => <tr key={band.id} className="border-t border-line"><td className="px-3 py-3 font-semibold">{band.label}</td><td className="px-3 py-3">{formatPercent(band.cashbackPercent)}</td><td className="px-3 py-3">{band.appliesFromSpend === null ? UNKNOWN_VALUE : `${band.appliesFromSpend} ${band.spendCurrency ?? ""}`}</td><td className="px-3 py-3">{band.appliesToSpend === null ? "No stated limit" : `${band.appliesToSpend} ${band.spendCurrency ?? ""}`}</td><td className="px-3 py-3 capitalize">{band.period}</td><td className="px-3 py-3">{band.capAmount === null ? UNKNOWN_VALUE : `${band.capAmount} ${band.capCurrency ?? ""} / ${band.capPeriod}`}</td><td className="px-3 py-3">{formatText(band.conditionsNote)}</td></tr>)}</tbody></table></div> : <p className="border-y border-line p-4 text-sm text-muted">No cashback bands listed / needs verification</p>}
+      <div className="grid gap-2 p-4 text-sm text-muted sm:grid-cols-2">
+        <p><span className="font-semibold text-ink">Cap:</span> {formatText(program.capNote)}</p><p><span className="font-semibold text-ink">Conditions:</span> {formatText(program.conditionsNote)}</p>
+        <p><span className="font-semibold text-ink">Confidence:</span> <span className="capitalize">{program.confidence}</span></p><p><span className="font-semibold text-ink">Last verified:</span> {formatText(program.lastVerified)}</p>
+        <p className="sm:col-span-2"><span className="font-semibold text-ink">Source:</span> <SourceLink href={program.sourceUrl} label="Open reward source" /></p>
+      </div>
+    </Card>
+  ))}</div>;
+}
+
 function TierPanel({ tier, availabilityNeedsVerification }: { tier: CardTier; availabilityNeedsVerification: boolean }) {
   const caveats = [
     tier.monthlyFee === null ? "Monthly fee needs verification." : null,
     tier.issuanceFee === null ? "Issuance fee needs verification." : null,
     tier.requiresTokenLockup === "unknown" ? "Token lockup requirement needs verification." : null,
     tier.requiresSubscription === "unknown" ? "Subscription requirement needs verification." : null,
-    tier.cashbackCapNote === null && tier.rewards.length ? "Cashback cap needs verification." : null,
+    tier.cashbackPrograms.some((program) => program.capNote === null && program.bands.every((band) => band.capAmount === null)) ? "Cashback cap needs verification." : null,
     tier.rewards.some((reward) => reward.capNote === null || reward.conditionsNote === null) ? "Some reward caps or conditions need verification." : null,
     tier.needsVerification ? "This tier is marked as needing verification." : null,
     availabilityNeedsVerification ? "Tier availability or benefits may vary by region." : null,
@@ -116,6 +140,11 @@ function TierPanel({ tier, availabilityNeedsVerification }: { tier: CardTier; av
             )) : <Card className="p-4 text-sm text-muted">{UNKNOWN_VALUE}</Card>}
           </div>
         </div>
+      </div>
+
+      <div>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Cashback programs</p>
+        <CashbackPrograms tier={tier} />
       </div>
 
       <Card className="border-[#e4c99f] bg-[#fff8ea] p-5">
@@ -221,6 +250,7 @@ export default async function CardDetailPage({ params, searchParams }: { params:
                       <Link
                         key={tier.id}
                         href={`/cards/${card.slug}?tier=${encodeURIComponent(tier.id)}`}
+                        scroll={false}
                         role="tab"
                         aria-selected={active}
                         className={cn(

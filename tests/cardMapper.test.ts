@@ -14,11 +14,22 @@ test("local cards preserve recommendation-critical fields through the Payload ma
     assert.deepEqual(result.availability.regions, source.availability.regions);
     assert.deepEqual(result.topUp.methods, source.topUp.methods);
     assert.deepEqual(result.tiers.map(({ id }) => id), source.tiers.map(({ id }) => id));
+    assert.deepEqual(result.tiers.map(({ cashbackPrograms }) => cashbackPrograms), source.tiers.map(({ cashbackPrograms }) => cashbackPrograms));
     assert.equal(
       new Set(result.editorial.sources.map(({ url }) => url)).size,
       result.editorial.sources.length,
     );
   }
+});
+
+test("Payload mapper creates a verification-marked cashback fallback from legacy rewards", () => {
+  const source = getAllLocalCards()[0];
+  const payloadData = mapCryptoCardToPayloadData(source);
+  payloadData.tiers[0].cashbackPrograms = [];
+  const result = mapPayloadCardToCryptoCard({ ...payloadData, id: source.id });
+
+  assert.ok(result.tiers[0].cashbackPrograms.length > 0);
+  assert.equal(result.tiers[0].cashbackPrograms[0].needsVerification, true);
 });
 
 test("Payload publication status is independent from lifecycle state", () => {

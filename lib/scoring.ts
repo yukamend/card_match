@@ -11,11 +11,8 @@ import type {
 } from "@/lib/types";
 import { createEmptyUserProfile } from "@/lib/userProfile";
 import { getTierRequirements } from "@/lib/tierRequirements";
-
-const COUNTRY_REGIONS: Record<string, string> = {
-  germany: "EU", "united kingdom": "UK", "united states": "US",
-  "hong kong": "APAC", singapore: "APAC", uae: "Other", other: "Other",
-};
+import { estimateCashbackForMonthlySpend, getMatchingCashbackPrograms, monthlySpendFromBand, selectedCashbackCategories } from "@/lib/cashback";
+import { canonicalChain, cashbackCategoriesForUseCases, effectiveCustodyLevel, regionForCountry, TIER_PREFERENCE_MAP } from "@/lib/profileMappings";
 
 const PRIORITY_VALUES: Record<string, string> = {
   "lowest fees": "lowest_fees", "highest cashback": "highest_cashback",
@@ -70,7 +67,7 @@ export function buildUserProfileFromAnswers(answers: unknown): UserProfile {
 
   if (typeof answers.country === "string") profile.country = answers.country;
   if (typeof answers.region === "string") profile.region = answers.region;
-  else if (profile.country) profile.region = COUNTRY_REGIONS[profile.country.toLowerCase()];
+  else if (profile.country) profile.region = regionForCountry(profile.country);
 
   if (typeof answers.usPerson === "boolean" || answers.usPerson === "unknown") profile.usPerson = answers.usPerson;
   else {
@@ -94,6 +91,7 @@ export function buildUserProfileFromAnswers(answers: unknown): UserProfile {
   profile.topUpMethods = mapValues(stringArray(answers.topUpMethods), TOP_UP_VALUES) as UserProfile["topUpMethods"];
   profile.priorities = mapValues(stringArray(answers.priorities), PRIORITY_VALUES);
   profile.rewardPreferences = mapValues(stringArray(answers.rewardPreferences), REWARD_VALUES) as UserProfile["rewardPreferences"];
+  if (typeof answers.rewardImportance === "number") profile.rewardImportance = clamp(answers.rewardImportance, 0, 5);
   profile.requiredFeatures = mapValues(stringArray(answers.requiredFeatures), PRIORITY_VALUES);
   profile.skippedQuestions = stringArray(answers.skippedQuestions);
 
@@ -103,6 +101,11 @@ export function buildUserProfileFromAnswers(answers: unknown): UserProfile {
   if (custody === "yes" || custody === "provider_custody_ok") profile.custodyPreference = "provider_custody_ok";
   if (custody === "prefer self-custody" || custody === "prefer_self_custody") profile.custodyPreference = "prefer_self_custody";
   if (custody === "depends") profile.custodyPreference = "depends";
+  if (typeof answers.custodyPreferenceLevel === "number") {
+    profile.custodyPreferenceLevel = clamp(Math.round(answers.custodyPreferenceLevel), 0, 4);
+  } else if (profile.custodyPreference === "provider_custody_ok") profile.custodyPreferenceLevel = 0;
+  else if (profile.custodyPreference === "depends") profile.custodyPreferenceLevel = 1;
+  else if (profile.custodyPreference === "prefer_self_custody") profile.custodyPreferenceLevel = 2;
 
   const tierChoice = normalizedChoice(answers.tierPreference);
   const preferredTier = normalizedChoice(answers.preferredTier);
@@ -113,13 +116,8 @@ export function buildUserProfileFromAnswers(answers: unknown): UserProfile {
   if (["free_only", "paid_ok", "lockup_ok", "subscription_ok", "no_preference"].includes(tolerance ?? "")) {
     profile.tierTolerance = tolerance as UserProfile["tierTolerance"];
   }
-  if (tierChoice) {
-    const tierMap: Record<string, [UserProfile["preferredTier"], UserProfile["tierTolerance"]]> = {
-      free_only: ["entry", "free_only"], paid_ok: ["mid", "paid_ok"], lockup_ok: ["premium", "lockup_ok"],
-      subscription_ok: ["premium", "subscription_ok"], highest_available: ["highest_available", "no_preference"],
-      no_preference: ["no_preference", "no_preference"],
-    };
-    if (tierMap[tierChoice]) [profile.preferredTier, profile.tierTolerance] = tierMap[tierChoice];
+  if (tierChoice && TIER_PREFERENCE_MAP[tierChoice]) {
+    [profile.preferredTier, profile.tierTolerance] = TIER_PREFERENCE_MAP[tierChoice];
   }
 
   return profile;
@@ -130,6 +128,20 @@ function includesIgnoreCase(values: string[], target: string | undefined): boole
   return values.some((value) => value.toLowerCase() === target.toLowerCase());
 }
 
+type LocationFit = { hasLocationData: boolean; blocked: boolean; supported: boolean };
+
+/** Single source of truth for whether a card is available to the user's location. */
+function evaluateLocation(user: UserProfile, card: CryptoCard): LocationFit {
+  const hasLocationData = card.availability.countries.length > 0 || card.availability.regions.length > 0;
+  const blocked = includesIgnoreCase(card.availability.exclusions, user.country)
+    || includesIgnoreCase(card.availability.exclusions, user.region);
+  const supported = !blocked && (
+    includesIgnoreCase(card.availability.countries, user.country)
+    || includesIgnoreCase(card.availability.regions, user.region)
+  );
+  return { hasLocationData, blocked, supported };
+}
+
 function requiresFeature(user: UserProfile, ...aliases: string[]): boolean {
   const required = new Set(user.requiredFeatures.map((feature) => feature.toLowerCase()));
   return aliases.some((alias) => required.has(alias.toLowerCase()));
@@ -137,21 +149,15 @@ function requiresFeature(user: UserProfile, ...aliases: string[]): boolean {
 
 function baseExclusions(user: UserProfile, card: CryptoCard): ExclusionReason[] {
   const reasons: ExclusionReason[] = [];
-  const hasLocationData = card.availability.countries.length > 0 || card.availability.regions.length > 0;
-  const locationBlocked = includesIgnoreCase(card.availability.exclusions, user.country)
-    || includesIgnoreCase(card.availability.exclusions, user.region);
-  const locationSupported = !locationBlocked && (
-    includesIgnoreCase(card.availability.countries, user.country)
-    || includesIgnoreCase(card.availability.regions, user.region)
-  );
+  const { hasLocationData, blocked: locationBlocked, supported: locationSupported } = evaluateLocation(user, card);
   if ((user.country || user.region) && (locationBlocked || hasLocationData) && !locationSupported) {
     reasons.push({ cardId: card.id, category: "eligibility", reason: "Card is not listed as available in the selected country or region." });
   }
   if (user.usPerson === true && card.availability.blocksUSPersons === true) {
     reasons.push({ cardId: card.id, category: "eligibility", reason: "Card does not accept US persons." });
   }
-  if (user.custodyPreference === "prefer_self_custody" && card.basics.custodyModel === "provider_custody") {
-    reasons.push({ cardId: card.id, category: "custody", reason: "Card uses provider custody, but the user requires self-custody." });
+  if (user.custodyPreferenceLevel === 4 && card.basics.custodyModel === "provider_custody") {
+    reasons.push({ cardId: card.id, category: "custody", reason: "Excluded because you selected self-custody only." });
   }
   if (requiresFeature(user, "physical_card") && card.features.physicalCard === false) {
     reasons.push({ cardId: card.id, category: "features", reason: "A physical card is required but not supported." });
@@ -231,6 +237,11 @@ function scoreBoolean(value: boolean | null, points: number, warnings: Set<strin
 }
 
 export function getBestRewardCategory(user: UserProfile, tier: CardTier | null): RewardCategory | null {
+  const program = getMatchingCashbackPrograms(tier, user)[0];
+  if (program) {
+    if (["travel", "airlines", "hotels"].includes(program.category)) return "airlines_travel";
+    return program.category === "general" ? "general_cashback" : program.category as RewardCategory;
+  }
   if (!tier?.rewards.length) return null;
   const specific = user.rewardPreferences.filter((value): value is RewardCategory => value !== "no_rewards_needed");
   const matched = specific.find((category) => tier.rewards.some((reward) => reward.category === category));
@@ -254,7 +265,12 @@ export function scoreTierForUser(user: UserProfile, card: CryptoCard, tier: Card
   const reasons: string[] = [];
   const warnings = new Set<string>();
   const rewardPreferences = user.rewardPreferences.filter((preference): preference is RewardCategory => preference !== "no_rewards_needed");
-  const matchedRewards = rewardPreferences.filter((preference) => tier.rewards.some((reward) => reward.category === preference));
+  const rewardsDeprioritized = user.rewardPreferences.includes("no_rewards_needed") || user.rewardImportance === 0;
+  const matchingPrograms = getMatchingCashbackPrograms(tier, user);
+  const matchedRewards = rewardPreferences.filter((preference) => matchingPrograms.some((program) =>
+    preference === "airlines_travel" ? ["travel", "airlines", "hotels"].includes(program.category)
+      : program.category === (preference === "general_cashback" ? "general" : preference),
+  ));
 
   if (tier.monthlyFee === 0) {
     tierScore += 18;
@@ -277,7 +293,7 @@ export function scoreTierForUser(user: UserProfile, card: CryptoCard, tier: Card
   } else if (tier.requiresTokenLockup === "unknown") {
     tierScore += 4;
     warnings.add("Token lockup requirement needs verification.");
-  } else if (user.tierTolerance === "lockup_ok") {
+  } else if (user.lockupTolerance === "yes" || user.lockupTolerance === "maybe") {
     tierScore += 9;
     reasons.push("Its token lockup is within your selected tolerance");
   } else {
@@ -306,16 +322,22 @@ export function scoreTierForUser(user: UserProfile, card: CryptoCard, tier: Card
     warnings.add("Network tier needs verification.");
   }
 
-  if (matchedRewards.length) {
+  if (matchingPrograms.length && !rewardsDeprioritized) {
     tierScore += Math.min(24, 14 + matchedRewards.length * 5);
-    if (matchedRewards.includes("airlines_travel")) reasons.push("Best match for airline/travel cashback");
-    if (matchedRewards.includes("ai_software")) reasons.push("Best match for AI/software cashback");
+    if (matchedRewards.includes("airlines_travel")) reasons.push("This tier matches your airline/travel cashback preference.");
+    if (matchedRewards.includes("ai_software")) reasons.push("This tier has category cashback for AI/software spend.");
     if (matchedRewards.includes("subscriptions")) reasons.push("Matches your subscription cashback preference");
     if (!matchedRewards.some((category) => ["airlines_travel", "ai_software", "subscriptions"].includes(category))) {
       reasons.push(`Matches ${matchedRewards[0].replaceAll("_", " ")} rewards`);
     }
-  } else if (!rewardPreferences.length || user.rewardPreferences.includes("no_rewards_needed")) {
-    tierScore += tier.rewards.some((reward) => reward.category === "general_cashback") ? 10 : 5;
+    if (matchingPrograms.some((program) => program.bands.some((band) => band.appliesToSpend !== null))) reasons.push("Cashback appears to reduce after a monthly spend threshold.");
+    if (matchingPrograms.some((program) => program.capNote || program.bands.some((band) => band.capAmount !== null))) warnings.add("This tier’s cashback cap may limit value at higher spend.");
+    if (matchingPrograms.some((program) => program.needsVerification || program.confidence === "unknown")) warnings.add("Cashback details need verification.");
+    const estimate = estimateCashbackForMonthlySpend({ monthlySpend: monthlySpendFromBand(user.monthlySpendBand), spendCurrency: null, programs: matchingPrograms, selectedCategories: selectedCashbackCategories(user) });
+    if (estimate.effectiveCashbackPercent !== null) tierScore += Math.min(6, estimate.effectiveCashbackPercent * 2);
+    estimate.warnings.forEach((warning) => warnings.add(warning));
+  } else if (!rewardPreferences.length || rewardsDeprioritized) {
+    tierScore += tier.cashbackPrograms.some((program) => program.category === "general" && program.isDefault) ? 10 : 5;
   } else {
     const hasStrongRewards = tier.cashbackBasePercent !== null
       || tier.rewards.some((reward) => reward.cashbackPercent !== null)
@@ -324,12 +346,9 @@ export function scoreTierForUser(user: UserProfile, card: CryptoCard, tier: Card
     if (hasStrongRewards) warnings.add("This tier has rewards, but they are a weak match for your selected categories.");
   }
 
-  const capsUnclear = Boolean(tier.rewards.length) && (
-    tier.cashbackCapNote === null
-    || tier.rewards.some((reward) => reward.capNote === null)
-  );
+  const capsUnclear = Boolean(tier.cashbackPrograms.length) && tier.cashbackPrograms.some((program) => program.capNote === null && program.bands.every((band) => band.capAmount === null));
   if (capsUnclear) warnings.add("Cashback cap needs verification.");
-  else if (tier.rewards.length) tierScore += 5;
+  else if (tier.cashbackPrograms.length) tierScore += 5;
 
   if (user.preferredTier === "entry" && tier.level === "entry") {
     tierScore += 12;
@@ -366,13 +385,32 @@ export function scoreTierForUser(user: UserProfile, card: CryptoCard, tier: Card
 
 function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | null): ScoreBreakdown {
   const priorities = new Set(user.priorities);
+  const useCases = new Set(user.useCases);
+  const wantsTravel = priorities.has("travel_friendly") || user.rewardPreferences.includes("airlines_travel") || useCases.has("travel");
   const reasons: string[] = [];
   const warnings = new Set<string>();
+  const custodyLevel = effectiveCustodyLevel(user);
+  let custodyAdjustment = 0;
+  if (custodyLevel === 0) {
+    reasons.push("Provider custody is fine for your profile, so custody model did not reduce the score.");
+  } else if (custodyLevel !== undefined && custodyLevel > 0) {
+    if (card.basics.custodyModel === "self_custody") {
+      custodyAdjustment = custodyLevel === 1 ? 0.5 : custodyLevel === 2 ? 2 : 4;
+      reasons.push("You selected self-custody as a preference, so this card received a custody-model boost.");
+    } else if (card.basics.custodyModel === "hybrid") {
+      custodyAdjustment = custodyLevel === 1 ? 0.25 : custodyLevel === 2 ? 1 : 2;
+      reasons.push("This card uses a hybrid custody model, which partially matches your custody preference.");
+    } else if (card.basics.custodyModel === "provider_custody") {
+      custodyAdjustment = custodyLevel === 2 ? -1 : custodyLevel >= 3 ? -3 : 0;
+      if (custodyLevel === 3) warnings.add("This card uses provider custody, while you strongly prefer self-custody.");
+    } else if (custodyLevel === 4) {
+      custodyAdjustment = -2;
+      warnings.add("Custody model needs verification.");
+    }
+  }
 
   let eligibility = 0;
-  const hasLocationData = card.availability.countries.length > 0 || card.availability.regions.length > 0;
-  const locationBlocked = includesIgnoreCase(card.availability.exclusions, user.country) || includesIgnoreCase(card.availability.exclusions, user.region);
-  const locationSupported = !locationBlocked && (includesIgnoreCase(card.availability.countries, user.country) || includesIgnoreCase(card.availability.regions, user.region));
+  const { hasLocationData, supported: locationSupported } = evaluateLocation(user, card);
   if (user.country || user.region) {
     if (locationSupported) { eligibility += 17; reasons.push("Available in the selected region"); }
     else if (!hasLocationData) { eligibility += 7; warnings.add("Regional availability needs verification."); }
@@ -382,7 +420,7 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
   else { eligibility += 4; warnings.add("US-person eligibility needs verification."); }
   eligibility = clamp(eligibility, 0, 25);
 
-  const noRewardsNeeded = user.rewardPreferences.includes("no_rewards_needed");
+  const noRewardsNeeded = user.rewardPreferences.includes("no_rewards_needed") || user.rewardImportance === 0;
   const costFactors = [
     tier ? numericFeeFactor(tier.monthlyFee) : textFeeFactor(card.fees.monthly),
     tier ? numericFeeFactor(tier.issuanceFee) : textFeeFactor(card.fees.issuance),
@@ -392,9 +430,9 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
   let cost = costFactors.reduce((sum, factor) => sum + factor, 0) / costFactors.length * 20;
   if (costFactors.some((factor) => factor === 0.35)) warnings.add("Tier or fee details need verification.");
   if (priorities.has("lowest_fees")) cost *= 1.25;
-  if (priorities.has("travel_friendly") || user.rewardPreferences.includes("airlines_travel")) {
-    cost += textFeeFactor(card.fees.foreignExchange) * 2;
-  }
+  if (wantsTravel) cost += textFeeFactor(card.fees.foreignExchange) * 2;
+  if (useCases.has("atm_withdrawals")) cost += textFeeFactor(card.fees.atm) * 1.5;
+  if (useCases.has("stablecoin_spending")) cost += textFeeFactor(card.fees.cryptoConversion) * 1.5;
   if (noRewardsNeeded) cost *= 1.15;
   if (user.preferredTier === "entry" && tier?.level === "entry") cost += 2;
   cost = clamp(cost, 0, 20);
@@ -409,7 +447,7 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
     reasons.push(`Supports ${topUpReason} top-up`);
     if (topUpMatch === "stablecoins") {
       const stableMatches = user.assets.filter((asset) => includesIgnoreCase(card.topUp.supportedStablecoins, asset)).length;
-      const chainMatches = user.chains.filter((chain) => includesIgnoreCase(card.topUp.supportedTopUpChains, chain)).length;
+      const chainMatches = user.chains.filter((chain) => card.topUp.supportedTopUpChains.some((supported) => canonicalChain(supported) === canonicalChain(chain))).length;
       topUpFit += Math.min(3, stableMatches + chainMatches);
     }
   } else if (card.topUp.needsVerification) {
@@ -419,16 +457,17 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
     topUpFit = 0;
     warnings.add("Only non-preferred top-up methods are available.");
   }
+  if (useCases.has("stablecoin_spending") && card.topUp.methods.includes("stablecoins")) topUpFit += 1.5;
   topUpFit = clamp(topUpFit, 0, 15);
 
   let assetChain = 0;
   const assetMatches = user.assets.filter((asset) => includesIgnoreCase(card.compatibility.supportedAssets, asset));
-  const chainMatches = user.chains.filter((chain) => includesIgnoreCase(card.compatibility.supportedChains, chain));
+  const chainMatches = user.chains.filter((chain) => card.compatibility.supportedChains.some((supported) => canonicalChain(supported) === canonicalChain(chain)));
   if (user.assets.length) { assetChain += assetMatches.length / user.assets.length * 7; if (assetMatches.length) reasons.push(`Supports ${assetMatches.slice(0, 2).join(" and ")}`); }
   else { assetChain += 3.5; warnings.add("No preferred assets were selected."); }
   if (user.chains.length) { assetChain += chainMatches.length / user.chains.length * 3; }
   else { assetChain += 1.5; warnings.add("No preferred chains were selected."); }
-  if (priorities.has("stablecoin_support")) assetChain += ["USDT", "USDC"].filter((asset) => includesIgnoreCase(card.compatibility.supportedAssets, asset)).length;
+  if (priorities.has("stablecoin_support") || useCases.has("stablecoin_spending")) assetChain += ["USDT", "USDC"].filter((asset) => includesIgnoreCase(card.compatibility.supportedAssets, asset)).length;
   assetChain = clamp(assetChain, 0, 10);
 
   let features = 0;
@@ -436,17 +475,22 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
   features += scoreBoolean(card.features.googlePay, 1, warnings, "Google Pay");
   features += scoreBoolean(card.features.physicalCard, 2, warnings, "Physical card");
   features += scoreBoolean(card.features.virtualCard, 1, warnings, "Virtual card");
-  if (priorities.has("travel_friendly") || user.rewardPreferences.includes("airlines_travel")) {
+  if (wantsTravel) {
     if (card.features.applePay === true) features += 1;
     if (card.features.physicalCard === true) features += 1;
     if (card.features.atmWithdrawals === true) features += 1;
     if (card.features.atmWithdrawals === null) warnings.add("ATM support needs verification for travel use.");
   }
+  if (useCases.has("atm_withdrawals")) {
+    if (card.features.atmWithdrawals === true) features += 2;
+    else if (card.features.atmWithdrawals === null) warnings.add("ATM support needs verification.");
+  }
+  if ((useCases.has("online_subscriptions") || useCases.has("business_expenses")) && card.features.virtualCard === true) features += 1;
   if (priorities.has("self_custody") && card.basics.custodyModel === "self_custody") { features += 2; reasons.push("Matches the self-custody priority"); }
   if (priorities.has("no_lockup") && (tier?.requiresTokenLockup === false || (!tier && card.features.lockupRequired === false))) features += 1;
   if (user.preferredTier === "premium" && tier && (tier.level === "premium" || tier.level === "elite")) features += 2;
   if (user.preferredTier === "highest_available" && tier && (tier.level === "premium" || tier.level === "elite")) features += 2;
-  if (tier?.requiresTokenLockup === true && user.tierTolerance !== "lockup_ok") { features -= 2; warnings.add(`${tier.name} requires a token lockup.`); }
+  if (tier?.requiresTokenLockup === true && user.lockupTolerance !== "yes" && user.lockupTolerance !== "maybe") { features -= 2; warnings.add(`${tier.name} requires a token lockup.`); }
   if (tier?.requiresTokenLockup === "unknown") warnings.add(`${tier.name} lockup requirement needs verification.`);
   if (tier?.requiresSubscription === true && user.tierTolerance !== "subscription_ok" && user.tierTolerance !== "paid_ok") { features -= 2; warnings.add(`${tier.name} requires a subscription.`); }
   if (tier?.requiresSubscription === "unknown") warnings.add(`${tier.name} subscription requirement needs verification.`);
@@ -455,23 +499,31 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
   let rewards = 0;
   const bestReward = getBestRewardCategory(user, tier);
   const rewardPrefs = user.rewardPreferences.filter((value): value is RewardCategory => value !== "no_rewards_needed");
+  const matchingPrograms = getMatchingCashbackPrograms(tier, user);
   if (noRewardsNeeded) rewards = 2;
-  else if (tier?.rewards.length) {
+  else if (tier?.cashbackPrograms.length) {
     if (rewardPrefs.length) {
-      const matched = rewardPrefs.filter((category) => tier.rewards.some((reward) => reward.category === category));
-      rewards = matched.length / rewardPrefs.length * 12;
-      if (matched.includes("airlines_travel")) rewards += 3;
-      if (matched.includes("ai_software") || matched.includes("subscriptions")) rewards += 2;
-      if (matched.length) reasons.push(`Reward match: ${matched[0].replaceAll("_", " ")}`);
-    } else if (tier.rewards.some((reward) => reward.category === "general_cashback")) rewards = 8;
+      rewards = matchingPrograms.length ? Math.min(12, 8 + matchingPrograms.length * 2) : 2;
+      if (matchingPrograms.some((program) => ["travel", "airlines", "hotels"].includes(program.category))) rewards += 3;
+      if (matchingPrograms.some((program) => ["ai_software", "subscriptions"].includes(program.category))) rewards += 2;
+      if (matchingPrograms.length) reasons.push(`Reward match: ${matchingPrograms[0].category.replaceAll("_", " ")}`);
+    } else if (tier.cashbackPrograms.some((program) => program.category === "general" && program.isDefault)) rewards = 8;
     else rewards = 4;
-    if (tier.cashbackBasePercent !== null || tier.rewards.some((reward) => reward.cashbackPercent !== null)) rewards += 2;
-    if (tier.rewards.some((reward) => reward.needsVerification)) warnings.add("Tier reward categories need verification.");
+    const estimate = estimateCashbackForMonthlySpend({ monthlySpend: monthlySpendFromBand(user.monthlySpendBand), spendCurrency: null, programs: matchingPrograms.length ? matchingPrograms : tier.cashbackPrograms, selectedCategories: selectedCashbackCategories(user) });
+    if (estimate.effectiveCashbackPercent !== null) rewards += Math.min(3, estimate.effectiveCashbackPercent);
+    estimate.warnings.forEach((warning) => warnings.add(warning));
+    if (tier.cashbackPrograms.some((program) => program.needsVerification)) warnings.add("Cashback details need verification.");
   } else if (card.rewards.summary) {
     rewards = rewardPrefs.length ? 3 : 6;
     warnings.add("Tier-level reward categories are unavailable.");
   } else warnings.add("Reward details need verification.");
+  if (!noRewardsNeeded && tier?.cashbackPrograms.length) {
+    const useCaseCategories = cashbackCategoriesForUseCases(user.useCases);
+    const impliedMatches = tier.cashbackPrograms.filter((program) => useCaseCategories.includes(program.category)).length;
+    if (impliedMatches) { rewards += Math.min(3, impliedMatches); reasons.push("Cashback lines up with your use cases"); }
+  }
   if (priorities.has("highest_cashback")) rewards *= 1.3;
+  if (typeof user.rewardImportance === "number") rewards *= user.rewardImportance === 0 ? 0.2 : 0.75 + user.rewardImportance * 0.1;
   rewards = clamp(rewards, 0, 15);
 
   const sections = [card.positioning, card.basics, card.availability, card.compatibility, card.fees, card.features, card.rewards, card.links, card.editorial, card.topUp];
@@ -491,7 +543,7 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
     assetChain: roundScore(assetChain), features: roundScore(features), rewards: roundScore(rewards), dataQuality: roundScore(dataQuality),
   };
   return {
-    total: roundScore(clamp(Object.values(rounded).reduce((sum, value) => sum + value, 0), 0, 100)),
+    total: roundScore(clamp(Object.values(rounded).reduce((sum, value) => sum + value, 0) + custodyAdjustment, 0, 100)),
     ...rounded, reasons: Array.from(new Set(reasons)).slice(0, 6), warnings: Array.from(warnings),
   };
 }
@@ -551,7 +603,9 @@ function maxBy(items: RecommendedCardTier[], score: (item: RecommendedCardTier) 
 }
 
 function hasReward(match: RecommendedCardTier, category: RewardCategory): boolean {
-  return Boolean(match.selectedTier?.rewards.some((reward) => reward.category === category));
+  if (!match.selectedTier) return false;
+  if (category === "airlines_travel") return match.selectedTier.cashbackPrograms.some((program) => ["travel", "airlines", "hotels"].includes(program.category));
+  return match.selectedTier.cashbackPrograms.some((program) => program.category === (category === "general_cashback" ? "general" : category));
 }
 
 function buildTierRecommendation(user: UserProfile, card: CryptoCard, tier: CardTier | null): RecommendedCardTier {

@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Logo } from "@/components/PageShell";
 
 const links = [
+  ["All Cards", "/cards"],
   ["Methodology", "/methodology"],
   ["Disclosure", "/disclosure"],
   ["Report a correction", "/report-correction"],

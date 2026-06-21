@@ -23,7 +23,7 @@
     "status": "draft",
     "positioning": { "tagline": "Spend a custodial crypto balance globally.", "shortDescription": "A custodial crypto payment card with virtual and physical card options in selected markets.", "bestFor": "Broad crypto asset support", "needsVerification": true },
     "basics": { "issuer": "RedotPay", "network": "Visa", "type": "prepaid", "custodyModel": "provider_custody", "fundingModel": "crypto_balance", "needsVerification": true },
-    "availability": { "countries": [], "regions": ["APAC", "LATAM", "Other"], "exclusions": [], "blocksUSPersons": null, "needsVerification": true },
+    "availability": { "countries": [], "regions": ["APAC", "LATAM"], "exclusions": [], "blocksUSPersons": null, "needsVerification": true },
     "compatibility": { "supportedAssets": ["USDT", "USDC", "BTC", "ETH"], "supportedChains": ["Ethereum", "Tron", "BNB Smart Chain"], "needsVerification": true },
     "fees": { "monthly": null, "issuance": null, "annual": null, "foreignExchange": null, "cryptoConversion": null, "spending": null, "atm": null, "atmNote": null, "needsVerification": true },
     "features": { "applePay": null, "googlePay": null, "physicalCard": true, "virtualCard": true, "atmWithdrawals": null, "lockupRequired": false, "needsVerification": true },
@@ -159,14 +159,14 @@
     "status": "published",
     "positioning": { "tagline": "Card spending built around onchain collateral.", "shortDescription": "A card and account product designed to support spending or borrowing against eligible onchain assets.", "bestFor": "Borrowing against onchain assets", "needsVerification": true },
     "basics": { "issuer": "Ether.fi", "network": "Visa", "type": "credit", "custodyModel": "hybrid", "fundingModel": "credit_line", "needsVerification": true },
-    "availability": { "countries": [], "regions": ["US", "EU", "UK", "LATAM"], "exclusions": [], "blocksUSPersons": false, "needsVerification": true },
-    "compatibility": { "supportedAssets": ["USDC", "ETH", "weETH"], "supportedChains": ["Ethereum", "Scroll"], "needsVerification": true },
+    "availability": { "countries": [], "regions": ["US", "UK", "EU", "LATAM", "APAC", "Africa"], "exclusions": [], "blocksUSPersons": false, "needsVerification": true },
+    "compatibility": { "supportedAssets": ["USDC", "ETH", "weETH", "eETH", "LiquidUSD"], "supportedChains": ["Ethereum", "Linea", "Scroll", "Base", "Optimism"], "needsVerification": true },
     "fees": { "monthly": null, "issuance": null, "annual": null, "foreignExchange": null, "cryptoConversion": null, "spending": null, "atm": null, "atmNote": null, "needsVerification": true },
     "features": { "applePay": true, "googlePay": true, "physicalCard": true, "virtualCard": true, "atmWithdrawals": null, "lockupRequired": null, "needsVerification": true },
     "rewards": { "summary": "Membership benefits or rewards may be available under current plan terms.", "rate": null, "token": null, "cap": null, "notes": [], "needsVerification": true },
     "links": { "website": "https://www.ether.fi/cash", "terms": null, "fees": null, "eligibility": null, "rewards": null, "referral": null, "needsVerification": true },
     "editorial": { "featured": false, "color": "purple", "reviewedAt": null, "sourceQuality": null, "sources": [{ "label": "Ether.fi Cash website", "url": "https://www.ether.fi/cash" }], "notes": ["Product type, collateral requirements, geography, and plan terms require verification."], "needsVerification": true },
     "tiers": [{ "id": "standard", "name": "Standard tier", "level": "premium", "networkTier": "Unknown", "monthlyFee": null, "issuanceFee": null, "requiresTokenLockup": "unknown", "requiresSubscription": "unknown", "lockupAmountNote": "Unknown / needs verification", "minBalanceNote": null, "cashbackBasePercent": null, "cashbackCapNote": null, "rewards": [{ "category": "general_cashback", "cashbackPercent": null, "capNote": null, "conditionsNote": "Unknown / needs verification", "needsVerification": true }, { "category": "airlines_travel", "cashbackPercent": null, "capNote": null, "conditionsNote": "Unknown / needs verification", "needsVerification": true }], "needsVerification": true }],
-    "topUp": { "methods": ["stablecoins", "crypto_assets"], "supportedCurrencies": [], "supportedStablecoins": ["USDC"], "supportedTopUpChains": ["Ethereum", "Scroll"], "notes": "Unknown / needs verification", "needsVerification": true }
+    "topUp": { "methods": ["stablecoins", "crypto_assets"], "supportedCurrencies": [], "supportedStablecoins": ["USDC", "LiquidUSD"], "supportedTopUpChains": ["Ethereum", "Linea", "Scroll", "Base", "Optimism"], "notes": "Unknown / needs verification", "needsVerification": true }
   }
 ]

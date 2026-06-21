@@ -2,6 +2,9 @@ import type {
   CardStatus,
   CardTier,
   CardTierReward,
+  CashbackBand,
+  CashbackCategory,
+  CashbackProgram,
   CryptoCard,
   RewardCategory,
   TopUpMethod,
@@ -10,6 +13,9 @@ import type {
 type UnknownRecord = Record<string, unknown>;
 
 const REWARD_CATEGORIES = ["general_cashback", "ai_software", "airlines_travel", "dining", "groceries", "subscriptions", "online_shopping", "atm", "other"] as const;
+const CASHBACK_CATEGORIES = ["general", "travel", "airlines", "hotels", "ai_software", "subscriptions", "dining", "groceries", "online_shopping", "atm", "other"] as const;
+const CASHBACK_PERIODS = ["transaction", "daily", "weekly", "monthly", "annual", "lifetime", "unknown"] as const;
+const CASHBACK_ASSETS = ["fiat", "stablecoin", "card_token", "platform_token", "points", "miles", "crypto", "other", "unknown"] as const;
 const TOP_UP_METHODS = ["bank_transfer", "stablecoins", "crypto_assets", "fiat_balance", "card_transfer", "other"] as const;
 
 function enumValue<const Values extends readonly string[]>(
@@ -84,11 +90,74 @@ function mapRewards(value: unknown): CardTierReward[] {
   });
 }
 
+function mapCashbackBands(value: unknown): CashbackBand[] {
+  if (!Array.isArray(value)) return [];
+  return value.map((candidate, index) => {
+    const band = record(candidate);
+    return {
+      id: nullableString(band.bandKey) ?? nullableString(band.id) ?? `band-${index + 1}`,
+      label: nullableString(band.label) ?? "Unknown / needs verification",
+      cashbackPercent: numberOrNull(band.cashbackPercent),
+      appliesFromSpend: numberOrNull(band.appliesFromSpend), appliesToSpend: numberOrNull(band.appliesToSpend),
+      spendCurrency: nullableString(band.spendCurrency),
+      period: enumValue(band.period, CASHBACK_PERIODS, "unknown"),
+      capAmount: numberOrNull(band.capAmount), capCurrency: nullableString(band.capCurrency),
+      capPeriod: enumValue(band.capPeriod, CASHBACK_PERIODS, "unknown"),
+      conditionsNote: nullableString(band.conditionsNote),
+      needsVerification: verificationFlag(band.needsVerification),
+    };
+  });
+}
+
+function legacyCategory(category: RewardCategory): CashbackCategory {
+  if (category === "general_cashback") return "general";
+  if (category === "airlines_travel") return "travel";
+  return category;
+}
+
+function legacyCashbackPrograms(rewards: CardTierReward[], tier: UnknownRecord): CashbackProgram[] {
+  const source = nullableString(tier.sourceUrl);
+  return rewards.map((reward, index) => ({
+    id: `legacy-${reward.category}-${index + 1}`,
+    name: reward.category === "general_cashback" ? "General cashback" : `${reward.category.replaceAll("_", " ")} cashback`,
+    category: legacyCategory(reward.category), rewardAsset: "unknown", rewardAssetSymbol: null,
+    isDefault: reward.category === "general_cashback", merchantCategoryNote: null, eligibleSpendNote: null,
+    exclusionNote: null,
+    bands: [{ id: "legacy-rate", label: "Legacy rate", cashbackPercent: reward.cashbackPercent,
+      appliesFromSpend: null, appliesToSpend: null, spendCurrency: null, period: "unknown",
+      capAmount: null, capCurrency: null, capPeriod: "unknown", conditionsNote: reward.conditionsNote,
+      needsVerification: true }],
+    capNote: reward.capNote ?? nullableString(tier.cashbackCapNote), conditionsNote: reward.conditionsNote,
+    sourceUrl: source, lastVerified: dateOnly(tier.lastVerified), confidence: "unknown", needsVerification: true,
+  }));
+}
+
+function mapCashbackPrograms(value: unknown, legacyRewards: CardTierReward[], tier: UnknownRecord): CashbackProgram[] {
+  if (!Array.isArray(value) || !value.length) return legacyCashbackPrograms(legacyRewards, tier);
+  return value.map((candidate, index) => {
+    const program = record(candidate);
+    return {
+      id: nullableString(program.programKey) ?? nullableString(program.id) ?? `program-${index + 1}`,
+      name: nullableString(program.name) ?? "Unknown / needs verification",
+      category: enumValue(program.category, CASHBACK_CATEGORIES, "other"),
+      rewardAsset: enumValue(program.rewardAsset, CASHBACK_ASSETS, "unknown"),
+      rewardAssetSymbol: nullableString(program.rewardAssetSymbol), isDefault: Boolean(program.isDefault),
+      merchantCategoryNote: nullableString(program.merchantCategoryNote), eligibleSpendNote: nullableString(program.eligibleSpendNote),
+      exclusionNote: nullableString(program.exclusionNote), bands: mapCashbackBands(program.bands),
+      capNote: nullableString(program.capNote), conditionsNote: nullableString(program.conditionsNote),
+      sourceUrl: nullableString(program.sourceUrl), lastVerified: dateOnly(program.lastVerified),
+      confidence: enumValue(program.confidence, ["high", "medium", "low", "unknown"] as const, "unknown"),
+      needsVerification: verificationFlag(program.needsVerification),
+    };
+  });
+}
+
 function mapTiers(value: unknown): CardTier[] {
   if (!Array.isArray(value)) return [];
   return value.flatMap((candidate) => {
     const tier = record(candidate);
     if (!nullableString(tier.tierKey) || !nullableString(tier.name)) return [];
+    const rewards = mapRewards(tier.rewards);
     return [{
       id: String(tier.tierKey),
       name: String(tier.name),
@@ -108,7 +177,8 @@ function mapTiers(value: unknown): CardTier[] {
       metalCardReplacementFeeNote: nullableString(tier.metalCardReplacementFeeNote),
       cashbackBasePercent: numberOrNull(tier.cashbackBasePercent),
       cashbackCapNote: nullableString(tier.cashbackCapNote),
-      rewards: mapRewards(tier.rewards),
+      rewards,
+      cashbackPrograms: mapCashbackPrograms(tier.cashbackPrograms, rewards, tier),
       sourceUrl: nullableString(tier.sourceUrl),
       lastVerified: dateOnly(tier.lastVerified),
       confidence: confidence(tier.confidence),

@@ -4,12 +4,14 @@ import { getAllLocalCards } from "../lib/cardRepository.local";
 import { mapCryptoCardToPayloadData } from "../lib/cardMapper.local-to-payload";
 import { criticalFieldsComplete, mergeCardData } from "../payload/cardPublishing";
 
-test("current local cards remain drafts until verification is complete", () => {
-  const eligible = getAllLocalCards()
-    .map(mapCryptoCardToPayloadData)
-    .filter(criticalFieldsComplete);
+test("only fully-populated local cards are publication-complete", () => {
+  // etherfi-cash is filled in completely (all four tiers, cashback bands,
+  // availability sourceUrl/lastVerified); every other card stays a draft until verified.
+  const completeSlugs = getAllLocalCards()
+    .filter((card) => criticalFieldsComplete(mapCryptoCardToPayloadData(card)))
+    .map((card) => card.slug);
 
-  assert.equal(eligible.length, 0);
+  assert.deepEqual(completeSlugs, ["etherfi-cash"]);
 });
 
 test("critical field validation accepts a complete record", () => {

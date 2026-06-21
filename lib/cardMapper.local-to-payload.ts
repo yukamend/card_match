@@ -31,14 +31,14 @@ function tierToPayload(tier: CardTier) {
     metalCardReplacementFeeNote: tier.metalCardReplacementFeeNote ?? null,
     cashbackBasePercent: tier.cashbackBasePercent,
     cashbackCapNote: tier.cashbackCapNote,
-    rewards: tier.rewards.map((reward) => ({
+    rewards: (tier.rewards ?? []).map((reward) => ({
       category: reward.category,
       cashbackPercent: reward.cashbackPercent,
       capNote: reward.capNote,
       conditionsNote: reward.conditionsNote,
       needsVerification: reward.needsVerification,
     })),
-    cashbackPrograms: tier.cashbackPrograms.map((program) => ({
+    cashbackPrograms: (tier.cashbackPrograms ?? []).map((program) => ({
       programKey: program.id,
       name: program.name,
       category: program.category,
@@ -48,7 +48,7 @@ function tierToPayload(tier: CardTier) {
       merchantCategoryNote: program.merchantCategoryNote,
       eligibleSpendNote: program.eligibleSpendNote,
       exclusionNote: program.exclusionNote,
-      bands: program.bands.map((band) => ({
+      bands: (program.bands ?? []).map((band) => ({
         bandKey: band.id,
         label: band.label,
         cashbackPercent: band.cashbackPercent,

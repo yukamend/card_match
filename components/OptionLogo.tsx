@@ -4,31 +4,34 @@ import { useState } from "react";
 import { cn } from "@/lib/cn";
 
 /**
- * Remote logos for assets and networks with a graceful monogram fallback —
- * mirrors the favicon/monogram approach in CardLogo so no assets are bundled.
+ * Vector (SVG) logos for assets and networks with a graceful monogram fallback.
+ * SVG stays crisp at any size / device-pixel-ratio; the monogram covers anything
+ * unmapped, so no assets are bundled and there is never a broken/blurry image.
+ *
+ * Sources: spothq/cryptocurrency-icons (archived → stable) for asset symbols, and
+ * 0xa3k5/web3icons (pinned to a commit) for branded network marks, both via jsDelivr.
  */
-const ASSET_ICONS: Record<string, string> = {
-  BTC: "https://assets.coingecko.com/coins/images/1/small/bitcoin.png",
-  ETH: "https://assets.coingecko.com/coins/images/279/small/ethereum.png",
-  USDT: "https://assets.coingecko.com/coins/images/325/small/Tether.png",
-  USDC: "https://assets.coingecko.com/coins/images/6319/small/usdc.png",
-  SOL: "https://assets.coingecko.com/coins/images/4128/small/solana.png",
+const WEB3ICONS_REF = "fbb8a6ca7b18badfccca44f4b9a3770033bd92cc";
+
+// Asset symbol → spothq icon slug.
+const ASSET_SLUGS: Record<string, string> = {
+  USDC: "usdc", USDT: "usdt", BTC: "btc", ETH: "eth", SOL: "sol",
 };
 
-const CHAIN_ICONS: Record<string, string> = {
-  Ethereum: "https://icons.llamao.fi/icons/chains/rsz_ethereum?w=48&h=48",
-  Base: "https://icons.llamao.fi/icons/chains/rsz_base?w=48&h=48",
-  Arbitrum: "https://icons.llamao.fi/icons/chains/rsz_arbitrum?w=48&h=48",
-  Optimism: "https://icons.llamao.fi/icons/chains/rsz_optimism?w=48&h=48",
-  Polygon: "https://icons.llamao.fi/icons/chains/rsz_polygon?w=48&h=48",
-  Solana: "https://icons.llamao.fi/icons/chains/rsz_solana?w=48&h=48",
-  "BNB Chain": "https://icons.llamao.fi/icons/chains/rsz_binance?w=48&h=48",
-  Tron: "https://icons.llamao.fi/icons/chains/rsz_tron?w=48&h=48",
-  "Gnosis Chain": "https://icons.llamao.fi/icons/chains/rsz_gnosis?w=48&h=48",
+// Network label → web3icons network id.
+const CHAIN_IDS: Record<string, string> = {
+  Ethereum: "ethereum", Base: "base", Arbitrum: "arbitrum-one", Optimism: "optimism",
+  Polygon: "polygon", Solana: "solana", "BNB Chain": "binance-smart-chain",
+  Tron: "tron", "Gnosis Chain": "gnosis",
 };
 
 function iconFor(kind: "asset" | "chain", value: string): string | undefined {
-  return kind === "asset" ? ASSET_ICONS[value] : CHAIN_ICONS[value];
+  if (kind === "asset") {
+    const slug = ASSET_SLUGS[value];
+    return slug && `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons/svg/color/${slug}.svg`;
+  }
+  const id = CHAIN_IDS[value];
+  return id && `https://cdn.jsdelivr.net/gh/0xa3k5/web3icons@${WEB3ICONS_REF}/packages/core/src/svgs/networks/branded/${id}.svg`;
 }
 
 function monogram(value: string): string {

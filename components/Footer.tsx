@@ -25,7 +25,12 @@ export function Footer() {
           </nav>
         </div>
         <div className="mt-10 flex flex-col gap-2 border-t border-line pt-5 text-xs text-muted sm:flex-row sm:justify-between">
-          <p>© {new Date().getFullYear()} Card Match</p>
+          <p>
+            © {new Date().getFullYear()} Card Match · made by{" "}
+            <a href="https://x.com/bimxbb" target="_blank" rel="noreferrer" className="font-semibold text-ink underline decoration-line underline-offset-4 transition hover:decoration-ink">
+              @bimxbb
+            </a>
+          </p>
           <p>Information only. Not financial advice.</p>
         </div>
       </div>

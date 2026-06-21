@@ -83,14 +83,14 @@ export default function HomePage() {
           <SectionHeader eyebrow="A clearer shortlist" title="Choose on the details that matter." description="Marketing pages make every card look like the obvious choice. Card Match makes the tradeoffs visible." />
           <div className="mt-12 grid gap-5 md:grid-cols-3">
             {features.map((feature) => (
-              <Card key={feature.title} className="group relative min-h-[280px] overflow-hidden border-line/80 p-6 transition duration-300 hover:-translate-y-0.5 hover:border-ink/15 hover:shadow-card sm:p-7">
+              <Card key={feature.title} className="group border-line/80 p-5 transition duration-300 hover:-translate-y-0.5 hover:border-ink/15 hover:shadow-card sm:p-6">
                 <div className="flex items-start justify-between">
                   <span className="font-mono text-xs font-semibold text-muted">{feature.number}</span>
-                  <span className="grid h-11 w-11 place-items-center rounded-2xl border border-line/70 bg-canvas transition group-hover:border-moss/20 group-hover:bg-[#f1f5e9]"><feature.icon className="h-5 w-5" /></span>
+                  <span className="grid h-10 w-10 place-items-center rounded-xl border border-line/70 bg-canvas transition group-hover:border-moss/20 group-hover:bg-[#f1f5e9]"><feature.icon className="h-5 w-5" /></span>
                 </div>
-                <div className="absolute bottom-7 left-6 right-6 sm:left-7 sm:right-7">
+                <div className="mt-6">
                   <h3 className="text-xl font-semibold tracking-[-0.03em]">{feature.title}</h3>
-                  <p className="mt-3 text-sm leading-6 text-muted">{feature.description}</p>
+                  <p className="mt-2 text-sm leading-6 text-muted">{feature.description}</p>
                 </div>
               </Card>
             ))}
@@ -98,14 +98,15 @@ export default function HomePage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-7xl px-5 py-20 sm:px-8 lg:px-10 lg:py-28">
-        <Card className="relative overflow-hidden border-ink bg-ink px-6 py-16 text-center text-white shadow-card sm:px-12 sm:py-20">
-          <div className="absolute inset-0 dot-grid opacity-10" />
-          <div className="relative mx-auto max-w-2xl">
-            <p className="font-accent text-2xl text-lime">No signup. No wallet connection.</p>
-            <h2 className="mt-3 text-balance text-3xl font-semibold tracking-[-0.04em] sm:text-5xl">One minute to a more useful shortlist.</h2>
-            <p className="mx-auto mt-5 max-w-lg text-sm leading-6 text-white/65 sm:text-base">Your quiz choices stay in this browser session and are never sent to a server.</p>
-            <Button href="/quiz" showArrow className="mt-8 bg-lime text-ink hover:bg-lime-strong">Start card match</Button>
+      <section className="mx-auto max-w-7xl px-5 py-8 sm:px-8 sm:py-10 lg:px-10 lg:py-12">
+        <Card className="border-moss/30 bg-[#eef2e6] px-6 py-5 text-ink shadow-card sm:px-8 sm:py-6">
+          <div className="flex flex-col gap-5 md:flex-row md:items-center md:justify-between md:gap-10">
+            <div className="max-w-3xl">
+              <p className="text-sm font-semibold uppercase tracking-[0.08em] text-moss">No signup. No wallet connection.</p>
+              <h2 className="mt-2 text-balance text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">One minute to a more useful shortlist.</h2>
+              <p className="mt-2 max-w-2xl text-sm leading-6 text-[#4b5044] sm:text-base">Your quiz choices stay in this browser session and are never sent to a server.</p>
+            </div>
+            <Button href="/quiz" showArrow className="w-full shrink-0 bg-moss text-white hover:bg-ink sm:w-auto">Start card match</Button>
           </div>
         </Card>
       </section>

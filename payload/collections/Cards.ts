@@ -31,7 +31,7 @@ const triState = (name: string, label?: string): Field => ({ name, label, type: 
 const publicPublishedReadFilter: Where = {
   and: [
     { _status: { equals: "published" } },
-    { lifecycleStatus: { equals: "published" } },
+    { lifecycleStatus: { equals: "active" } },
   ],
 };
 
@@ -65,7 +65,7 @@ const enforcePublishing: CollectionBeforeChangeHook = ({ data, originalDoc, oper
     criticalFieldsComplete: complete,
   };
 
-  if (publishing && candidate.lifecycleStatus === "published" && !complete) {
+  if (publishing && candidate.lifecycleStatus === "active" && !complete) {
     throw new Error("Complete the critical card fields before publishing publicly.");
   }
   return data;
@@ -102,11 +102,11 @@ export const Cards: CollectionConfig = {
     { name: "slug", type: "text", required: true, unique: true, index: true },
     {
       name: "lifecycleStatus",
-      label: "Status",
+      label: "Lifecycle",
       type: "select",
       required: true,
-      defaultValue: "draft",
-      options: ["draft", "published", "stale", "archived"],
+      defaultValue: "active",
+      options: ["active", "stale", "archived"],
       admin: { position: "sidebar" },
       access: { create: adminsOnlyField, update: adminsOnlyField },
     },

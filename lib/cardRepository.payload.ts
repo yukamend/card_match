@@ -7,7 +7,7 @@ import type { CryptoCard } from "@/lib/types";
 
 const PUBLIC_FILTERS: Where[] = [
   { _status: { equals: "published" } },
-  { lifecycleStatus: { equals: "published" } },
+  { lifecycleStatus: { equals: "active" } },
 ];
 const PUBLIC_WHERE: Where = { and: PUBLIC_FILTERS };
 

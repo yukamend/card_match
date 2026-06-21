@@ -153,7 +153,7 @@ export interface Card {
   externalId?: string | null;
   name: string;
   slug: string;
-  lifecycleStatus: 'draft' | 'published' | 'stale' | 'archived';
+  lifecycleStatus: 'active' | 'stale' | 'archived';
   positioning: {
     tagline: string;
     shortDescription: string;

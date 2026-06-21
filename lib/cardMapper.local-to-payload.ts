@@ -6,6 +6,11 @@ function triState(value: boolean | null | "unknown" | undefined): "yes" | "no" |
   return "unknown";
 }
 
+function lifecycleStatus(status: CryptoCard["status"]): "active" | "stale" | "archived" {
+  if (status === "stale" || status === "archived") return status;
+  return "active";
+}
+
 function tierToPayload(tier: CardTier) {
   return {
     tierKey: tier.id,
@@ -52,7 +57,7 @@ export function mapCryptoCardToPayloadData(card: CryptoCard) {
     externalId: card.id,
     name: card.name,
     slug: card.slug,
-    lifecycleStatus: card.status,
+    lifecycleStatus: lifecycleStatus(card.status),
     _status: payloadStatus,
     positioning: {
       tagline: card.positioning.tagline,

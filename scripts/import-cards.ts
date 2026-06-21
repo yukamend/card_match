@@ -40,9 +40,9 @@ async function main() {
     const data = {
       ...sourceData,
       _status: shouldPublish ? "published" as const : "draft" as const,
-      lifecycleStatus: shouldPublish
-        ? "published" as const
-        : card.status === "archived" ? "archived" as const : "draft" as const,
+      lifecycleStatus: card.status === "archived"
+        ? "archived" as const
+        : card.status === "stale" ? "stale" as const : "active" as const,
     };
     return { card, complete, data, shouldPublish };
   });

@@ -63,7 +63,10 @@ function verificationFlag(value: unknown): boolean {
 
 function mapLifecycleStatus(doc: UnknownRecord): CardStatus {
   if (doc._status !== "published") return "draft";
-  return enumValue(doc.lifecycleStatus, ["draft", "published", "stale", "archived"] as const, "draft");
+  if (doc.lifecycleStatus === "stale" || doc.lifecycleStatus === "archived") {
+    return doc.lifecycleStatus;
+  }
+  return "published";
 }
 
 function mapRewards(value: unknown): CardTierReward[] {
@@ -119,6 +122,14 @@ function source(label: string, url: unknown): { label: string; url: string } | n
   return normalized ? { label, url: normalized } : null;
 }
 
+function uniqueSources(sources: Array<{ label: string; url: string }>): Array<{ label: string; url: string }> {
+  const byUrl = new Map<string, { label: string; url: string }>();
+  for (const item of sources) {
+    if (!byUrl.has(item.url)) byUrl.set(item.url, item);
+  }
+  return [...byUrl.values()];
+}
+
 export function mapPayloadCardToCryptoCard(input: unknown): CryptoCard {
   const doc = record(input);
   const positioning = record(doc.positioning);
@@ -132,7 +143,7 @@ export function mapPayloadCardToCryptoCard(input: unknown): CryptoCard {
   const editorial = record(doc.editorial);
   const cardRewards = record(doc.cardRewards);
 
-  const derivedSources = [
+  const derivedSources = uniqueSources([
     source("Official site", links.official),
     source("Availability source", availability.sourceUrl),
     source("Top-up source", topUp.sourceUrl),
@@ -145,7 +156,7 @@ export function mapPayloadCardToCryptoCard(input: unknown): CryptoCard {
       const url = nullableString(itemRecord.url);
       return url ? { label: nullableString(itemRecord.label) ?? "Additional source", url } : null;
     }) : []),
-  ].filter((item): item is { label: string; url: string } => Boolean(item));
+  ].filter((item): item is { label: string; url: string } => Boolean(item)));
 
   return {
     id: nullableString(doc.externalId) ?? String(doc.id ?? doc.slug ?? "unknown-card"),

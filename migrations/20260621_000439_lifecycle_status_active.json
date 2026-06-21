@@ -1,0 +1,3587 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "tables": {
+    "public.users_sessions": {
+      "name": "users_sessions",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "expires_at": {
+          "name": "expires_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "users_sessions_order_idx": {
+          "name": "users_sessions_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_sessions_parent_id_idx": {
+          "name": "users_sessions_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "users_sessions_parent_id_fk": {
+          "name": "users_sessions_parent_id_fk",
+          "tableFrom": "users_sessions",
+          "tableTo": "users",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.users": {
+      "name": "users",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "role": {
+          "name": "role",
+          "type": "enum_users_role",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "'editor'"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "email": {
+          "name": "email",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "reset_password_token": {
+          "name": "reset_password_token",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "reset_password_expiration": {
+          "name": "reset_password_expiration",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "salt": {
+          "name": "salt",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "hash": {
+          "name": "hash",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "login_attempts": {
+          "name": "login_attempts",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false,
+          "default": 0
+        },
+        "lock_until": {
+          "name": "lock_until",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "users_updated_at_idx": {
+          "name": "users_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_created_at_idx": {
+          "name": "users_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "users_email_idx": {
+          "name": "users_email_idx",
+          "columns": [
+            {
+              "expression": "email",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cards_top_up_methods": {
+      "name": "cards_top_up_methods",
+      "schema": "",
+      "columns": {
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "enum_cards_top_up_methods",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "cards_top_up_methods_order_idx": {
+          "name": "cards_top_up_methods_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_top_up_methods_parent_idx": {
+          "name": "cards_top_up_methods_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cards_top_up_methods_parent_fk": {
+          "name": "cards_top_up_methods_parent_fk",
+          "tableFrom": "cards_top_up_methods",
+          "tableTo": "cards",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cards_tiers_rewards": {
+      "name": "cards_tiers_rewards",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "enum_cards_tiers_rewards_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cashback_percent": {
+          "name": "cashback_percent",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cap_note": {
+          "name": "cap_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conditions_note": {
+          "name": "conditions_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "needs_verification": {
+          "name": "needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "cards_tiers_rewards_order_idx": {
+          "name": "cards_tiers_rewards_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_tiers_rewards_parent_id_idx": {
+          "name": "cards_tiers_rewards_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cards_tiers_rewards_parent_id_fk": {
+          "name": "cards_tiers_rewards_parent_id_fk",
+          "tableFrom": "cards_tiers_rewards",
+          "tableTo": "cards_tiers",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cards_tiers": {
+      "name": "cards_tiers",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tier_key": {
+          "name": "tier_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "level": {
+          "name": "level",
+          "type": "enum_cards_tiers_level",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "network_tier": {
+          "name": "network_tier",
+          "type": "enum_cards_tiers_network_tier",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Unknown'"
+        },
+        "monthly_fee": {
+          "name": "monthly_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issuance_fee": {
+          "name": "issuance_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requires_token_lockup": {
+          "name": "requires_token_lockup",
+          "type": "enum_cards_tiers_requires_token_lockup",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "requires_subscription": {
+          "name": "requires_subscription",
+          "type": "enum_cards_tiers_requires_subscription",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "lockup_amount_note": {
+          "name": "lockup_amount_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_balance_note": {
+          "name": "min_balance_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physical_card_material": {
+          "name": "physical_card_material",
+          "type": "enum_cards_tiers_physical_card_material",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "metal_card_available": {
+          "name": "metal_card_available",
+          "type": "enum_cards_tiers_metal_card_available",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "metal_card_included": {
+          "name": "metal_card_included",
+          "type": "enum_cards_tiers_metal_card_included",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "metal_card_extra_issuance_fee": {
+          "name": "metal_card_extra_issuance_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metal_card_requirement_note": {
+          "name": "metal_card_requirement_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metal_card_replacement_fee_note": {
+          "name": "metal_card_replacement_fee_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cashback_base_percent": {
+          "name": "cashback_base_percent",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cashback_cap_note": {
+          "name": "cashback_cap_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_verified": {
+          "name": "last_verified",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "needs_verification": {
+          "name": "needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        }
+      },
+      "indexes": {
+        "cards_tiers_order_idx": {
+          "name": "cards_tiers_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_tiers_parent_id_idx": {
+          "name": "cards_tiers_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cards_tiers_parent_id_fk": {
+          "name": "cards_tiers_parent_id_fk",
+          "tableFrom": "cards_tiers",
+          "tableTo": "cards",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cards_editorial_additional_sources": {
+      "name": "cards_editorial_additional_sources",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "varchar",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "cards_editorial_additional_sources_order_idx": {
+          "name": "cards_editorial_additional_sources_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_editorial_additional_sources_parent_id_idx": {
+          "name": "cards_editorial_additional_sources_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cards_editorial_additional_sources_parent_id_fk": {
+          "name": "cards_editorial_additional_sources_parent_id_fk",
+          "tableFrom": "cards_editorial_additional_sources",
+          "tableTo": "cards",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cards": {
+      "name": "cards",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "external_id": {
+          "name": "external_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "slug": {
+          "name": "slug",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "lifecycle_status": {
+          "name": "lifecycle_status",
+          "type": "enum_cards_lifecycle_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'active'"
+        },
+        "positioning_tagline": {
+          "name": "positioning_tagline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "positioning_short_description": {
+          "name": "positioning_short_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "positioning_best_for": {
+          "name": "positioning_best_for",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "positioning_needs_verification": {
+          "name": "positioning_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "basics_issuer": {
+          "name": "basics_issuer",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "basics_network": {
+          "name": "basics_network",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "basics_card_type": {
+          "name": "basics_card_type",
+          "type": "enum_cards_basics_card_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "basics_custody_model": {
+          "name": "basics_custody_model",
+          "type": "enum_cards_basics_custody_model",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "basics_funding_model": {
+          "name": "basics_funding_model",
+          "type": "enum_cards_basics_funding_model",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "basics_needs_verification": {
+          "name": "basics_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "availability_us_person_support": {
+          "name": "availability_us_person_support",
+          "type": "enum_cards_availability_us_person_support",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "availability_source_url": {
+          "name": "availability_source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "availability_last_verified": {
+          "name": "availability_last_verified",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "availability_confidence": {
+          "name": "availability_confidence",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "availability_needs_verification": {
+          "name": "availability_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "top_up_notes": {
+          "name": "top_up_notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "top_up_source_url": {
+          "name": "top_up_source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "top_up_last_verified": {
+          "name": "top_up_last_verified",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "top_up_confidence": {
+          "name": "top_up_confidence",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "top_up_needs_verification": {
+          "name": "top_up_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "compatibility_needs_verification": {
+          "name": "compatibility_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "fees_monthly": {
+          "name": "fees_monthly",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_issuance": {
+          "name": "fees_issuance",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_annual": {
+          "name": "fees_annual",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_foreign_exchange": {
+          "name": "fees_foreign_exchange",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_crypto_conversion": {
+          "name": "fees_crypto_conversion",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_spending": {
+          "name": "fees_spending",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_atm": {
+          "name": "fees_atm",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_atm_note": {
+          "name": "fees_atm_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "fees_needs_verification": {
+          "name": "fees_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "features_virtual_card": {
+          "name": "features_virtual_card",
+          "type": "enum_cards_features_virtual_card",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "features_physical_card": {
+          "name": "features_physical_card",
+          "type": "enum_cards_features_physical_card",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "features_apple_pay": {
+          "name": "features_apple_pay",
+          "type": "enum_cards_features_apple_pay",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "features_google_pay": {
+          "name": "features_google_pay",
+          "type": "enum_cards_features_google_pay",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "features_atm_withdrawals": {
+          "name": "features_atm_withdrawals",
+          "type": "enum_cards_features_atm_withdrawals",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "features_lockup_required": {
+          "name": "features_lockup_required",
+          "type": "enum_cards_features_lockup_required",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "features_needs_verification": {
+          "name": "features_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "card_rewards_summary": {
+          "name": "card_rewards_summary",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_rewards_rate": {
+          "name": "card_rewards_rate",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_rewards_token": {
+          "name": "card_rewards_token",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_rewards_cap": {
+          "name": "card_rewards_cap",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "card_rewards_needs_verification": {
+          "name": "card_rewards_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "links_official": {
+          "name": "links_official",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links_referral": {
+          "name": "links_referral",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links_fees": {
+          "name": "links_fees",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links_eligibility": {
+          "name": "links_eligibility",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links_rewards": {
+          "name": "links_rewards",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links_terms": {
+          "name": "links_terms",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "links_needs_verification": {
+          "name": "links_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "editorial_source_quality": {
+          "name": "editorial_source_quality",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "editorial_last_full_review": {
+          "name": "editorial_last_full_review",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "editorial_needs_verification": {
+          "name": "editorial_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "editorial_critical_fields_complete": {
+          "name": "editorial_critical_fields_complete",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "editorial_featured": {
+          "name": "editorial_featured",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "editorial_color": {
+          "name": "editorial_color",
+          "type": "enum_cards_editorial_color",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'blue'"
+        },
+        "editorial_internal_notes": {
+          "name": "editorial_internal_notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "_status": {
+          "name": "_status",
+          "type": "enum_cards_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        }
+      },
+      "indexes": {
+        "cards_external_id_idx": {
+          "name": "cards_external_id_idx",
+          "columns": [
+            {
+              "expression": "external_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_slug_idx": {
+          "name": "cards_slug_idx",
+          "columns": [
+            {
+              "expression": "slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_updated_at_idx": {
+          "name": "cards_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards_created_at_idx": {
+          "name": "cards_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "cards__status_idx": {
+          "name": "cards__status_idx",
+          "columns": [
+            {
+              "expression": "_status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.cards_texts": {
+      "name": "cards_texts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "cards_texts_order_parent": {
+          "name": "cards_texts_order_parent",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "cards_texts_parent_fk": {
+          "name": "cards_texts_parent_fk",
+          "tableFrom": "cards_texts",
+          "tableTo": "cards",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._cards_v_version_top_up_methods": {
+      "name": "_cards_v_version_top_up_methods",
+      "schema": "",
+      "columns": {
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "value": {
+          "name": "value",
+          "type": "enum__cards_v_version_top_up_methods",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "_cards_v_version_top_up_methods_order_idx": {
+          "name": "_cards_v_version_top_up_methods_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_top_up_methods_parent_idx": {
+          "name": "_cards_v_version_top_up_methods_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_cards_v_version_top_up_methods_parent_fk": {
+          "name": "_cards_v_version_top_up_methods_parent_fk",
+          "tableFrom": "_cards_v_version_top_up_methods",
+          "tableTo": "_cards_v",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._cards_v_version_tiers_rewards": {
+      "name": "_cards_v_version_tiers_rewards",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "category": {
+          "name": "category",
+          "type": "enum__cards_v_version_tiers_rewards_category",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cashback_percent": {
+          "name": "cashback_percent",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cap_note": {
+          "name": "cap_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "conditions_note": {
+          "name": "conditions_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "needs_verification": {
+          "name": "needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_cards_v_version_tiers_rewards_order_idx": {
+          "name": "_cards_v_version_tiers_rewards_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_tiers_rewards_parent_id_idx": {
+          "name": "_cards_v_version_tiers_rewards_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_cards_v_version_tiers_rewards_parent_id_fk": {
+          "name": "_cards_v_version_tiers_rewards_parent_id_fk",
+          "tableFrom": "_cards_v_version_tiers_rewards",
+          "tableTo": "_cards_v_version_tiers",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._cards_v_version_tiers": {
+      "name": "_cards_v_version_tiers",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "tier_key": {
+          "name": "tier_key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "level": {
+          "name": "level",
+          "type": "enum__cards_v_version_tiers_level",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "network_tier": {
+          "name": "network_tier",
+          "type": "enum__cards_v_version_tiers_network_tier",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'Unknown'"
+        },
+        "monthly_fee": {
+          "name": "monthly_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "issuance_fee": {
+          "name": "issuance_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "requires_token_lockup": {
+          "name": "requires_token_lockup",
+          "type": "enum__cards_v_version_tiers_requires_token_lockup",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "requires_subscription": {
+          "name": "requires_subscription",
+          "type": "enum__cards_v_version_tiers_requires_subscription",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "lockup_amount_note": {
+          "name": "lockup_amount_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "min_balance_note": {
+          "name": "min_balance_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "physical_card_material": {
+          "name": "physical_card_material",
+          "type": "enum__cards_v_version_tiers_physical_card_material",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "metal_card_available": {
+          "name": "metal_card_available",
+          "type": "enum__cards_v_version_tiers_metal_card_available",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "metal_card_included": {
+          "name": "metal_card_included",
+          "type": "enum__cards_v_version_tiers_metal_card_included",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "metal_card_extra_issuance_fee": {
+          "name": "metal_card_extra_issuance_fee",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metal_card_requirement_note": {
+          "name": "metal_card_requirement_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "metal_card_replacement_fee_note": {
+          "name": "metal_card_replacement_fee_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cashback_base_percent": {
+          "name": "cashback_base_percent",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cashback_cap_note": {
+          "name": "cashback_cap_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "source_url": {
+          "name": "source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "last_verified": {
+          "name": "last_verified",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "confidence": {
+          "name": "confidence",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "needs_verification": {
+          "name": "needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_cards_v_version_tiers_order_idx": {
+          "name": "_cards_v_version_tiers_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_tiers_parent_id_idx": {
+          "name": "_cards_v_version_tiers_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_cards_v_version_tiers_parent_id_fk": {
+          "name": "_cards_v_version_tiers_parent_id_fk",
+          "tableFrom": "_cards_v_version_tiers",
+          "tableTo": "_cards_v",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._cards_v_version_editorial_additional_sources": {
+      "name": "_cards_v_version_editorial_additional_sources",
+      "schema": "",
+      "columns": {
+        "_order": {
+          "name": "_order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "_parent_id": {
+          "name": "_parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "label": {
+          "name": "label",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "url": {
+          "name": "url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "_uuid": {
+          "name": "_uuid",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_cards_v_version_editorial_additional_sources_order_idx": {
+          "name": "_cards_v_version_editorial_additional_sources_order_idx",
+          "columns": [
+            {
+              "expression": "_order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_editorial_additional_sources_parent_id_idx": {
+          "name": "_cards_v_version_editorial_additional_sources_parent_id_idx",
+          "columns": [
+            {
+              "expression": "_parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_cards_v_version_editorial_additional_sources_parent_id_fk": {
+          "name": "_cards_v_version_editorial_additional_sources_parent_id_fk",
+          "tableFrom": "_cards_v_version_editorial_additional_sources",
+          "tableTo": "_cards_v",
+          "columnsFrom": [
+            "_parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._cards_v": {
+      "name": "_cards_v",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_external_id": {
+          "name": "version_external_id",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_name": {
+          "name": "version_name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_slug": {
+          "name": "version_slug",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_lifecycle_status": {
+          "name": "version_lifecycle_status",
+          "type": "enum__cards_v_version_lifecycle_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'active'"
+        },
+        "version_positioning_tagline": {
+          "name": "version_positioning_tagline",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_positioning_short_description": {
+          "name": "version_positioning_short_description",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_positioning_best_for": {
+          "name": "version_positioning_best_for",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_positioning_needs_verification": {
+          "name": "version_positioning_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_basics_issuer": {
+          "name": "version_basics_issuer",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_basics_network": {
+          "name": "version_basics_network",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_basics_card_type": {
+          "name": "version_basics_card_type",
+          "type": "enum__cards_v_version_basics_card_type",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_basics_custody_model": {
+          "name": "version_basics_custody_model",
+          "type": "enum__cards_v_version_basics_custody_model",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_basics_funding_model": {
+          "name": "version_basics_funding_model",
+          "type": "enum__cards_v_version_basics_funding_model",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_basics_needs_verification": {
+          "name": "version_basics_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_availability_us_person_support": {
+          "name": "version_availability_us_person_support",
+          "type": "enum__cards_v_version_availability_us_person_support",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_availability_source_url": {
+          "name": "version_availability_source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_availability_last_verified": {
+          "name": "version_availability_last_verified",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_availability_confidence": {
+          "name": "version_availability_confidence",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_availability_needs_verification": {
+          "name": "version_availability_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_top_up_notes": {
+          "name": "version_top_up_notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_top_up_source_url": {
+          "name": "version_top_up_source_url",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_top_up_last_verified": {
+          "name": "version_top_up_last_verified",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_top_up_confidence": {
+          "name": "version_top_up_confidence",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_top_up_needs_verification": {
+          "name": "version_top_up_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_compatibility_needs_verification": {
+          "name": "version_compatibility_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_fees_monthly": {
+          "name": "version_fees_monthly",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_issuance": {
+          "name": "version_fees_issuance",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_annual": {
+          "name": "version_fees_annual",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_foreign_exchange": {
+          "name": "version_fees_foreign_exchange",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_crypto_conversion": {
+          "name": "version_fees_crypto_conversion",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_spending": {
+          "name": "version_fees_spending",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_atm": {
+          "name": "version_fees_atm",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_atm_note": {
+          "name": "version_fees_atm_note",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_fees_needs_verification": {
+          "name": "version_fees_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_features_virtual_card": {
+          "name": "version_features_virtual_card",
+          "type": "enum__cards_v_version_features_virtual_card",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_features_physical_card": {
+          "name": "version_features_physical_card",
+          "type": "enum__cards_v_version_features_physical_card",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_features_apple_pay": {
+          "name": "version_features_apple_pay",
+          "type": "enum__cards_v_version_features_apple_pay",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_features_google_pay": {
+          "name": "version_features_google_pay",
+          "type": "enum__cards_v_version_features_google_pay",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_features_atm_withdrawals": {
+          "name": "version_features_atm_withdrawals",
+          "type": "enum__cards_v_version_features_atm_withdrawals",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_features_lockup_required": {
+          "name": "version_features_lockup_required",
+          "type": "enum__cards_v_version_features_lockup_required",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'unknown'"
+        },
+        "version_features_needs_verification": {
+          "name": "version_features_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_card_rewards_summary": {
+          "name": "version_card_rewards_summary",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_card_rewards_rate": {
+          "name": "version_card_rewards_rate",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_card_rewards_token": {
+          "name": "version_card_rewards_token",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_card_rewards_cap": {
+          "name": "version_card_rewards_cap",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_card_rewards_needs_verification": {
+          "name": "version_card_rewards_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_links_official": {
+          "name": "version_links_official",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_links_referral": {
+          "name": "version_links_referral",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_links_fees": {
+          "name": "version_links_fees",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_links_eligibility": {
+          "name": "version_links_eligibility",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_links_rewards": {
+          "name": "version_links_rewards",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_links_terms": {
+          "name": "version_links_terms",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_links_needs_verification": {
+          "name": "version_links_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_editorial_source_quality": {
+          "name": "version_editorial_source_quality",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_editorial_last_full_review": {
+          "name": "version_editorial_last_full_review",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_editorial_needs_verification": {
+          "name": "version_editorial_needs_verification",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": true
+        },
+        "version_editorial_critical_fields_complete": {
+          "name": "version_editorial_critical_fields_complete",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_editorial_featured": {
+          "name": "version_editorial_featured",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false,
+          "default": false
+        },
+        "version_editorial_color": {
+          "name": "version_editorial_color",
+          "type": "enum__cards_v_version_editorial_color",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'blue'"
+        },
+        "version_editorial_internal_notes": {
+          "name": "version_editorial_internal_notes",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_updated_at": {
+          "name": "version_updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version_created_at": {
+          "name": "version_created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "version__status": {
+          "name": "version__status",
+          "type": "enum__cards_v_version_status",
+          "typeSchema": "public",
+          "primaryKey": false,
+          "notNull": false,
+          "default": "'draft'"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "latest": {
+          "name": "latest",
+          "type": "boolean",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_cards_v_parent_idx": {
+          "name": "_cards_v_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_version_external_id_idx": {
+          "name": "_cards_v_version_version_external_id_idx",
+          "columns": [
+            {
+              "expression": "version_external_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_version_slug_idx": {
+          "name": "_cards_v_version_version_slug_idx",
+          "columns": [
+            {
+              "expression": "version_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_version_updated_at_idx": {
+          "name": "_cards_v_version_version_updated_at_idx",
+          "columns": [
+            {
+              "expression": "version_updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_version_created_at_idx": {
+          "name": "_cards_v_version_version_created_at_idx",
+          "columns": [
+            {
+              "expression": "version_created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_version_version__status_idx": {
+          "name": "_cards_v_version_version__status_idx",
+          "columns": [
+            {
+              "expression": "version__status",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_created_at_idx": {
+          "name": "_cards_v_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_updated_at_idx": {
+          "name": "_cards_v_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "_cards_v_latest_idx": {
+          "name": "_cards_v_latest_idx",
+          "columns": [
+            {
+              "expression": "latest",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_cards_v_parent_id_cards_id_fk": {
+          "name": "_cards_v_parent_id_cards_id_fk",
+          "tableFrom": "_cards_v",
+          "tableTo": "cards",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "set null",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public._cards_v_texts": {
+      "name": "_cards_v_texts",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "text": {
+          "name": "text",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "_cards_v_texts_order_parent": {
+          "name": "_cards_v_texts_order_parent",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            },
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "_cards_v_texts_parent_fk": {
+          "name": "_cards_v_texts_parent_fk",
+          "tableFrom": "_cards_v_texts",
+          "tableTo": "_cards_v",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payload_kv": {
+      "name": "payload_kv",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "data": {
+          "name": "data",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": true
+        }
+      },
+      "indexes": {
+        "payload_kv_key_idx": {
+          "name": "payload_kv_key_idx",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": true,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payload_locked_documents": {
+      "name": "payload_locked_documents",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "global_slug": {
+          "name": "global_slug",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "payload_locked_documents_global_slug_idx": {
+          "name": "payload_locked_documents_global_slug_idx",
+          "columns": [
+            {
+              "expression": "global_slug",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_updated_at_idx": {
+          "name": "payload_locked_documents_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_created_at_idx": {
+          "name": "payload_locked_documents_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payload_locked_documents_rels": {
+      "name": "payload_locked_documents_rels",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "users_id": {
+          "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "cards_id": {
+          "name": "cards_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "payload_locked_documents_rels_order_idx": {
+          "name": "payload_locked_documents_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_parent_idx": {
+          "name": "payload_locked_documents_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_path_idx": {
+          "name": "payload_locked_documents_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_users_id_idx": {
+          "name": "payload_locked_documents_rels_users_id_idx",
+          "columns": [
+            {
+              "expression": "users_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_locked_documents_rels_cards_id_idx": {
+          "name": "payload_locked_documents_rels_cards_id_idx",
+          "columns": [
+            {
+              "expression": "cards_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "payload_locked_documents_rels_parent_fk": {
+          "name": "payload_locked_documents_rels_parent_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "payload_locked_documents",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_users_fk": {
+          "name": "payload_locked_documents_rels_users_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "users",
+          "columnsFrom": [
+            "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_locked_documents_rels_cards_fk": {
+          "name": "payload_locked_documents_rels_cards_fk",
+          "tableFrom": "payload_locked_documents_rels",
+          "tableTo": "cards",
+          "columnsFrom": [
+            "cards_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payload_preferences": {
+      "name": "payload_preferences",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "key": {
+          "name": "key",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "value": {
+          "name": "value",
+          "type": "jsonb",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "payload_preferences_key_idx": {
+          "name": "payload_preferences_key_idx",
+          "columns": [
+            {
+              "expression": "key",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_preferences_updated_at_idx": {
+          "name": "payload_preferences_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_preferences_created_at_idx": {
+          "name": "payload_preferences_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payload_preferences_rels": {
+      "name": "payload_preferences_rels",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "order": {
+          "name": "order",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "parent_id": {
+          "name": "parent_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "path": {
+          "name": "path",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": true
+        },
+        "users_id": {
+          "name": "users_id",
+          "type": "integer",
+          "primaryKey": false,
+          "notNull": false
+        }
+      },
+      "indexes": {
+        "payload_preferences_rels_order_idx": {
+          "name": "payload_preferences_rels_order_idx",
+          "columns": [
+            {
+              "expression": "order",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_preferences_rels_parent_idx": {
+          "name": "payload_preferences_rels_parent_idx",
+          "columns": [
+            {
+              "expression": "parent_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_preferences_rels_path_idx": {
+          "name": "payload_preferences_rels_path_idx",
+          "columns": [
+            {
+              "expression": "path",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_preferences_rels_users_id_idx": {
+          "name": "payload_preferences_rels_users_id_idx",
+          "columns": [
+            {
+              "expression": "users_id",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {
+        "payload_preferences_rels_parent_fk": {
+          "name": "payload_preferences_rels_parent_fk",
+          "tableFrom": "payload_preferences_rels",
+          "tableTo": "payload_preferences",
+          "columnsFrom": [
+            "parent_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        },
+        "payload_preferences_rels_users_fk": {
+          "name": "payload_preferences_rels_users_fk",
+          "tableFrom": "payload_preferences_rels",
+          "tableTo": "users",
+          "columnsFrom": [
+            "users_id"
+          ],
+          "columnsTo": [
+            "id"
+          ],
+          "onDelete": "cascade",
+          "onUpdate": "no action"
+        }
+      },
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    },
+    "public.payload_migrations": {
+      "name": "payload_migrations",
+      "schema": "",
+      "columns": {
+        "id": {
+          "name": "id",
+          "type": "serial",
+          "primaryKey": true,
+          "notNull": true
+        },
+        "name": {
+          "name": "name",
+          "type": "varchar",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "batch": {
+          "name": "batch",
+          "type": "numeric",
+          "primaryKey": false,
+          "notNull": false
+        },
+        "updated_at": {
+          "name": "updated_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        },
+        "created_at": {
+          "name": "created_at",
+          "type": "timestamp(3) with time zone",
+          "primaryKey": false,
+          "notNull": true,
+          "default": "now()"
+        }
+      },
+      "indexes": {
+        "payload_migrations_updated_at_idx": {
+          "name": "payload_migrations_updated_at_idx",
+          "columns": [
+            {
+              "expression": "updated_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        },
+        "payload_migrations_created_at_idx": {
+          "name": "payload_migrations_created_at_idx",
+          "columns": [
+            {
+              "expression": "created_at",
+              "isExpression": false,
+              "asc": true,
+              "nulls": "last"
+            }
+          ],
+          "isUnique": false,
+          "concurrently": false,
+          "method": "btree",
+          "with": {}
+        }
+      },
+      "foreignKeys": {},
+      "compositePrimaryKeys": {},
+      "uniqueConstraints": {},
+      "policies": {},
+      "checkConstraints": {},
+      "isRLSEnabled": false
+    }
+  },
+  "enums": {
+    "public.enum_users_role": {
+      "name": "enum_users_role",
+      "schema": "public",
+      "values": [
+        "admin",
+        "editor"
+      ]
+    },
+    "public.enum_cards_top_up_methods": {
+      "name": "enum_cards_top_up_methods",
+      "schema": "public",
+      "values": [
+        "bank_transfer",
+        "stablecoins",
+        "crypto_assets",
+        "fiat_balance",
+        "card_transfer",
+        "other"
+      ]
+    },
+    "public.enum_cards_tiers_rewards_category": {
+      "name": "enum_cards_tiers_rewards_category",
+      "schema": "public",
+      "values": [
+        "general_cashback",
+        "ai_software",
+        "airlines_travel",
+        "dining",
+        "groceries",
+        "subscriptions",
+        "online_shopping",
+        "atm",
+        "other"
+      ]
+    },
+    "public.enum_cards_tiers_level": {
+      "name": "enum_cards_tiers_level",
+      "schema": "public",
+      "values": [
+        "entry",
+        "mid",
+        "premium",
+        "elite"
+      ]
+    },
+    "public.enum_cards_tiers_network_tier": {
+      "name": "enum_cards_tiers_network_tier",
+      "schema": "public",
+      "values": [
+        "Visa Classic",
+        "Visa Platinum",
+        "Visa Signature",
+        "Visa Infinite",
+        "Mastercard Standard",
+        "Mastercard World",
+        "Mastercard World Elite",
+        "Other",
+        "Unknown"
+      ]
+    },
+    "public.enum_cards_tiers_requires_token_lockup": {
+      "name": "enum_cards_tiers_requires_token_lockup",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_tiers_requires_subscription": {
+      "name": "enum_cards_tiers_requires_subscription",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_tiers_physical_card_material": {
+      "name": "enum_cards_tiers_physical_card_material",
+      "schema": "public",
+      "values": [
+        "plastic",
+        "metal",
+        "virtual_only",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_tiers_metal_card_available": {
+      "name": "enum_cards_tiers_metal_card_available",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_tiers_metal_card_included": {
+      "name": "enum_cards_tiers_metal_card_included",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_lifecycle_status": {
+      "name": "enum_cards_lifecycle_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "stale",
+        "archived"
+      ]
+    },
+    "public.enum_cards_basics_card_type": {
+      "name": "enum_cards_basics_card_type",
+      "schema": "public",
+      "values": [
+        "debit",
+        "credit",
+        "prepaid",
+        "hybrid",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_basics_custody_model": {
+      "name": "enum_cards_basics_custody_model",
+      "schema": "public",
+      "values": [
+        "self_custody",
+        "provider_custody",
+        "hybrid",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_basics_funding_model": {
+      "name": "enum_cards_basics_funding_model",
+      "schema": "public",
+      "values": [
+        "stablecoin",
+        "crypto_balance",
+        "credit_line",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_availability_us_person_support": {
+      "name": "enum_cards_availability_us_person_support",
+      "schema": "public",
+      "values": [
+        "supported",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_features_virtual_card": {
+      "name": "enum_cards_features_virtual_card",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_features_physical_card": {
+      "name": "enum_cards_features_physical_card",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_features_apple_pay": {
+      "name": "enum_cards_features_apple_pay",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_features_google_pay": {
+      "name": "enum_cards_features_google_pay",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_features_atm_withdrawals": {
+      "name": "enum_cards_features_atm_withdrawals",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_features_lockup_required": {
+      "name": "enum_cards_features_lockup_required",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum_cards_editorial_color": {
+      "name": "enum_cards_editorial_color",
+      "schema": "public",
+      "values": [
+        "mint",
+        "blue",
+        "navy",
+        "orange",
+        "purple"
+      ]
+    },
+    "public.enum_cards_status": {
+      "name": "enum_cards_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "published"
+      ]
+    },
+    "public.enum__cards_v_version_top_up_methods": {
+      "name": "enum__cards_v_version_top_up_methods",
+      "schema": "public",
+      "values": [
+        "bank_transfer",
+        "stablecoins",
+        "crypto_assets",
+        "fiat_balance",
+        "card_transfer",
+        "other"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_rewards_category": {
+      "name": "enum__cards_v_version_tiers_rewards_category",
+      "schema": "public",
+      "values": [
+        "general_cashback",
+        "ai_software",
+        "airlines_travel",
+        "dining",
+        "groceries",
+        "subscriptions",
+        "online_shopping",
+        "atm",
+        "other"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_level": {
+      "name": "enum__cards_v_version_tiers_level",
+      "schema": "public",
+      "values": [
+        "entry",
+        "mid",
+        "premium",
+        "elite"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_network_tier": {
+      "name": "enum__cards_v_version_tiers_network_tier",
+      "schema": "public",
+      "values": [
+        "Visa Classic",
+        "Visa Platinum",
+        "Visa Signature",
+        "Visa Infinite",
+        "Mastercard Standard",
+        "Mastercard World",
+        "Mastercard World Elite",
+        "Other",
+        "Unknown"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_requires_token_lockup": {
+      "name": "enum__cards_v_version_tiers_requires_token_lockup",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_requires_subscription": {
+      "name": "enum__cards_v_version_tiers_requires_subscription",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_physical_card_material": {
+      "name": "enum__cards_v_version_tiers_physical_card_material",
+      "schema": "public",
+      "values": [
+        "plastic",
+        "metal",
+        "virtual_only",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_metal_card_available": {
+      "name": "enum__cards_v_version_tiers_metal_card_available",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_tiers_metal_card_included": {
+      "name": "enum__cards_v_version_tiers_metal_card_included",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_lifecycle_status": {
+      "name": "enum__cards_v_version_lifecycle_status",
+      "schema": "public",
+      "values": [
+        "active",
+        "stale",
+        "archived"
+      ]
+    },
+    "public.enum__cards_v_version_basics_card_type": {
+      "name": "enum__cards_v_version_basics_card_type",
+      "schema": "public",
+      "values": [
+        "debit",
+        "credit",
+        "prepaid",
+        "hybrid",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_basics_custody_model": {
+      "name": "enum__cards_v_version_basics_custody_model",
+      "schema": "public",
+      "values": [
+        "self_custody",
+        "provider_custody",
+        "hybrid",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_basics_funding_model": {
+      "name": "enum__cards_v_version_basics_funding_model",
+      "schema": "public",
+      "values": [
+        "stablecoin",
+        "crypto_balance",
+        "credit_line",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_availability_us_person_support": {
+      "name": "enum__cards_v_version_availability_us_person_support",
+      "schema": "public",
+      "values": [
+        "supported",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_features_virtual_card": {
+      "name": "enum__cards_v_version_features_virtual_card",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_features_physical_card": {
+      "name": "enum__cards_v_version_features_physical_card",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_features_apple_pay": {
+      "name": "enum__cards_v_version_features_apple_pay",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_features_google_pay": {
+      "name": "enum__cards_v_version_features_google_pay",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_features_atm_withdrawals": {
+      "name": "enum__cards_v_version_features_atm_withdrawals",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_features_lockup_required": {
+      "name": "enum__cards_v_version_features_lockup_required",
+      "schema": "public",
+      "values": [
+        "yes",
+        "no",
+        "unknown"
+      ]
+    },
+    "public.enum__cards_v_version_editorial_color": {
+      "name": "enum__cards_v_version_editorial_color",
+      "schema": "public",
+      "values": [
+        "mint",
+        "blue",
+        "navy",
+        "orange",
+        "purple"
+      ]
+    },
+    "public.enum__cards_v_version_status": {
+      "name": "enum__cards_v_version_status",
+      "schema": "public",
+      "values": [
+        "draft",
+        "published"
+      ]
+    }
+  },
+  "schemas": {},
+  "sequences": {},
+  "roles": {},
+  "policies": {},
+  "views": {},
+  "_meta": {
+    "schemas": {},
+    "tables": {},
+    "columns": {}
+  },
+  "id": "a60dd5d4-561b-4ed2-af3f-dbe0624a063d",
+  "prevId": "00000000-0000-0000-0000-000000000000"
+}

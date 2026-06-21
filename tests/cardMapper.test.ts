@@ -14,5 +14,20 @@ test("local cards preserve recommendation-critical fields through the Payload ma
     assert.deepEqual(result.availability.regions, source.availability.regions);
     assert.deepEqual(result.topUp.methods, source.topUp.methods);
     assert.deepEqual(result.tiers.map(({ id }) => id), source.tiers.map(({ id }) => id));
+    assert.equal(
+      new Set(result.editorial.sources.map(({ url }) => url)).size,
+      result.editorial.sources.length,
+    );
   }
+});
+
+test("Payload publication status is independent from lifecycle state", () => {
+  const source = getAllLocalCards()[0];
+  const payloadData = mapCryptoCardToPayloadData(source);
+
+  assert.equal(payloadData.lifecycleStatus, "active");
+  assert.equal(mapPayloadCardToCryptoCard({ ...payloadData, _status: "draft" }).status, "draft");
+  assert.equal(mapPayloadCardToCryptoCard({ ...payloadData, _status: "published" }).status, "published");
+  assert.equal(mapPayloadCardToCryptoCard({ ...payloadData, _status: "published", lifecycleStatus: "stale" }).status, "stale");
+  assert.equal(mapPayloadCardToCryptoCard({ ...payloadData, _status: "published", lifecycleStatus: "archived" }).status, "archived");
 });

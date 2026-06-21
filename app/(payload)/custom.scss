@@ -1,3 +1,4 @@
-:root {
-  --theme-elevation-0: #fbfaf6;
-}
+/*
+ * Keep Payload's elevation scale intact. Overriding a single elevation token
+ * breaks the paired foreground/background colors when the admin switches theme.
+ */

@@ -2,6 +2,7 @@ import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui";
 import { Footer } from "@/components/Footer";
+import { PrimaryNavigation } from "@/components/PrimaryNavigation";
 import { cn } from "@/lib/cn";
 
 export function Logo() {
@@ -19,10 +20,7 @@ export function PageShell({ children, className }: { children: ReactNode; classN
       <header className="relative z-40 border-b border-line/70 bg-canvas/85 backdrop-blur-xl">
         <div className="mx-auto flex h-[76px] max-w-7xl items-center justify-between px-5 sm:px-8 lg:px-10">
           <Logo />
-          <nav className="hidden items-center gap-8 text-sm font-medium text-muted md:flex" aria-label="Primary navigation">
-            <Link className="border-b border-transparent py-1 transition hover:border-ink/25 hover:text-ink" href="/methodology">Methodology</Link>
-            <Link className="border-b border-transparent py-1 transition hover:border-ink/25 hover:text-ink" href="/disclosure">Disclosure</Link>
-          </nav>
+          <PrimaryNavigation />
           <Button href="/quiz" className="min-h-10 px-4 py-2">Find my card</Button>
         </div>
       </header>

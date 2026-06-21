@@ -280,6 +280,76 @@ export interface Card {
               id?: string | null;
             }[]
           | null;
+        /**
+         * Tier-specific cashback, thresholds, caps, sources, and verification status.
+         */
+        cashbackPrograms?:
+          | {
+              programKey: string;
+              name?: string | null;
+              category?:
+                | (
+                    | 'general'
+                    | 'travel'
+                    | 'airlines'
+                    | 'hotels'
+                    | 'ai_software'
+                    | 'subscriptions'
+                    | 'dining'
+                    | 'groceries'
+                    | 'online_shopping'
+                    | 'atm'
+                    | 'other'
+                  )
+                | null;
+              rewardAsset?:
+                | (
+                    | 'fiat'
+                    | 'stablecoin'
+                    | 'card_token'
+                    | 'platform_token'
+                    | 'points'
+                    | 'miles'
+                    | 'crypto'
+                    | 'other'
+                    | 'unknown'
+                  )
+                | null;
+              rewardAssetSymbol?: string | null;
+              isDefault?: boolean | null;
+              merchantCategoryNote?: string | null;
+              eligibleSpendNote?: string | null;
+              exclusionNote?: string | null;
+              bands?:
+                | {
+                    bandKey: string;
+                    label?: string | null;
+                    cashbackPercent?: number | null;
+                    appliesFromSpend?: number | null;
+                    appliesToSpend?: number | null;
+                    spendCurrency?: string | null;
+                    period?:
+                      | ('transaction' | 'daily' | 'weekly' | 'monthly' | 'annual' | 'lifetime' | 'unknown')
+                      | null;
+                    capAmount?: number | null;
+                    capCurrency?: string | null;
+                    capPeriod?:
+                      | ('transaction' | 'daily' | 'weekly' | 'monthly' | 'annual' | 'lifetime' | 'unknown')
+                      | null;
+                    conditionsNote?: string | null;
+                    needsVerification?: boolean | null;
+                    id?: string | null;
+                  }[]
+                | null;
+              capNote?: string | null;
+              conditionsNote?: string | null;
+              sourceUrl?: string | null;
+              lastVerified?: string | null;
+              confidence?: ('high' | 'medium' | 'low' | 'unknown') | null;
+              needsVerification?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
         sourceUrl?: string | null;
         lastVerified?: string | null;
         /**
@@ -540,6 +610,43 @@ export interface CardsSelect<T extends boolean = true> {
               cashbackPercent?: T;
               capNote?: T;
               conditionsNote?: T;
+              needsVerification?: T;
+              id?: T;
+            };
+        cashbackPrograms?:
+          | T
+          | {
+              programKey?: T;
+              name?: T;
+              category?: T;
+              rewardAsset?: T;
+              rewardAssetSymbol?: T;
+              isDefault?: T;
+              merchantCategoryNote?: T;
+              eligibleSpendNote?: T;
+              exclusionNote?: T;
+              bands?:
+                | T
+                | {
+                    bandKey?: T;
+                    label?: T;
+                    cashbackPercent?: T;
+                    appliesFromSpend?: T;
+                    appliesToSpend?: T;
+                    spendCurrency?: T;
+                    period?: T;
+                    capAmount?: T;
+                    capCurrency?: T;
+                    capPeriod?: T;
+                    conditionsNote?: T;
+                    needsVerification?: T;
+                    id?: T;
+                  };
+              capNote?: T;
+              conditionsNote?: T;
+              sourceUrl?: T;
+              lastVerified?: T;
+              confidence?: T;
               needsVerification?: T;
               id?: T;
             };

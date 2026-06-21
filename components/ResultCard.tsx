@@ -9,11 +9,17 @@ import { getBestRewardCategory, getTopUpMatch, type ScoredRecommendation } from 
 import { UNKNOWN_TIER_DATA } from "@/lib/tierRequirements";
 import type { UserProfile } from "@/lib/types";
 import { cn } from "@/lib/cn";
+import { CASHBACK_CATEGORY_LABELS, estimateCashbackForMonthlySpend, getMatchingCashbackPrograms, monthlySpendFromBand, selectedCashbackCategories } from "@/lib/cashback";
 
 export function ResultCard({ recommendation, rank, user }: { recommendation: ScoredRecommendation; rank: number; user: UserProfile }) {
   const { card, selectedTier, score, tierReasons, tierWarnings, tierRequirements } = recommendation;
   const applyUrl = card.links.referral ?? card.links.website;
   const rewardCategory = getBestRewardCategory(user, selectedTier);
+  const matchingPrograms = getMatchingCashbackPrograms(selectedTier, user);
+  const bestProgram = matchingPrograms[0] ?? selectedTier?.cashbackPrograms.find((program) => program.isDefault) ?? selectedTier?.cashbackPrograms[0] ?? null;
+  const cashbackEstimate = estimateCashbackForMonthlySpend({ monthlySpend: monthlySpendFromBand(user.monthlySpendBand), spendCurrency: null, programs: bestProgram ? [bestProgram] : [], selectedCategories: selectedCashbackCategories(user) });
+  const hasThreshold = bestProgram?.bands.some((band) => band.appliesFromSpend !== null || band.appliesToSpend !== null);
+  const hasCap = Boolean(bestProgram?.capNote || bestProgram?.bands.some((band) => band.capAmount !== null));
   const topUpMatch = getTopUpMatch(user, card);
   const detailUrl = selectedTier ? `/cards/${card.slug}?tier=${encodeURIComponent(selectedTier.id)}` : `/cards/${card.slug}`;
   const displayReasons = Array.from(new Set([...tierReasons, ...score.reasons]));
@@ -61,6 +67,13 @@ export function ResultCard({ recommendation, rank, user }: { recommendation: Sco
 
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted">
             <span className="rounded-full border border-line bg-canvas px-3 py-1.5">Tier: {selectedTier?.name ?? UNKNOWN_TIER_DATA}</span>
+          </div>
+
+          <div className="mt-4 rounded-2xl border border-line bg-white p-4 text-sm">
+            <p className="font-semibold">{bestProgram ? `Best reward match: ${CASHBACK_CATEGORY_LABELS[bestProgram.category]}` : "Cashback needs verification"}</p>
+            <p className="mt-1 text-muted">{cashbackEstimate.effectiveCashbackPercent === null ? "Cashback needs verification" : `Estimated effective cashback: ${cashbackEstimate.effectiveCashbackPercent.toFixed(2).replace(/\.00$/, "")}% at your spend`}</p>
+            {hasThreshold ? <p className="mt-1 text-muted">Cashback drops after monthly spend threshold</p> : null}
+            {hasCap ? <p className="mt-1 text-muted">{bestProgram?.capNote ?? "A reward cap applies"}</p> : bestProgram?.needsVerification ? <p className="mt-1 text-muted">Reward cap needs verification</p> : null}
           </div>
 
           <div className="mt-5 rounded-2xl border border-moss/15 bg-[#f5f7ef] p-4">

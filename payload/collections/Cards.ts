@@ -10,6 +10,10 @@ const triStateOptions = [
   { label: "Unknown", value: UNKNOWN },
 ];
 
+const cashbackCategories = ["general", "travel", "airlines", "hotels", "ai_software", "subscriptions", "dining", "groceries", "online_shopping", "atm", "other"];
+const cashbackAssets = ["fiat", "stablecoin", "card_token", "platform_token", "points", "miles", "crypto", "other", "unknown"];
+const cashbackPeriods = ["transaction", "daily", "weekly", "monthly", "annual", "lifetime", "unknown"];
+
 const confidenceField: Field = {
   name: "confidence",
   type: "number",
@@ -67,6 +71,17 @@ const enforcePublishing: CollectionBeforeChangeHook = ({ data, originalDoc, oper
 
   if (publishing && candidate.lifecycleStatus === "active" && !complete) {
     throw new Error("Complete the critical card fields before publishing publicly.");
+  }
+  if (publishing) {
+    for (const tier of Array.isArray(candidate.tiers) ? candidate.tiers : []) {
+      for (const program of Array.isArray(tier?.cashbackPrograms) ? tier.cashbackPrograms : []) {
+        const incomplete = !program?.name || !program?.category || !program?.rewardAsset
+          || !Array.isArray(program?.bands) || program.bands.some((band: Record<string, unknown>) => !band.label || band.cashbackPercent == null);
+        if (incomplete && program?.needsVerification !== true) {
+          throw new Error("Incomplete published cashback programs must be marked as needing verification.");
+        }
+      }
+    }
   }
   return data;
 };
@@ -216,6 +231,47 @@ export const Cards: CollectionConfig = {
                   { name: "category", type: "select", required: true, options: ["general_cashback", "ai_software", "airlines_travel", "dining", "groceries", "subscriptions", "online_shopping", "atm", "other"] },
                   { name: "cashbackPercent", type: "number", min: 0 }, { name: "capNote", type: "textarea" },
                   { name: "conditionsNote", type: "textarea" }, { name: "needsVerification", type: "checkbox", defaultValue: true },
+                ],
+              },
+              {
+                name: "cashbackPrograms",
+                type: "array",
+                admin: { initCollapsed: true, description: "Tier-specific cashback, thresholds, caps, sources, and verification status.", components: { RowLabel: "@/payload/components/CashbackRowLabels#CashbackProgramRowLabel" } },
+                fields: [
+                  { name: "programKey", label: "Program ID", type: "text", required: true },
+                  { name: "name", type: "text" },
+                  { name: "category", type: "select", options: cashbackCategories, defaultValue: "general" },
+                  { name: "rewardAsset", type: "select", options: cashbackAssets, defaultValue: "unknown" },
+                  { name: "rewardAssetSymbol", type: "text" },
+                  { name: "isDefault", type: "checkbox", defaultValue: false },
+                  { name: "merchantCategoryNote", type: "textarea" },
+                  { name: "eligibleSpendNote", type: "textarea" },
+                  { name: "exclusionNote", type: "textarea" },
+                  {
+                    name: "bands",
+                    type: "array",
+                    admin: { initCollapsed: true, components: { RowLabel: "@/payload/components/CashbackRowLabels#CashbackBandRowLabel" } },
+                    fields: [
+                      { name: "bandKey", label: "Band ID", type: "text", required: true },
+                      { name: "label", type: "text" },
+                      { name: "cashbackPercent", type: "number", min: 0 },
+                      { name: "appliesFromSpend", type: "number", min: 0 },
+                      { name: "appliesToSpend", type: "number", min: 0 },
+                      { name: "spendCurrency", type: "text" },
+                      { name: "period", type: "select", options: cashbackPeriods, defaultValue: "unknown" },
+                      { name: "capAmount", type: "number", min: 0 },
+                      { name: "capCurrency", type: "text" },
+                      { name: "capPeriod", type: "select", options: cashbackPeriods, defaultValue: "unknown" },
+                      { name: "conditionsNote", type: "textarea" },
+                      { name: "needsVerification", type: "checkbox", defaultValue: true },
+                    ],
+                  },
+                  { name: "capNote", type: "textarea" },
+                  { name: "conditionsNote", type: "textarea" },
+                  { name: "sourceUrl", type: "text", validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value)) || "Use an absolute HTTP(S) URL." },
+                  { name: "lastVerified", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },
+                  { name: "confidence", type: "select", options: ["high", "medium", "low", "unknown"], defaultValue: "unknown" },
+                  { name: "needsVerification", type: "checkbox", defaultValue: true },
                 ],
               },
               ...verificationFields,

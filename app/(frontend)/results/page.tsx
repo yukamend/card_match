@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, RotateCcw, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { ComparisonTable } from "@/components/ComparisonTable";
@@ -9,34 +9,37 @@ import { PageShell } from "@/components/PageShell";
 import { ResultCard } from "@/components/ResultCard";
 import { Badge, Button, Card } from "@/components/ui";
 import { QUIZ_STORAGE_KEY } from "@/lib/quizStorage";
-import { buildUserProfileFromAnswers, getRecommendations, type ScoredRecommendation } from "@/lib/scoring";
+import type { RecommendationResult, ScoredRecommendation } from "@/lib/scoring";
 import { rewardCategoryLabels, topUpLabels } from "@/lib/cardMatchDisplay";
-import type { CryptoCard, UserProfile } from "@/lib/types";
+import { effectiveCustodyLevel, MUST_HAVE_OPTIONS } from "@/lib/profileMappings";
+import type { UserProfile } from "@/lib/types";
 
 const priorityLabels: Record<string, string> = {
   lowest_fees: "Lowest fees",
   highest_cashback: "Highest cashback",
-  mobile_wallet: "Apple Pay / Google Pay",
-  no_lockup: "No token lockup",
-  stablecoin_support: "Stablecoin support",
-  self_custody: "Self-custody",
   travel_friendly: "Travel-friendly",
-  atm_withdrawals: "ATM withdrawals",
-  physical_card: "Physical card",
-  fast_setup: "Fast setup",
 };
 
+const mustHaveLabels: Record<string, string> = Object.fromEntries(MUST_HAVE_OPTIONS.map((option) => [option.value, option.label]));
+
 function profileSummary(profile: UserProfile) {
-  const usPerson = profile.usPerson === true ? "Yes" : profile.usPerson === false ? "No" : "Unsure";
+  const usPerson = profile.usPerson === true ? "Yes" : profile.usPerson === false ? "No" : "Not selected";
+  const custodyLevel = effectiveCustodyLevel(profile);
+  const custodyLabels = ["provider okay", "flexible", "prefer self-custody", "strongly prefer self-custody", "self-custody only"];
+  const location = profile.country && profile.region && profile.country !== profile.region
+    ? `${profile.country} (${profile.region})`
+    : profile.country ?? profile.region ?? "Not selected";
   return [
-    `Location: ${profile.country ?? profile.region ?? "Not selected"}`,
+    `Location: ${location}`,
     `US person: ${usPerson}`,
+    `Must-haves: ${profile.requiredFeatures.length ? profile.requiredFeatures.map((feature) => mustHaveLabels[feature] ?? feature).join(", ") : "None"}`,
     `Assets: ${profile.assets.length ? profile.assets.join(", ") : "Not selected"}`,
     `Chains: ${profile.chains.length ? profile.chains.join(", ") : "Not selected"}`,
     `Top-up: ${profile.topUpMethods.length ? profile.topUpMethods.map((method) => topUpLabels[method]).join(", ") : "Not selected"}`,
     `Priorities: ${profile.priorities.length ? profile.priorities.map((priority) => priorityLabels[priority] ?? priority).join(", ") : "Not selected"}`,
     `Rewards: ${profile.rewardPreferences.length ? profile.rewardPreferences.map((preference) => preference === "no_rewards_needed" ? "No rewards needed" : rewardCategoryLabels[preference]).join(", ") : "Not selected"}`,
     `Tier: ${profile.preferredTier?.replaceAll("_", " ") ?? "Not selected"}`,
+    `Custody: ${custodyLevel === undefined ? "Not selected" : custodyLabels[custodyLevel]}`,
   ];
 }
 
@@ -60,49 +63,62 @@ function CategoryWinner({ label, winner }: { label: string; winner: ScoredRecomm
   );
 }
 
+type LoadStatus = "loading" | "empty" | "ready" | "error";
+
 export default function ResultsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [hasQuizData, setHasQuizData] = useState(false);
-  const [ready, setReady] = useState(false);
-  const [cards, setCards] = useState<CryptoCard[]>([]);
-  const [cardsReady, setCardsReady] = useState(false);
-  const [cardsError, setCardsError] = useState(false);
-
-  useEffect(() => {
-    try {
-      const saved = sessionStorage.getItem(QUIZ_STORAGE_KEY);
-      if (saved) {
-        // Client-only session storage is intentionally hydrated after mount.
-        // eslint-disable-next-line react-hooks/set-state-in-effect
-        setProfile(buildUserProfileFromAnswers(JSON.parse(saved)));
-        setHasQuizData(true);
-      }
-    } catch {
-      sessionStorage.removeItem(QUIZ_STORAGE_KEY);
-    } finally {
-      setReady(true);
-    }
-  }, []);
+  const [results, setResults] = useState<RecommendationResult | null>(null);
+  const [status, setStatus] = useState<LoadStatus>("loading");
 
   useEffect(() => {
     let active = true;
-    fetch("/api/cards", { cache: "no-store" })
+
+    let saved: string | null = null;
+    try {
+      saved = sessionStorage.getItem(QUIZ_STORAGE_KEY);
+    } catch {
+      saved = null;
+    }
+    if (!saved) {
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatus("empty");
+      return;
+    }
+
+    let answers: unknown;
+    try {
+      answers = JSON.parse(saved);
+    } catch {
+      sessionStorage.removeItem(QUIZ_STORAGE_KEY);
+      // eslint-disable-next-line react-hooks/set-state-in-effect
+      setStatus("empty");
+      return;
+    }
+
+    // Scoring runs on the server: we send only the stored answers and receive
+    // the normalized profile plus the ranked result to render.
+    fetch("/api/recommendations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      cache: "no-store",
+      body: JSON.stringify(answers),
+    })
       .then(async (response) => {
-        if (!response.ok) throw new Error("Card data request failed");
-        return response.json() as Promise<CryptoCard[]>;
+        if (!response.ok) throw new Error("Recommendation request failed");
+        return response.json() as Promise<{ profile: UserProfile; result: RecommendationResult }>;
       })
-      .then((data) => { if (active) setCards(Array.isArray(data) ? data : []); })
-      .catch(() => { if (active) setCardsError(true); })
-      .finally(() => { if (active) setCardsReady(true); });
+      .then((data) => {
+        if (!active) return;
+        setProfile(data.profile);
+        setResults(data.result);
+        setStatus("ready");
+      })
+      .catch(() => { if (active) setStatus("error"); });
+
     return () => { active = false; };
   }, []);
 
-  const results = useMemo(
-    () => profile ? getRecommendations(profile, cards) : null,
-    [cards, profile],
-  );
-
-  if (!ready || !cardsReady) {
+  if (status === "loading") {
     return (
       <PageShell>
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
@@ -113,7 +129,7 @@ export default function ResultsPage() {
     );
   }
 
-  if (cardsError) {
+  if (status === "error") {
     return (
       <PageShell>
         <section className="mx-auto max-w-2xl px-5 py-32 text-center sm:px-8">
@@ -126,7 +142,7 @@ export default function ResultsPage() {
     );
   }
 
-  if (!hasQuizData || !profile || !results) {
+  if (status === "empty" || !profile || !results) {
     return (
       <PageShell>
         <section className="mx-auto max-w-2xl px-5 py-32 text-center sm:px-8">

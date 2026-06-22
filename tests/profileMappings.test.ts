@@ -51,7 +51,7 @@ test("the bank top-up option dedupes bank transfer and fiat balance", () => {
 });
 
 test("must-have option values map onto the scoring exclusion checks", () => {
-  assert.deepEqual(MUST_HAVE_OPTIONS.map((option) => option.value), ["physical_card", "apple_pay", "stablecoin_top_up"]);
+  assert.deepEqual(MUST_HAVE_OPTIONS.map((option) => option.value), ["physical_card", "apple_pay", "stablecoin_top_up", "metal_card"]);
 });
 
 test("useCaseCashbackCategories maps use cases to cashback categories", () => {

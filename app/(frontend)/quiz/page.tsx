@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft, Badge as BadgeIcon, BadgePercent, Banknote, Bitcoin, Briefcase, Ban,
   CreditCard, Coins, Cpu, Landmark, Percent, Plane, Repeat, ShoppingBag, ShoppingCart,
-  Smartphone, Utensils,
+  Smartphone, Sparkles, Utensils,
 } from "lucide-react";
 import { PageShell } from "@/components/PageShell";
 import { ProgressBar } from "@/components/ProgressBar";
@@ -43,6 +43,24 @@ const MULTI_KEYS: QuestionKey[] = ["useCases", "assets", "chains", "topUpMethods
 
 const icon = (Node: typeof Plane) => <Node className="h-5 w-5" />;
 
+/**
+ * Brushed-metal emblem for the "Metal card" must-have. A bold, embossed card
+ * glyph sits on a silver gradient chip; on hover (driven by the option button's
+ * `group`) a diagonal highlight sweeps across and a sparkle blings in.
+ */
+const MetalCardEmblem = () => (
+  <span
+    className="relative grid h-8 w-8 place-items-center overflow-hidden rounded-lg bg-[linear-gradient(135deg,#f6f7f9_0%,#c9ccd2_28%,#9aa0a8_52%,#dadde1_72%,#7e848d_100%)] ring-1 ring-inset ring-white/60 shadow-[inset_0_1px_1px_rgba(255,255,255,0.85),inset_0_-1px_2px_rgba(0,0,0,0.25),0_1px_2px_rgba(24,25,22,0.25)] transition-all duration-300 group-hover:shadow-[inset_0_1px_1px_rgba(255,255,255,0.95),inset_0_-1px_2px_rgba(0,0,0,0.3),0_2px_12px_rgba(150,160,175,0.6)]"
+  >
+    <CreditCard
+      className="relative z-10 h-[18px] w-[18px] text-slate-700 [filter:drop-shadow(0_1px_0_rgba(255,255,255,0.7))]"
+      strokeWidth={2.5}
+    />
+    <span className="pointer-events-none absolute inset-y-0 -left-full z-20 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/85 to-transparent transition-[left] duration-500 ease-out group-hover:left-full" />
+    <Sparkles className="pointer-events-none absolute right-0.5 top-0.5 z-20 h-2.5 w-2.5 scale-50 text-white opacity-0 transition duration-300 group-hover:scale-100 group-hover:opacity-90" />
+  </span>
+);
+
 const USE_CASE_ICONS: Record<string, ReactNode> = {
   daily_spending: icon(ShoppingBag), travel: icon(Plane), online_subscriptions: icon(Repeat),
   atm_withdrawals: icon(Banknote), business_expenses: icon(Briefcase), stablecoin_spending: icon(Coins),
@@ -52,6 +70,7 @@ const TOP_UP_ICONS: Record<string, ReactNode> = {
 };
 const MUST_HAVE_ICONS: Record<string, ReactNode> = {
   physical_card: icon(CreditCard), apple_pay: icon(Smartphone), stablecoin_top_up: icon(Coins),
+  metal_card: <MetalCardEmblem />,
 };
 
 const assetOptions: GridOption[] = ASSET_OPTIONS.map((option) => ({

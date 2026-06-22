@@ -286,6 +286,7 @@ export const MUST_HAVE_OPTIONS: MustHaveOption[] = [
   { value: "physical_card", label: "Physical card" },
   { value: "apple_pay", label: "Apple Pay / Google Pay" },
   { value: "stablecoin_top_up", label: "Stablecoin top-up" },
+  { value: "metal_card", label: "Metal card" },
 ];
 
 // ---------------------------------------------------------------------------

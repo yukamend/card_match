@@ -147,6 +147,24 @@ function requiresFeature(user: UserProfile, ...aliases: string[]): boolean {
   return aliases.some((alias) => required.has(alias.toLowerCase()));
 }
 
+/**
+ * Metal availability is reported per-tier. Mirror the conservative `physical_card`
+ * check: only exclude when at least one tier reports metal status and none of them
+ * offer it. "unknown" tiers are treated as inconclusive, never as a hard no.
+ */
+function metalCardKnownUnavailable(card: CryptoCard): boolean {
+  const reported = card.tiers.filter(
+    (tier) => tier.metalCardAvailable !== undefined || tier.physicalCardMaterial !== undefined,
+  );
+  if (!reported.length) return false;
+  return reported.every(
+    (tier) =>
+      tier.metalCardAvailable === false ||
+      tier.physicalCardMaterial === "plastic" ||
+      tier.physicalCardMaterial === "virtual_only",
+  );
+}
+
 function baseExclusions(user: UserProfile, card: CryptoCard): ExclusionReason[] {
   const reasons: ExclusionReason[] = [];
   const { hasLocationData, blocked: locationBlocked, supported: locationSupported } = evaluateLocation(user, card);
@@ -164,6 +182,9 @@ function baseExclusions(user: UserProfile, card: CryptoCard): ExclusionReason[] 
   }
   if (requiresFeature(user, "apple_pay", "mobile_wallet") && card.features.applePay === false) {
     reasons.push({ cardId: card.id, category: "features", reason: "Apple Pay is required but not supported." });
+  }
+  if (requiresFeature(user, "metal_card") && metalCardKnownUnavailable(card)) {
+    reasons.push({ cardId: card.id, category: "features", reason: "A metal card is required but not offered." });
   }
 
   if (user.topUpMethods.length) {

@@ -1,6 +1,6 @@
 import type { CollectionBeforeChangeHook, CollectionConfig, Field, Where } from "payload";
 import { adminsOnly, adminsOnlyField, authenticated, isAdmin } from "../access";
-import { criticalFieldsComplete, mergeCardData } from "../cardPublishing";
+import { criticalFieldsComplete, feeConsistencyError, mergeCardData } from "../cardPublishing";
 
 const UNKNOWN = "unknown";
 
@@ -71,6 +71,10 @@ const enforcePublishing: CollectionBeforeChangeHook = ({ data, originalDoc, oper
 
   if (publishing && candidate.lifecycleStatus === "active" && !complete) {
     throw new Error("Complete the critical card fields before publishing publicly.");
+  }
+  if (publishing) {
+    const feeError = feeConsistencyError(candidate);
+    if (feeError) throw new Error(feeError);
   }
   if (publishing) {
     for (const tier of Array.isArray(candidate.tiers) ? candidate.tiers : []) {

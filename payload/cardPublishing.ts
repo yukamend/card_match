@@ -18,6 +18,35 @@ export function mergeCardData(originalDoc: unknown, incomingData: unknown): Unkn
   return merged;
 }
 
+// Prose that asserts a zero/no fee. Used to keep the human-readable `fees.*`
+// text in sync with the numeric tier fees the card grid actually reads.
+const ZERO_FEE_PROSE = /\bfree\b|\bnone\b|no\s+(monthly|annual)\s+fee|(^|[^0-9.])\$?0(\.0+)?($|[^0-9.%])/i;
+
+export function freeFeeProse(text: unknown): boolean {
+  return typeof text === "string" && text.trim() !== "" && ZERO_FEE_PROSE.test(text);
+}
+
+/**
+ * Returns an error string if a card's fee representation is internally
+ * inconsistent, else null. The card grid (`AllCardsCard` `money()`) renders the
+ * NUMERIC `tier.monthlyFee` (0 → "Free", null → "—"), not the prose. So a card
+ * whose `fees.monthly` prose says it's free while no tier sets a numeric
+ * `monthlyFee` of 0 would wrongly show "—". Enforce 0 (not null) for free.
+ */
+export function feeConsistencyError(value: unknown): string | null {
+  const data = record(value);
+  const fees = record(data.fees);
+  const tiers = Array.isArray(data.tiers) ? data.tiers : [];
+  const monthlyFees = tiers
+    .map((tier) => record(tier).monthlyFee)
+    .filter((fee): fee is number => typeof fee === "number");
+
+  if (freeFeeProse(fees.monthly) && !monthlyFees.includes(0)) {
+    return 'fees.monthly reads as free, but no tier sets a numeric monthlyFee of 0. The card grid reads the number (0 → "Free", null → "—"), so a confirmed-free card must use tier.monthlyFee = 0, not null.';
+  }
+  return null;
+}
+
 export function criticalFieldsComplete(value: unknown): boolean {
   const data = record(value);
   const basics = record(data.basics);

@@ -113,7 +113,7 @@ const questions: Question[] = [
     key: "usPerson", kind: "single", helper: "eligibility check", title: "Are you a US person for tax purposes?",
     options: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }],
   },
-  { key: "useCases", kind: "grid", helper: "choose all that apply", title: "What will you mainly use the card for?", options: useCaseOptions, multiple: true },
+  { key: "useCases", kind: "grid", helper: "this shapes the fees & features we weight", title: "How will you use the card day to day?", options: useCaseOptions, multiple: true },
   {
     key: "monthlySpendBand", kind: "single", helper: "a rough range is enough", title: "Rough monthly card spend?",
     options: [
@@ -127,7 +127,7 @@ const questions: Question[] = [
   { key: "topUpMethods", kind: "grid", helper: "how you'll add funds", title: "How do you want to fund the card?", options: topUpOptions, multiple: true },
   { key: "mustHaves", kind: "grid", helper: "deal-breakers only", title: "Anything you absolutely need?", options: mustHaveOptions, multiple: true },
   { key: "priorities", kind: "grid", helper: "what to weight most", title: "What should matter most when we rank?", options: priorityOptions, multiple: true },
-  { key: "rewardPreferences", kind: "grid", helper: "pick up to three", title: "Which rewards matter most?", options: rewardOptions, multiple: true, maxSelections: 3 },
+  { key: "rewardPreferences", kind: "grid", helper: "pick up to three — this drives reward matching", title: "Which cashback categories matter most?", options: rewardOptions, multiple: true, maxSelections: 3 },
   { key: "tierPreference", kind: "single", helper: "level of commitment", title: "What type of card tier are you open to?", options: TIER_OPTIONS.map((option) => ({ value: option.value, label: option.label, description: option.description })) },
   {
     key: "lockupTolerance", kind: "single", helper: "almost done", title: "Would you lock or stake a token for better rewards?",

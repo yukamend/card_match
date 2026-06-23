@@ -105,7 +105,7 @@ type Question =
   | { key: "region"; kind: "region"; title: string; helper: string }
   | { key: "custodyPreference"; kind: "custody"; title: string; helper: string }
   | { key: QuestionKey; kind: "single"; title: string; helper: string; options: QuestionOption[] }
-  | { key: QuestionKey; kind: "grid"; title: string; helper: string; options: GridOption[]; multiple?: boolean; maxSelections?: number; columns?: 2 | 3 };
+  | { key: QuestionKey; kind: "grid"; title: string; helper: string; options: GridOption[]; multiple?: boolean; maxSelections?: number; columns?: 2 | 3; customTrigger?: string; customPlaceholder?: string };
 
 const questions: Question[] = [
   { key: "region", kind: "region", helper: "start here", title: "Where do you live for card eligibility?" },
@@ -123,7 +123,7 @@ const questions: Question[] = [
     ],
   },
   { key: "assets", kind: "grid", helper: "choose all that apply", title: "What do you mostly hold or spend from?", options: assetOptions, multiple: true, columns: 3 },
-  { key: "chains", kind: "grid", helper: "your preferred rails", title: "Which networks do you prefer?", options: chainOptions, multiple: true, columns: 3 },
+  { key: "chains", kind: "grid", helper: "your preferred rails", title: "Which networks do you prefer?", options: chainOptions, multiple: true, columns: 3, customTrigger: "Other", customPlaceholder: "e.g. Avalanche, zkSync, Sui…" },
   { key: "topUpMethods", kind: "grid", helper: "how you'll add funds", title: "How do you want to fund the card?", options: topUpOptions, multiple: true },
   { key: "mustHaves", kind: "grid", helper: "deal-breakers only", title: "Anything you absolutely need?", options: mustHaveOptions, multiple: true },
   { key: "priorities", kind: "grid", helper: "what to weight most", title: "What should matter most when we rank?", options: priorityOptions, multiple: true },
@@ -308,6 +308,8 @@ export default function QuizPage() {
           multiple={question.multiple}
           maxSelections={question.maxSelections}
           columns={question.columns}
+          customTrigger={question.customTrigger}
+          customPlaceholder={question.customPlaceholder}
           onChange={updateAnswer}
         />
       );

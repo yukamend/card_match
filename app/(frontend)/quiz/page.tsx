@@ -105,7 +105,7 @@ type Question =
   | { key: "region"; kind: "region"; title: string; helper: string }
   | { key: "custodyPreference"; kind: "custody"; title: string; helper: string }
   | { key: QuestionKey; kind: "single"; title: string; helper: string; options: QuestionOption[] }
-  | { key: QuestionKey; kind: "grid"; title: string; helper: string; options: GridOption[]; multiple?: boolean; maxSelections?: number; columns?: 2 | 3 };
+  | { key: QuestionKey; kind: "grid"; title: string; helper: string; options: GridOption[]; multiple?: boolean; maxSelections?: number; columns?: 2 | 3; customTrigger?: string; customPlaceholder?: string };
 
 const questions: Question[] = [
   { key: "region", kind: "region", helper: "start here", title: "Where do you live for card eligibility?" },
@@ -113,7 +113,7 @@ const questions: Question[] = [
     key: "usPerson", kind: "single", helper: "eligibility check", title: "Are you a US person for tax purposes?",
     options: [{ value: "yes", label: "Yes" }, { value: "no", label: "No" }],
   },
-  { key: "useCases", kind: "grid", helper: "choose all that apply", title: "What will you mainly use the card for?", options: useCaseOptions, multiple: true },
+  { key: "useCases", kind: "grid", helper: "this shapes the fees & features we weight", title: "How will you use the card day to day?", options: useCaseOptions, multiple: true },
   {
     key: "monthlySpendBand", kind: "single", helper: "a rough range is enough", title: "Rough monthly card spend?",
     options: [
@@ -123,11 +123,11 @@ const questions: Question[] = [
     ],
   },
   { key: "assets", kind: "grid", helper: "choose all that apply", title: "What do you mostly hold or spend from?", options: assetOptions, multiple: true, columns: 3 },
-  { key: "chains", kind: "grid", helper: "your preferred rails", title: "Which networks do you prefer?", options: chainOptions, multiple: true, columns: 3 },
+  { key: "chains", kind: "grid", helper: "your preferred rails", title: "Which networks do you prefer?", options: chainOptions, multiple: true, columns: 3, customTrigger: "Other", customPlaceholder: "e.g. Avalanche, zkSync, Sui…" },
   { key: "topUpMethods", kind: "grid", helper: "how you'll add funds", title: "How do you want to fund the card?", options: topUpOptions, multiple: true },
   { key: "mustHaves", kind: "grid", helper: "deal-breakers only", title: "Anything you absolutely need?", options: mustHaveOptions, multiple: true },
   { key: "priorities", kind: "grid", helper: "what to weight most", title: "What should matter most when we rank?", options: priorityOptions, multiple: true },
-  { key: "rewardPreferences", kind: "grid", helper: "pick up to three", title: "Which rewards matter most?", options: rewardOptions, multiple: true, maxSelections: 3 },
+  { key: "rewardPreferences", kind: "grid", helper: "pick up to three — this drives reward matching", title: "Which cashback categories matter most?", options: rewardOptions, multiple: true, maxSelections: 3 },
   { key: "tierPreference", kind: "single", helper: "level of commitment", title: "What type of card tier are you open to?", options: TIER_OPTIONS.map((option) => ({ value: option.value, label: option.label, description: option.description })) },
   {
     key: "lockupTolerance", kind: "single", helper: "almost done", title: "Would you lock or stake a token for better rewards?",
@@ -308,6 +308,8 @@ export default function QuizPage() {
           multiple={question.multiple}
           maxSelections={question.maxSelections}
           columns={question.columns}
+          customTrigger={question.customTrigger}
+          customPlaceholder={question.customPlaceholder}
           onChange={updateAnswer}
         />
       );

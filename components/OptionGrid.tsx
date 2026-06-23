@@ -1,6 +1,6 @@
 "use client";
 
-import type { ReactNode } from "react";
+import { useId, type ReactNode } from "react";
 import { Check } from "lucide-react";
 import { Card } from "@/components/ui";
 import { cn } from "@/lib/cn";
@@ -27,6 +27,8 @@ export function OptionGrid({
   multiple = false,
   maxSelections,
   columns = 2,
+  customTrigger,
+  customPlaceholder,
 }: {
   title: string;
   hint?: string;
@@ -36,20 +38,39 @@ export function OptionGrid({
   multiple?: boolean;
   maxSelections?: number;
   columns?: 2 | 3;
+  /**
+   * Option value (e.g. "Other") whose selection reveals a free-text field so the
+   * user can name something not in the list. The typed value is carried as the
+   * lone non-option entry in the selection array, alongside the trigger marker.
+   */
+  customTrigger?: string;
+  customPlaceholder?: string;
 }) {
+  const customInputId = useId();
   const selectedValues = Array.isArray(value) ? value : value ? [value] : [];
+  const optionValueSet = new Set(options.map((option) => option.value));
+  // The custom entry is whatever selected value isn't one of the known options.
+  const selectedOptions = selectedValues.filter((selected) => optionValueSet.has(selected));
+  const customValue = selectedValues.find((selected) => !optionValueSet.has(selected)) ?? "";
+  const customActive = Boolean(customTrigger) && selectedOptions.includes(customTrigger as string);
+
+  /** Re-emit known option selections plus the custom entry when it's active and non-empty. */
+  function emit(nextOptions: string[], nextCustom: string) {
+    const keepCustom = Boolean(customTrigger) && nextOptions.includes(customTrigger as string) && nextCustom.trim().length > 0;
+    onChange(keepCustom ? [...nextOptions, nextCustom] : nextOptions);
+  }
 
   function toggleOption(optionValue: string) {
     if (!multiple) {
       onChange(optionValue);
       return;
     }
-    if (selectedValues.includes(optionValue)) {
-      onChange(selectedValues.filter((selected) => selected !== optionValue));
+    if (selectedOptions.includes(optionValue)) {
+      emit(selectedOptions.filter((selected) => selected !== optionValue), customValue);
       return;
     }
-    if (maxSelections && selectedValues.length >= maxSelections) return;
-    onChange([...selectedValues, optionValue]);
+    if (maxSelections && selectedOptions.length >= maxSelections) return;
+    emit([...selectedOptions, optionValue], customValue);
   }
 
   return (
@@ -59,7 +80,7 @@ export function OptionGrid({
           {hint ? <p className="font-accent text-xl font-semibold text-moss">{hint}</p> : <span />}
           {multiple ? (
             <span className="rounded-full border border-line bg-canvas px-2.5 py-1 text-[11px] font-semibold text-muted">
-              {selectedValues.length} selected{maxSelections ? ` · max ${maxSelections}` : ""}
+              {selectedOptions.length} selected{maxSelections ? ` · max ${maxSelections}` : ""}
             </span>
           ) : null}
         </div>
@@ -67,8 +88,8 @@ export function OptionGrid({
       </div>
       <div className={cn("grid gap-3", columns === 3 ? "sm:grid-cols-3" : "sm:grid-cols-2")}>
         {options.map((option) => {
-          const selected = selectedValues.includes(option.value);
-          const atLimit = Boolean(multiple && maxSelections && selectedValues.length >= maxSelections && !selected);
+          const selected = selectedOptions.includes(option.value);
+          const atLimit = Boolean(multiple && maxSelections && selectedOptions.length >= maxSelections && !selected);
           return (
             <button
               key={option.value}
@@ -94,6 +115,20 @@ export function OptionGrid({
           );
         })}
       </div>
+      {customActive ? (
+        <div className="mt-4 border-t border-line/80 pt-4">
+          <label htmlFor={customInputId} className="block text-sm font-semibold">Tell us which one</label>
+          <input
+            id={customInputId}
+            value={customValue}
+            onChange={(event) => emit(selectedOptions, event.target.value)}
+            placeholder={customPlaceholder ?? "Type a name…"}
+            autoComplete="off"
+            className="mt-3 w-full rounded-2xl border border-line bg-[#fbfaf7] px-4 py-3 text-sm outline-none transition focus:border-moss/45 focus:bg-white"
+          />
+          <p className="mt-2 text-xs text-muted">Not in the list — we’ll match it where we can and verify the rest.</p>
+        </div>
+      ) : null}
     </Card>
   );
 }

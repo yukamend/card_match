@@ -250,12 +250,12 @@ export interface UseCaseOption {
 }
 
 export const USE_CASE_OPTIONS: UseCaseOption[] = [
-  { value: "daily_spending", label: "Daily spending" },
-  { value: "travel", label: "Travel" },
-  { value: "online_subscriptions", label: "Online subscriptions" },
-  { value: "atm_withdrawals", label: "ATM withdrawals" },
+  { value: "daily_spending", label: "Everyday purchases" },
+  { value: "travel", label: "Spending abroad / travel" },
+  { value: "online_subscriptions", label: "Recurring online payments" },
+  { value: "atm_withdrawals", label: "ATM cash withdrawals" },
   { value: "business_expenses", label: "Business expenses" },
-  { value: "stablecoin_spending", label: "Stablecoin spending" },
+  { value: "stablecoin_spending", label: "Spending stablecoins" },
 ];
 
 /** Cashback categories implied by a use case, used to give a small reward nudge. */

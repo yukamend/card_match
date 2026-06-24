@@ -20,7 +20,7 @@ export function ComparisonTable({ recommendations, user }: { recommendations: Sc
     <div className="overflow-x-auto rounded-2xl border border-line/90 bg-white shadow-card">
       <table className="w-full min-w-[1420px] border-collapse text-left text-sm">
         <thead>
-          <tr className="border-b border-line bg-[#fbfaf7] text-xs font-semibold uppercase tracking-wider text-muted">
+          <tr className="border-b border-line bg-[#f9f8f8] text-xs font-semibold uppercase tracking-wider text-muted">
             <th className="px-5 py-4">Card</th>
             <th className="px-5 py-4">Recommended tier</th>
             <th className="px-5 py-4">Network tier</th>

@@ -61,9 +61,9 @@ function CashbackPrograms({ tier }: { tier: CardTier }) {
   if (!tier.cashbackPrograms.length) return <Card className="p-4 text-sm text-muted">Cashback data unknown / needs verification</Card>;
   return <div className="grid gap-4">{tier.cashbackPrograms.map((program) => (
     <Card key={program.id} className="overflow-hidden p-0">
-      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[#fbfaf7] p-4">
+      <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[#f9f8f8] p-4">
         <div><h4 className="font-semibold">{program.name}</h4><p className="mt-1 text-sm text-muted">{CASHBACK_CATEGORY_LABELS[program.category]} · Reward asset: {program.rewardAssetSymbol ?? program.rewardAsset.replaceAll("_", " ")}</p></div>
-        {program.needsVerification ? <Badge className="border-[#e4c99f] bg-[#fff4e2] text-[#704711]">Needs verification</Badge> : null}
+        {program.needsVerification ? <Badge className="border-[#fbce9d] bg-[#fef3e6] text-[#944f05]">Needs verification</Badge> : null}
       </div>
       <div className="grid gap-2 p-4 text-sm text-muted">
         <p><span className="font-semibold text-ink">Merchant categories:</span> {formatText(program.merchantCategoryNote)}</p>
@@ -95,13 +95,13 @@ function TierPanel({ tier, availabilityNeedsVerification }: { tier: CardTier; av
   return (
     <div className="grid gap-5">
       <Card className="overflow-hidden border-line/90 p-0">
-        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line bg-[#fbfaf7] p-5 sm:p-6">
+        <div className="flex flex-wrap items-start justify-between gap-4 border-b border-line bg-[#f9f8f8] p-5 sm:p-6">
         <div>
           <Badge className="mb-3 capitalize">{tier.level}</Badge>
           <h3 className="text-2xl font-semibold tracking-[-0.03em]">{tier.name}</h3>
           <p className="mt-1 text-sm text-muted">{formatNetworkTier(tier)}</p>
         </div>
-        {tier.needsVerification ? <Badge className="border-[#e4c99f] bg-[#fff4e2] text-[#704711]">Needs verification</Badge> : null}
+        {tier.needsVerification ? <Badge className="border-[#fbce9d] bg-[#fef3e6] text-[#944f05]">Needs verification</Badge> : null}
         </div>
         <div className="p-5 sm:p-6">
           <p className="text-xs font-semibold uppercase tracking-wider text-muted">Requirement summary</p>
@@ -147,11 +147,11 @@ function TierPanel({ tier, availabilityNeedsVerification }: { tier: CardTier; av
         <CashbackPrograms tier={tier} />
       </div>
 
-      <Card className="border-[#e4c99f] bg-[#fff8ea] p-5">
-        <p className="text-xs font-semibold uppercase tracking-wider text-[#704711]">Caveats</p>
+      <Card className="border-[#fbce9d] bg-[#fef3e6] p-5">
+        <p className="text-xs font-semibold uppercase tracking-wider text-[#944f05]">Caveats</p>
         <div className="mt-3 grid gap-2">
           {(caveats.length ? caveats : ["No tier-specific caveats are currently listed."]).map((caveat) => (
-            <p key={caveat} className="flex items-start gap-2 text-sm leading-6 text-[#704711]"><AlertCircle className="mt-1 h-4 w-4 shrink-0" />{caveat}</p>
+            <p key={caveat} className="flex items-start gap-2 text-sm leading-6 text-[#944f05]"><AlertCircle className="mt-1 h-4 w-4 shrink-0" />{caveat}</p>
           ))}
         </div>
       </Card>
@@ -193,7 +193,7 @@ export default async function CardDetailPage({ params, searchParams }: { params:
           <div>
             <div className="mb-4 flex flex-wrap gap-2">
               <Badge className="capitalize">{card.status}</Badge>
-              {card.editorial.needsVerification ? <Badge className="border-[#e4c99f] bg-[#fff4e2] text-[#704711]">Needs verification</Badge> : null}
+              {card.editorial.needsVerification ? <Badge className="border-[#fbce9d] bg-[#fef3e6] text-[#944f05]">Needs verification</Badge> : null}
             </div>
             <h1 className="text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">{card.name}</h1>
             <p className="mt-3 text-xl font-medium tracking-[-0.02em]">{formatText(card.positioning.tagline)}</p>
@@ -309,7 +309,7 @@ export default async function CardDetailPage({ params, searchParams }: { params:
               ["Last verified date", lastVerified],
               ["Source quality", formatText(card.editorial.sourceQuality)],
             ]} />
-            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#e4c99f] bg-[#fff8ea] p-4 text-sm leading-6 text-[#704711]">
+            <div className="mt-4 flex items-start gap-3 rounded-2xl border border-[#fbce9d] bg-[#fef3e6] p-4 text-sm leading-6 text-[#944f05]">
               <AlertCircle className="mt-0.5 h-5 w-5 shrink-0" /> Incomplete fields are intentionally shown. Provider terms control if this page conflicts with official documentation.
             </div>
           </div>

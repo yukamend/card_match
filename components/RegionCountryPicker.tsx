@@ -67,7 +67,7 @@ export function RegionCountryPicker({
               aria-pressed={selected}
               className={cn(
                 "flex min-h-[56px] items-center justify-between gap-2 rounded-2xl border px-3.5 py-3 text-left text-sm font-semibold transition duration-200",
-                selected ? "border-moss/55 bg-[#f1f5e9] shadow-[inset_0_0_0_1px_rgba(53,71,31,0.08)]" : "border-line bg-[#fbfaf7] hover:-translate-y-px hover:border-moss/30 hover:bg-white hover:shadow-card",
+                selected ? "border-moss/55 bg-[#efeef6] shadow-[inset_0_0_0_1px_rgba(72,70,134,0.08)]" : "border-line bg-[#f9f8f8] hover:-translate-y-px hover:border-moss/30 hover:bg-white hover:shadow-card",
               )}
             >
               {REGION_LABELS[value]}
@@ -89,7 +89,7 @@ export function RegionCountryPicker({
           onKeyDown={(event) => { if (event.key === "Enter") { event.preventDefault(); commitCountry(text); } }}
           placeholder="Start typing a country…"
           autoComplete="off"
-          className="mt-3 w-full rounded-2xl border border-line bg-[#fbfaf7] px-4 py-3 text-sm outline-none transition focus:border-moss/45 focus:bg-white"
+          className="mt-3 w-full rounded-2xl border border-line bg-[#f9f8f8] px-4 py-3 text-sm outline-none transition focus:border-moss/45 focus:bg-white"
         />
         <datalist id={`${listId}-options`}>
           {COUNTRIES.map((entry) => <option key={entry.name} value={entry.name} />)}

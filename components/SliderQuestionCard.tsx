@@ -32,14 +32,14 @@ export function SliderQuestionCard({ value, onChange }: { value?: number; onChan
           step={1}
           value={selected}
           onChange={(event) => onChange(Number(event.target.value))}
-          className="w-full cursor-pointer accent-[#35471f]"
+          className="w-full cursor-pointer accent-[#484686]"
           aria-label="Self-custody preference"
         />
         <div className="mt-2 flex justify-between gap-4 text-xs font-semibold text-muted sm:text-sm">
           <span>Provider custody</span><span className="text-right">Self-custody only</span>
         </div>
       </div>
-      <div className="mt-7 rounded-2xl border border-moss/20 bg-[#f1f5e9] px-4 py-4 sm:px-5">
+      <div className="mt-7 rounded-2xl border border-moss/20 bg-[#efeef6] px-4 py-4 sm:px-5">
         <p className="text-sm font-semibold">{valueLabels[selected]}</p>
         <p className="mt-1 text-xs leading-5 text-muted sm:text-sm">{helperText[selected]}</p>
       </div>

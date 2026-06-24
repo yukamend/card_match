@@ -66,8 +66,8 @@ export function QuestionCard({
               disabled={atLimit}
               className={cn(
                 "group flex min-h-[72px] w-full items-center gap-4 rounded-2xl border px-4 py-3.5 text-left transition duration-200 sm:px-5",
-                selected ? "border-moss/55 bg-[#f1f5e9] shadow-[inset_0_0_0_1px_rgba(53,71,31,0.08)]" : "border-line bg-[#fbfaf7] hover:-translate-y-px hover:border-moss/30 hover:bg-white hover:shadow-card",
-                atLimit && "cursor-not-allowed opacity-45 hover:border-line hover:bg-[#fbfaf7]",
+                selected ? "border-moss/55 bg-[#efeef6] shadow-[inset_0_0_0_1px_rgba(72,70,134,0.08)]" : "border-line bg-[#f9f8f8] hover:-translate-y-px hover:border-moss/30 hover:bg-white hover:shadow-card",
+                atLimit && "cursor-not-allowed opacity-45 hover:border-line hover:bg-[#f9f8f8]",
               )}
             >
               <span className={cn("grid h-6 w-6 shrink-0 place-items-center rounded-full border transition", selected ? "border-moss bg-moss text-white" : "border-line bg-white group-hover:border-moss/35")}>

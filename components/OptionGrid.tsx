@@ -99,8 +99,8 @@ export function OptionGrid({
               disabled={atLimit}
               className={cn(
                 "group flex min-h-[60px] w-full items-center gap-3 rounded-2xl border px-3.5 py-3 text-left transition duration-200",
-                selected ? "border-moss/55 bg-[#f1f5e9] shadow-[inset_0_0_0_1px_rgba(53,71,31,0.08)]" : "border-line bg-[#fbfaf7] hover:-translate-y-px hover:border-moss/30 hover:bg-white hover:shadow-card",
-                atLimit && "cursor-not-allowed opacity-45 hover:border-line hover:bg-[#fbfaf7]",
+                selected ? "border-moss/55 bg-[#efeef6] shadow-[inset_0_0_0_1px_rgba(72,70,134,0.08)]" : "border-line bg-[#f9f8f8] hover:-translate-y-px hover:border-moss/30 hover:bg-white hover:shadow-card",
+                atLimit && "cursor-not-allowed opacity-45 hover:border-line hover:bg-[#f9f8f8]",
               )}
             >
               {option.icon ? <span className="grid h-8 w-8 shrink-0 place-items-center text-moss">{option.icon}</span> : null}
@@ -124,7 +124,7 @@ export function OptionGrid({
             onChange={(event) => emit(selectedOptions, event.target.value)}
             placeholder={customPlaceholder ?? "Type a name…"}
             autoComplete="off"
-            className="mt-3 w-full rounded-2xl border border-line bg-[#fbfaf7] px-4 py-3 text-sm outline-none transition focus:border-moss/45 focus:bg-white"
+            className="mt-3 w-full rounded-2xl border border-line bg-[#f9f8f8] px-4 py-3 text-sm outline-none transition focus:border-moss/45 focus:bg-white"
           />
           <p className="mt-2 text-xs text-muted">Not in the list — we’ll match it where we can and verify the rest.</p>
         </div>

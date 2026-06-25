@@ -2,6 +2,7 @@
 
 import { useEffect, useRef, type MouseEvent, type RefObject } from "react";
 import type { CryptoCard } from "@/lib/types";
+import { CardLogo } from "@/components/CardLogo";
 import { cn } from "@/lib/cn";
 
 /**
@@ -222,12 +223,12 @@ export function CardVisual({ card, compact = false }: { card: CryptoCard; compac
           >
             {network}
           </div>
-          {/* cm logo replaces the previous rings */}
-          {/* eslint-disable-next-line @next/next/no-img-element */}
-          <img
-            src="/logo.png"
-            alt="cm"
-            className={cn("rounded-lg opacity-90", compact ? "h-7 w-7" : "h-9 w-9")}
+          {/* Provider logo for the card's issuer/company */}
+          <CardLogo
+            name={card.name}
+            website={card.links.website}
+            size={compact ? "xs" : "md"}
+            className="border-white/20 bg-white/95 shadow-sm"
           />
         </div>
 

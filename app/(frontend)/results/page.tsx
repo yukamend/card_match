@@ -69,6 +69,9 @@ export default function ResultsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [results, setResults] = useState<RecommendationResult | null>(null);
   const [status, setStatus] = useState<LoadStatus>("loading");
+  const [showAllAnswers, setShowAllAnswers] = useState(false);
+  const [showAllMatches, setShowAllMatches] = useState(false);
+  const [openMatchId, setOpenMatchId] = useState<string | null>(null);
 
   useEffect(() => {
     let active = true;
@@ -90,7 +93,6 @@ export default function ResultsPage() {
       answers = JSON.parse(saved);
     } catch {
       sessionStorage.removeItem(QUIZ_STORAGE_KEY);
-      // eslint-disable-next-line react-hooks/set-state-in-effect
       setStatus("empty");
       return;
     }
@@ -156,6 +158,19 @@ export default function ResultsPage() {
   }
 
   const topRecommendations = results.recommendedCards.slice(0, 3);
+  const [topMatch] = results.recommendedCards;
+  const strongMatches = results.recommendedCards.slice(1, 3);
+  const additionalMatches = results.recommendedCards.slice(3);
+  const location = profile.country && profile.region && profile.country !== profile.region
+    ? `${profile.country} (${profile.region})`
+    : profile.country ?? profile.region;
+  const contextItems = [
+    location,
+    profile.topUpMethods.length ? profile.topUpMethods.map((method) => topUpLabels[method]).join(", ") : null,
+    profile.priorities[0] ? priorityLabels[profile.priorities[0]] ?? profile.priorities[0] : null,
+    profile.requiredFeatures.length ? profile.requiredFeatures.map((feature) => mustHaveLabels[feature] ?? feature).join(", ") : null,
+  ].filter((item): item is string => Boolean(item));
+  const summaryItems = profileSummary(profile);
   const winners = [
     ["Best Overall", results.categoryWinners.bestOverall],
     ["Lowest Fee", results.categoryWinners.lowestFee],
@@ -172,42 +187,108 @@ export default function ResultsPage() {
     <PageShell>
       <section className="mx-auto max-w-6xl px-5 pb-28 pt-12 sm:px-8 sm:pt-16 lg:px-10">
         <div className="rounded-2xl border border-line/80 bg-white/55 p-6 shadow-card backdrop-blur-sm sm:p-8">
-        <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
-          <div className="max-w-3xl">
-            <p className="font-accent text-2xl font-semibold text-moss">Your personalized shortlist</p>
-            <h1 className="mt-2 text-balance text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">Your best crypto card matches</h1>
-            <p className="mt-5 max-w-2xl leading-7 text-muted">Eligibility filters are applied first, then cards are ranked across cost, compatibility, features, rewards, and data quality.</p>
+          <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
+            <div className="max-w-3xl">
+              <p className="font-accent text-2xl font-semibold text-moss">Your personalized shortlist</p>
+              <h1 className="mt-2 text-balance text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">Your best crypto card matches</h1>
+              <p className="mt-5 max-w-2xl leading-7 text-muted">Eligibility filters are applied first, then cards are ranked across cost, compatibility, features, rewards, and data quality.</p>
+            </div>
+            <div className="flex flex-wrap items-center gap-2">
+              <Badge className="min-h-11 border-ink bg-ink px-4 text-sm text-white"><ShieldCheck className="mr-2 h-4 w-4 text-lime" /> {results.confidenceScore}% match confidence</Badge>
+              <Button href="/quiz" variant="secondary"><SlidersHorizontal className="h-4 w-4" /> Adjust</Button>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  sessionStorage.removeItem(QUIZ_STORAGE_KEY);
+                  window.location.href = "/quiz";
+                }}
+                aria-label="Clear answers and retake quiz"
+              ><RotateCcw className="h-4 w-4" /></Button>
+            </div>
           </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <Badge className="min-h-11 border-ink bg-ink px-4 text-sm text-white"><ShieldCheck className="mr-2 h-4 w-4 text-lime" /> {results.confidenceScore}% match confidence</Badge>
-            <Button href="/quiz" variant="secondary"><SlidersHorizontal className="h-4 w-4" /> Adjust</Button>
-            <Button
-              variant="ghost"
-              onClick={() => {
-                sessionStorage.removeItem(QUIZ_STORAGE_KEY);
-                window.location.href = "/quiz";
-              }}
-              aria-label="Clear answers and retake quiz"
-            ><RotateCcw className="h-4 w-4" /></Button>
-          </div>
-        </div>
 
-        <div className="mt-8 flex flex-wrap gap-2 border-t border-line/80 pt-5">
-          {profileSummary(profile).map((summary) => <Badge key={summary} className="border-line/80 bg-canvas/70 px-3.5 py-2 font-medium">{summary}</Badge>)}
-        </div>
+          <div className="mt-8 border-t border-line/80 pt-5">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="text-sm font-semibold text-muted">Matches for</span>
+              {contextItems.length ? (
+                contextItems.map((item) => (
+                  <Badge key={item} className="border-line/80 bg-canvas/70 px-3.5 py-2 font-medium">{item}</Badge>
+                ))
+              ) : (
+                <span className="text-sm text-muted">your saved answers</span>
+              )}
+              <button
+                type="button"
+                className="inline-flex min-h-9 items-center rounded-full border border-line bg-white/80 px-3.5 py-2 text-xs font-semibold text-ink transition duration-200 hover:border-ink/25 hover:bg-white"
+                aria-expanded={showAllAnswers}
+                aria-controls="profile-answer-summary"
+                onClick={() => setShowAllAnswers((expanded) => !expanded)}
+              >
+                {showAllAnswers ? "Hide your answers" : "See all your answers"}
+              </button>
+            </div>
+            <div id="profile-answer-summary" className={showAllAnswers ? "mt-4 flex flex-wrap gap-2" : "hidden"}>
+              {summaryItems.map((summary) => <Badge key={summary} className="border-line/80 bg-canvas/70 px-3.5 py-2 font-medium">{summary}</Badge>)}
+            </div>
+          </div>
         </div>
 
         <section className="mt-16">
           <div className="mb-6 flex items-end justify-between gap-4">
-            <div><p className="font-accent text-xl font-semibold text-moss">ranked for you</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Top recommendations</h2></div>
+            <div><p className="font-accent text-xl font-semibold text-moss">ranked for you</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Your top match</h2></div>
             <p className="hidden text-xs text-muted sm:block">Provider terms should be verified before applying.</p>
           </div>
-          {topRecommendations.length ? (
-            <div className="grid gap-6">{topRecommendations.map((recommendation, index) => <ResultCard key={recommendation.card.id} recommendation={recommendation} rank={index + 1} user={profile} />)}</div>
+          {topMatch ? (
+            <ResultCard recommendation={topMatch} rank={1} user={profile} variant="hero" />
           ) : (
             <Card className="p-8 text-center"><h2 className="text-xl font-semibold">No eligible matches</h2><p className="mt-2 text-sm text-muted">Adjust your requirements to broaden the shortlist.</p></Card>
           )}
         </section>
+
+        {topMatch && (strongMatches.length || additionalMatches.length) ? (
+          <section className="mt-20">
+            <div className="mb-6"><p className="font-accent text-xl font-semibold text-moss">next best fits</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">More strong matches</h2></div>
+            <div className="grid gap-3">
+              {strongMatches.map((recommendation, index) => (
+                <ResultCard
+                  key={recommendation.card.id}
+                  recommendation={recommendation}
+                  rank={index + 2}
+                  user={profile}
+                  variant="row"
+                  expanded={openMatchId === recommendation.card.id}
+                  onToggle={() => setOpenMatchId((current) => (current === recommendation.card.id ? null : recommendation.card.id))}
+                />
+              ))}
+              {additionalMatches.length ? (
+                <div id="additional-matches" className={showAllMatches ? "contents" : "hidden"}>
+                  {additionalMatches.map((recommendation, index) => (
+                    <ResultCard
+                      key={recommendation.card.id}
+                      recommendation={recommendation}
+                      rank={index + 4}
+                      user={profile}
+                      variant="row"
+                      expanded={openMatchId === recommendation.card.id}
+                      onToggle={() => setOpenMatchId((current) => (current === recommendation.card.id ? null : recommendation.card.id))}
+                    />
+                  ))}
+                </div>
+              ) : null}
+            </div>
+            {results.recommendedCards.length > 3 ? (
+              <Button
+                variant="secondary"
+                className="mt-6"
+                aria-expanded={showAllMatches}
+                aria-controls="additional-matches"
+                onClick={() => setShowAllMatches((expanded) => !expanded)}
+              >
+                {showAllMatches ? "Show fewer matches" : `Show all matches (${results.recommendedCards.length})`}
+              </Button>
+            ) : null}
+          </section>
+        ) : null}
 
         <section className="mt-20">
           <div className="mb-6"><p className="font-accent text-xl font-semibold text-moss">standout picks</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Category winners</h2></div>

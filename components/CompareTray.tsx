@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect } from "react";
 import { LayoutGrid, X } from "lucide-react";
 
 export function CompareTray({
@@ -17,6 +18,14 @@ export function CompareTray({
   onClear: () => void;
   onOpen: () => void;
 }) {
+  // Reserve space at the bottom so the fixed tray never covers footer content.
+  useEffect(() => {
+    document.body.style.paddingBottom = items.length ? "5.5rem" : "";
+    return () => {
+      document.body.style.paddingBottom = "";
+    };
+  }, [items.length]);
+
   if (!items.length) return null;
 
   return (

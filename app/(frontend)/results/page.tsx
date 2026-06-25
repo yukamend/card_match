@@ -177,7 +177,7 @@ export default function ResultsPage() {
               <p className="mt-5 max-w-2xl leading-7 text-muted">Eligibility filters are applied first, then cards are ranked across cost, compatibility, features, rewards, and data quality.</p>
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <Badge className="min-h-11 border-ink bg-ink px-4 text-sm text-white"><ShieldCheck className="mr-2 h-4 w-4 text-lime" /> {results.confidenceScore}% match confidence</Badge>
+              <span className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white"><ShieldCheck className="mr-2 h-4 w-4 text-lime" /> {results.confidenceScore}% match confidence</span>
               <Button href="/quiz" variant="secondary"><SlidersHorizontal className="h-4 w-4" /> Adjust</Button>
               <Button
                 variant="ghost"

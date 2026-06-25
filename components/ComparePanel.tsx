@@ -16,12 +16,12 @@ export function ComparePanel({
 }) {
   const model = buildComparison(recommendations, user);
   const columns = model.heads.length;
-  const gridTemplateColumns = `minmax(116px, 1fr) repeat(${columns}, minmax(120px, 1fr))`;
+  const gridTemplateColumns = `minmax(96px, 1fr) repeat(${columns}, minmax(104px, 1fr))`;
 
   return (
     <div>
       <div className="overflow-x-auto rounded-2xl border border-line/90 bg-white shadow-card">
-        <div className="grid min-w-max text-sm" style={{ gridTemplateColumns }}>
+        <div className="grid text-sm" style={{ gridTemplateColumns }}>
           <div className="sticky left-0 z-10 border-b border-line bg-white p-4" />
           {model.heads.map((head) => (
             <div key={head.id} className="border-b border-l border-line p-4">

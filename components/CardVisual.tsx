@@ -120,16 +120,51 @@ function buildCardData(seedKey: string) {
 
 // --- Per-card colour accents (keeps cards distinguishable in lists) ---------
 
-const accents: Record<CryptoCard["editorial"]["color"], { from: string; to: string; glow: string }> = {
-  mint: { from: "#0f3d22", to: "#08160e", glow: "rgba(126,231,159,0.35)" },
-  blue: { from: "#10306e", to: "#0a1124", glow: "rgba(86,148,255,0.4)" },
-  navy: { from: "#1b2740", to: "#0a0f1c", glow: "rgba(120,150,220,0.3)" },
-  orange: { from: "#5c2c0e", to: "#1c0f06", glow: "rgba(241,154,88,0.4)" },
-  purple: { from: "#33205e", to: "#120a24", glow: "rgba(150,121,255,0.4)" },
+type Accent = { from: string; to: string; glow: string };
+
+// Legacy named colors mapped to their representative hex, so cards authored
+// before the free-form hex field still render their original look.
+const LEGACY_HEX: Record<string, string> = {
+  mint: "#7ee79f",
+  blue: "#5694ff",
+  navy: "#7896dc",
+  orange: "#f19a58",
+  purple: "#9679ff",
 };
 
+const DEFAULT_HEX = "#5694ff";
+
+function parseHex(value: string): { r: number; g: number; b: number } | null {
+  let hex = value.trim().replace(/^#/, "");
+  if (hex.length === 3) hex = hex.split("").map((c) => c + c).join("");
+  if (!/^[0-9a-fA-F]{6}$/.test(hex)) return null;
+  return {
+    r: parseInt(hex.slice(0, 2), 16),
+    g: parseInt(hex.slice(2, 4), 16),
+    b: parseInt(hex.slice(4, 6), 16),
+  };
+}
+
+// Mix an RGB color toward black by the given factor (0 = black, 1 = unchanged).
+function darken({ r, g, b }: { r: number; g: number; b: number }, factor: number): string {
+  const c = (n: number) => Math.round(n * factor);
+  return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
+}
+
+// Derive a deep two-stop gradient + glow from a single signature color.
+// Accepts hex (`#5694ff`, `#abc`) or a legacy color name (`blue`).
+function resolveAccent(value: string): Accent {
+  const hex = LEGACY_HEX[value?.trim().toLowerCase()] ?? value;
+  const rgb = parseHex(hex) ?? parseHex(DEFAULT_HEX)!;
+  return {
+    from: darken(rgb, 0.22),
+    to: darken(rgb, 0.08),
+    glow: `rgba(${rgb.r}, ${rgb.g}, ${rgb.b}, 0.4)`,
+  };
+}
+
 export function CardVisual({ card, compact = false }: { card: CryptoCard; compact?: boolean }) {
-  const accent = accents[card.editorial.color] ?? accents.navy;
+  const accent = resolveAccent(card.editorial.color);
   const cardEl = useRef<HTMLDivElement>(null);
   const statusRef = useRef<HTMLDivElement>(null);
   const numberRef = useRef<HTMLDivElement>(null);

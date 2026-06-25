@@ -3,7 +3,8 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, RotateCcw, ShieldCheck, SlidersHorizontal } from "lucide-react";
-import { ComparisonTable } from "@/components/ComparisonTable";
+import { ComparePanel } from "@/components/ComparePanel";
+import { CompareTray } from "@/components/CompareTray";
 import { ExcludedCard } from "@/components/ExcludedCard";
 import { PageShell } from "@/components/PageShell";
 import { ResultCard } from "@/components/ResultCard";
@@ -65,6 +66,8 @@ function CategoryWinner({ label, winner }: { label: string; winner: ScoredRecomm
 
 type LoadStatus = "loading" | "empty" | "ready" | "error";
 
+const MAX_COMPARE = 3;
+
 export default function ResultsPage() {
   const [profile, setProfile] = useState<UserProfile | null>(null);
   const [results, setResults] = useState<RecommendationResult | null>(null);
@@ -72,6 +75,7 @@ export default function ResultsPage() {
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [showAllMatches, setShowAllMatches] = useState(false);
   const [openMatchId, setOpenMatchId] = useState<string | null>(null);
+  const [compareIds, setCompareIds] = useState<string[]>([]);
 
   useEffect(() => {
     let active = true;
@@ -113,6 +117,7 @@ export default function ResultsPage() {
         if (!active) return;
         setProfile(data.profile);
         setResults(data.result);
+        setCompareIds(data.result.recommendedCards.slice(0, 2).map((recommendation) => recommendation.card.id));
         setStatus("ready");
       })
       .catch(() => { if (active) setStatus("error"); });
@@ -157,10 +162,14 @@ export default function ResultsPage() {
     );
   }
 
-  const topRecommendations = results.recommendedCards.slice(0, 3);
   const [topMatch] = results.recommendedCards;
   const strongMatches = results.recommendedCards.slice(1, 3);
   const additionalMatches = results.recommendedCards.slice(3);
+  const compareRecs = results.recommendedCards.filter((recommendation) => compareIds.includes(recommendation.card.id));
+  const toggleCompare = (cardId: string) =>
+    setCompareIds((current) =>
+      current.includes(cardId) ? current.filter((id) => id !== cardId) : [...current, cardId].slice(-MAX_COMPARE),
+    );
   const location = profile.country && profile.region && profile.country !== profile.region
     ? `${profile.country} (${profile.region})`
     : profile.country ?? profile.region;
@@ -239,7 +248,14 @@ export default function ResultsPage() {
             <p className="hidden text-xs text-muted sm:block">Provider terms should be verified before applying.</p>
           </div>
           {topMatch ? (
-            <ResultCard recommendation={topMatch} rank={1} user={profile} variant="hero" />
+            <ResultCard
+              recommendation={topMatch}
+              rank={1}
+              user={profile}
+              variant="hero"
+              selectedForCompare={compareIds.includes(topMatch.card.id)}
+              onToggleCompare={() => toggleCompare(topMatch.card.id)}
+            />
           ) : (
             <Card className="p-8 text-center"><h2 className="text-xl font-semibold">No eligible matches</h2><p className="mt-2 text-sm text-muted">Adjust your requirements to broaden the shortlist.</p></Card>
           )}
@@ -258,6 +274,8 @@ export default function ResultsPage() {
                   variant="row"
                   expanded={openMatchId === recommendation.card.id}
                   onToggle={() => setOpenMatchId((current) => (current === recommendation.card.id ? null : recommendation.card.id))}
+                  selectedForCompare={compareIds.includes(recommendation.card.id)}
+                  onToggleCompare={() => toggleCompare(recommendation.card.id)}
                 />
               ))}
               {additionalMatches.length ? (
@@ -271,6 +289,8 @@ export default function ResultsPage() {
                       variant="row"
                       expanded={openMatchId === recommendation.card.id}
                       onToggle={() => setOpenMatchId((current) => (current === recommendation.card.id ? null : recommendation.card.id))}
+                      selectedForCompare={compareIds.includes(recommendation.card.id)}
+                      onToggleCompare={() => toggleCompare(recommendation.card.id)}
                     />
                   ))}
                 </div>
@@ -297,12 +317,24 @@ export default function ResultsPage() {
           </div>
         </section>
 
-        {topRecommendations.length ? (
-          <section className="mt-20">
-            <div className="mb-6 flex items-end justify-between gap-4"><div><p className="font-accent text-xl font-semibold text-moss">side by side</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Compare your top matches</h2></div><p className="hidden text-xs text-muted sm:block">Scroll horizontally to see every field.</p></div>
-            <ComparisonTable recommendations={topRecommendations} user={profile} />
-          </section>
-        ) : null}
+        <section id="compare-section" className="mt-20 scroll-mt-8">
+          <div className="mb-6 flex items-end justify-between gap-4">
+            <div>
+              <p className="font-accent text-xl font-semibold text-moss">side by side</p>
+              <h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Compare your matches</h2>
+            </div>
+            <p className="hidden text-xs text-muted sm:block">Only the fields that matter to you, differences highlighted.</p>
+          </div>
+          {compareRecs.length >= 2 ? (
+            <ComparePanel recommendations={compareRecs} user={profile} onRemove={toggleCompare} />
+          ) : (
+            <Card className="p-8 text-center">
+              <p className="text-sm text-muted">
+                Tap <span className="font-semibold text-ink">Compare</span> on at least two cards to see them side by side.
+              </p>
+            </Card>
+          )}
+        </section>
 
         {results.excludedCards.length ? (
           <section className="mt-20">
@@ -312,6 +344,14 @@ export default function ResultsPage() {
           </section>
         ) : null}
       </section>
+      <CompareTray
+        items={compareRecs.map((recommendation) => ({ id: recommendation.card.id, name: recommendation.card.name }))}
+        max={MAX_COMPARE}
+        canCompare={compareRecs.length >= 2}
+        onRemove={toggleCompare}
+        onClear={() => setCompareIds([])}
+        onOpen={() => document.getElementById("compare-section")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+      />
     </PageShell>
   );
 }

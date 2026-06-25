@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ExternalLink } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ExternalLink, Plus } from "lucide-react";
 import { CardLogo } from "@/components/CardLogo";
 import { CardVisual } from "@/components/CardVisual";
 import { SourceDrawer } from "@/components/SourceDrawer";
@@ -22,7 +22,41 @@ type ResultCardProps = {
   expanded?: boolean;
   /** Row variant only: toggle handler from the parent (enforces one-open-at-a-time). */
   onToggle?: () => void;
+  /** Whether this card is currently selected for side-by-side comparison. */
+  selectedForCompare?: boolean;
+  /** Toggles compare selection; when omitted the compare control is hidden. */
+  onToggleCompare?: () => void;
 };
+
+function CompareToggle({
+  selected,
+  onToggle,
+  cardName,
+  compact = false,
+}: {
+  selected: boolean;
+  onToggle: () => void;
+  cardName: string;
+  compact?: boolean;
+}) {
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={selected}
+      aria-label={compact ? `Compare ${cardName}` : undefined}
+      onClick={onToggle}
+      className={cn(
+        "inline-flex shrink-0 items-center gap-2 rounded-full border text-xs font-semibold transition",
+        selected ? "border-ink bg-ink text-white" : "border-line bg-white text-ink hover:border-ink/40",
+        compact ? "h-9 w-9 justify-center p-0" : "px-3.5 py-2",
+      )}
+    >
+      {selected ? <Check className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
+      {compact ? null : <span>{selected ? "Comparing" : "Compare"}</span>}
+    </button>
+  );
+}
 
 /** Shared detail body, used expanded in the hero and on-open in accordion rows. */
 function ResultCardDetail({
@@ -134,9 +168,11 @@ function ResultCardDetail({
   );
 }
 
-function HeroResultCard({ recommendation, presentation }: {
+function HeroResultCard({ recommendation, presentation, selectedForCompare, onToggleCompare }: {
   recommendation: ScoredRecommendation;
   presentation: ResultPresentation;
+  selectedForCompare?: boolean;
+  onToggleCompare?: () => void;
 }) {
   const { card, selectedTier, score } = recommendation;
   return (
@@ -162,11 +198,16 @@ function HeroResultCard({ recommendation, presentation }: {
                 <span>{formatNetworkTier(selectedTier)}</span>
               </div>
             </div>
-            <div className="grid h-[82px] min-w-[88px] place-items-center rounded-2xl border border-ink bg-ink px-4 text-center text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
-              <div>
-                <p className="text-3xl font-semibold leading-none tracking-tight">{Math.round(score.total)}%</p>
-                <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">fit score</p>
+            <div className="flex flex-col items-end gap-2">
+              <div className="grid h-[82px] min-w-[88px] place-items-center rounded-2xl border border-ink bg-ink px-4 text-center text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]">
+                <div>
+                  <p className="text-3xl font-semibold leading-none tracking-tight">{Math.round(score.total)}%</p>
+                  <p className="mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white/55">fit score</p>
+                </div>
               </div>
+              {onToggleCompare ? (
+                <CompareToggle selected={Boolean(selectedForCompare)} onToggle={onToggleCompare} cardName={card.name} />
+              ) : null}
             </div>
           </div>
 
@@ -179,12 +220,14 @@ function HeroResultCard({ recommendation, presentation }: {
   );
 }
 
-function RowResultCard({ recommendation, rank, presentation, expanded, onToggle }: {
+function RowResultCard({ recommendation, rank, presentation, expanded, onToggle, selectedForCompare, onToggleCompare }: {
   recommendation: ScoredRecommendation;
   rank: number;
   presentation: ResultPresentation;
   expanded: boolean;
   onToggle?: () => void;
+  selectedForCompare?: boolean;
+  onToggleCompare?: () => void;
 }) {
   const { card, selectedTier, score } = recommendation;
   const bodyId = `match-detail-${card.id}`;
@@ -194,28 +237,43 @@ function RowResultCard({ recommendation, rank, presentation, expanded, onToggle 
 
   return (
     <Card className={cn("overflow-hidden border-line/90 transition", expanded && "border-ink/15 shadow-card")}>
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={expanded}
-        aria-controls={bodyId}
-        className="flex w-full items-center gap-3 p-4 text-left transition hover:bg-canvas/40 sm:gap-4 sm:p-5"
-      >
-        <span className="w-4 shrink-0 text-sm font-semibold text-muted">{rank}</span>
-        <CardLogo name={card.name} website={card.links.website} size="md" />
-        <span className="min-w-0 flex-1">
-          <span className="block truncate font-semibold">{card.name}</span>
-          <span className="mt-0.5 block truncate text-xs text-muted">{subtitle}</span>
-        </span>
-        <span className="shrink-0 text-right">
-          <span className="block text-xl font-semibold leading-none">{Math.round(score.total)}%</span>
-          <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">fit</span>
-        </span>
-        <ChevronDown
-          aria-hidden
-          className={cn("h-5 w-5 shrink-0 text-muted transition-transform duration-200", expanded && "rotate-180")}
-        />
-      </button>
+      <div className="flex items-stretch">
+        {onToggleCompare ? (
+          <div className="flex items-center pl-3 sm:pl-4">
+            <CompareToggle
+              selected={Boolean(selectedForCompare)}
+              onToggle={onToggleCompare}
+              cardName={card.name}
+              compact
+            />
+          </div>
+        ) : null}
+        <button
+          type="button"
+          onClick={onToggle}
+          aria-expanded={expanded}
+          aria-controls={bodyId}
+          className={cn(
+            "flex min-w-0 flex-1 items-center gap-3 py-4 pr-4 text-left transition hover:bg-canvas/40 sm:gap-4 sm:py-5 sm:pr-5",
+            onToggleCompare ? "pl-3 sm:pl-4" : "pl-4 sm:pl-5",
+          )}
+        >
+          <span className="w-4 shrink-0 text-sm font-semibold text-muted">{rank}</span>
+          <CardLogo name={card.name} website={card.links.website} size="md" />
+          <span className="min-w-0 flex-1">
+            <span className="block truncate font-semibold">{card.name}</span>
+            <span className="mt-0.5 block truncate text-xs text-muted">{subtitle}</span>
+          </span>
+          <span className="shrink-0 text-right">
+            <span className="block text-xl font-semibold leading-none">{Math.round(score.total)}%</span>
+            <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">fit</span>
+          </span>
+          <ChevronDown
+            aria-hidden
+            className={cn("h-5 w-5 shrink-0 text-muted transition-transform duration-200", expanded && "rotate-180")}
+          />
+        </button>
+      </div>
       {expanded ? (
         <div id={bodyId} role="region" aria-label={`${card.name} details`} className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
           <ResultCardDetail recommendation={recommendation} presentation={presentation} maxReasons={3} />
@@ -225,7 +283,16 @@ function RowResultCard({ recommendation, rank, presentation, expanded, onToggle 
   );
 }
 
-export function ResultCard({ recommendation, rank, user, variant = "hero", expanded = false, onToggle }: ResultCardProps) {
+export function ResultCard({
+  recommendation,
+  rank,
+  user,
+  variant = "hero",
+  expanded = false,
+  onToggle,
+  selectedForCompare,
+  onToggleCompare,
+}: ResultCardProps) {
   const presentation = buildResultPresentation(recommendation, user);
   if (variant === "row") {
     return (
@@ -235,8 +302,17 @@ export function ResultCard({ recommendation, rank, user, variant = "hero", expan
         presentation={presentation}
         expanded={expanded}
         onToggle={onToggle}
+        selectedForCompare={selectedForCompare}
+        onToggleCompare={onToggleCompare}
       />
     );
   }
-  return <HeroResultCard recommendation={recommendation} presentation={presentation} />;
+  return (
+    <HeroResultCard
+      recommendation={recommendation}
+      presentation={presentation}
+      selectedForCompare={selectedForCompare}
+      onToggleCompare={onToggleCompare}
+    />
+  );
 }

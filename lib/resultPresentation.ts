@@ -28,6 +28,7 @@ export interface ResultPresentation {
   cashback: {
     label: string | null;
     estimateText: string;
+    effectivePercent: number | null;
     hasThreshold: boolean;
     capText: string | null;
   };
@@ -40,7 +41,7 @@ function includesIgnoreCase(values: string[], target: string | undefined): boole
   return Boolean(target) && values.some((value) => value.toLowerCase() === target!.toLowerCase());
 }
 
-function formatPercent(value: number): string {
+export function formatPercent(value: number): string {
   return `${value.toFixed(2).replace(/\.00$/, "").replace(/(\.\d)0$/, "$1")}%`;
 }
 
@@ -191,6 +192,7 @@ function buildCashback(recommendation: ScoredRecommendation, user: UserProfile):
       estimate.effectiveCashbackPercent === null
         ? "Cashback needs verification"
         : `Estimated effective cashback: ${formatPercent(estimate.effectiveCashbackPercent)} at your spend`,
+    effectivePercent: estimate.effectiveCashbackPercent,
     hasThreshold: Boolean(
       bestProgram?.bands.some((band) => band.appliesFromSpend !== null || band.appliesToSpend !== null),
     ),

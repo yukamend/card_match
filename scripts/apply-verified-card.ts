@@ -43,7 +43,25 @@ async function main() {
     overrideAccess: true,
   });
   const card = existing.docs[0];
-  if (!card) throw new Error(`Card not found for slug "${slug}"`);
+
+  // No preexisting record: create the base draft row from the fixture. Only
+  // valid for a draft fill — refuse to first-publish a card that never existed.
+  if (!card) {
+    if (publish) throw new Error(`Card not found for slug "${slug}"; cannot --publish a card that has no draft yet.`);
+    if (dryRun) {
+      console.log(`[dry-run] would CREATE new draft card (slug ${slug}) with keys:`, Object.keys(data).join(", "));
+      return;
+    }
+    const created = await payload.create({
+      collection: "cards",
+      data,
+      draft: true,
+      overrideAccess: true,
+      context: { cardImport: true },
+    });
+    console.log(`Created (draft) for "${slug}" (card id ${created.id}); _status=${created._status}, lifecycle=${created.lifecycleStatus}.`);
+    return;
+  }
 
   const mode = publish ? "publish" : "draft";
   if (dryRun) {

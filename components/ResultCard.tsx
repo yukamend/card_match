@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, ExternalLink, Plus } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Award, Check, ChevronDown, ExternalLink, Plus } from "lucide-react";
 import { CardLogo } from "@/components/CardLogo";
 import { CardVisual } from "@/components/CardVisual";
 import { SourceDrawer } from "@/components/SourceDrawer";
@@ -26,7 +26,25 @@ type ResultCardProps = {
   selectedForCompare?: boolean;
   /** Toggles compare selection; when omitted the compare control is hidden. */
   onToggleCompare?: () => void;
+  /** Priority-driven category wins this card earned (e.g. "Lowest fees"). */
+  awards?: string[];
 };
+
+function AwardChips({ awards, className }: { awards: string[]; className?: string }) {
+  if (!awards.length) return null;
+  return (
+    <div className={cn("flex flex-wrap gap-2", className)}>
+      {awards.map((label) => (
+        <span
+          key={label}
+          className="inline-flex items-center gap-1 rounded-full border border-moss/30 bg-[#efeef6] px-2.5 py-1 text-xs font-semibold text-moss"
+        >
+          <Award className="h-3.5 w-3.5" /> {label}
+        </span>
+      ))}
+    </div>
+  );
+}
 
 function CompareToggle({
   selected,
@@ -63,10 +81,12 @@ function ResultCardDetail({
   recommendation,
   presentation,
   maxReasons,
+  awards = [],
 }: {
   recommendation: ScoredRecommendation;
   presentation: ResultPresentation;
   maxReasons: number;
+  awards?: string[];
 }) {
   const { card, tierRequirements } = recommendation;
   const { fitReasons, cautions, verifyCount, cashback, applyUrl, detailUrl, hasReferral, highlightBadges } =
@@ -74,6 +94,7 @@ function ResultCardDetail({
 
   return (
     <div className="min-w-0">
+      <AwardChips awards={awards} className="mb-3" />
       {highlightBadges.length ? (
         <div className="flex flex-wrap items-center gap-2">
           {highlightBadges.map((badge, index) => (
@@ -168,11 +189,12 @@ function ResultCardDetail({
   );
 }
 
-function HeroResultCard({ recommendation, presentation, selectedForCompare, onToggleCompare }: {
+function HeroResultCard({ recommendation, presentation, selectedForCompare, onToggleCompare, awards }: {
   recommendation: ScoredRecommendation;
   presentation: ResultPresentation;
   selectedForCompare?: boolean;
   onToggleCompare?: () => void;
+  awards?: string[];
 }) {
   const { card, selectedTier, score } = recommendation;
   return (
@@ -212,7 +234,7 @@ function HeroResultCard({ recommendation, presentation, selectedForCompare, onTo
           </div>
 
           <div className="mt-5">
-            <ResultCardDetail recommendation={recommendation} presentation={presentation} maxReasons={4} />
+            <ResultCardDetail recommendation={recommendation} presentation={presentation} maxReasons={4} awards={awards} />
           </div>
         </div>
       </div>
@@ -220,7 +242,7 @@ function HeroResultCard({ recommendation, presentation, selectedForCompare, onTo
   );
 }
 
-function RowResultCard({ recommendation, rank, presentation, expanded, onToggle, selectedForCompare, onToggleCompare }: {
+function RowResultCard({ recommendation, rank, presentation, expanded, onToggle, selectedForCompare, onToggleCompare, awards = [] }: {
   recommendation: ScoredRecommendation;
   rank: number;
   presentation: ResultPresentation;
@@ -228,6 +250,7 @@ function RowResultCard({ recommendation, rank, presentation, expanded, onToggle,
   onToggle?: () => void;
   selectedForCompare?: boolean;
   onToggleCompare?: () => void;
+  awards?: string[];
 }) {
   const { card, selectedTier, score } = recommendation;
   const bodyId = `match-detail-${card.id}`;
@@ -264,6 +287,11 @@ function RowResultCard({ recommendation, rank, presentation, expanded, onToggle,
             <span className="block truncate font-semibold">{card.name}</span>
             <span className="mt-0.5 block truncate text-xs text-muted">{subtitle}</span>
           </span>
+          {awards[0] ? (
+            <span className="hidden shrink-0 items-center gap-1 rounded-full border border-moss/30 bg-[#efeef6] px-2.5 py-1 text-xs font-semibold text-moss lg:inline-flex">
+              <Award className="h-3.5 w-3.5" /> {awards[0]}
+            </span>
+          ) : null}
           <span className="shrink-0 text-right">
             <span className="block text-xl font-semibold leading-none">{Math.round(score.total)}%</span>
             <span className="mt-1 block text-[10px] font-semibold uppercase tracking-[0.14em] text-muted">fit</span>
@@ -276,7 +304,7 @@ function RowResultCard({ recommendation, rank, presentation, expanded, onToggle,
       </div>
       {expanded ? (
         <div id={bodyId} role="region" aria-label={`${card.name} details`} className="border-t border-line px-4 pb-5 pt-4 sm:px-5">
-          <ResultCardDetail recommendation={recommendation} presentation={presentation} maxReasons={3} />
+          <ResultCardDetail recommendation={recommendation} presentation={presentation} maxReasons={3} awards={awards} />
         </div>
       ) : null}
     </Card>
@@ -292,6 +320,7 @@ export function ResultCard({
   onToggle,
   selectedForCompare,
   onToggleCompare,
+  awards,
 }: ResultCardProps) {
   const presentation = buildResultPresentation(recommendation, user);
   if (variant === "row") {
@@ -304,6 +333,7 @@ export function ResultCard({
         onToggle={onToggle}
         selectedForCompare={selectedForCompare}
         onToggleCompare={onToggleCompare}
+        awards={awards}
       />
     );
   }
@@ -313,6 +343,7 @@ export function ResultCard({
       presentation={presentation}
       selectedForCompare={selectedForCompare}
       onToggleCompare={onToggleCompare}
+      awards={awards}
     />
   );
 }

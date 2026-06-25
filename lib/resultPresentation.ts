@@ -7,7 +7,7 @@ import {
 } from "@/lib/cashback";
 import { topUpLabels } from "@/lib/cardMatchDisplay";
 import { canonicalChain, effectiveCustodyLevel } from "@/lib/profileMappings";
-import type { ScoredRecommendation } from "@/lib/scoring";
+import type { ExcludedRecommendation, RecommendationResult, ScoredRecommendation } from "@/lib/scoring";
 import type { UserProfile } from "@/lib/types";
 
 /**
@@ -202,6 +202,95 @@ function buildCashback(recommendation: ScoredRecommendation, user: UserProfile):
         ? "Reward cap needs verification"
         : null,
   };
+}
+
+export interface CardAward {
+  cardId: string;
+  label: string;
+}
+
+/**
+ * Picks the category wins worth showing — only the ones that match what the user
+ * said they care about — and attaches each to the card that won it (max 3).
+ * Replaces the old undifferentiated 9-cell "category winners" grid.
+ */
+export function selectAwards(result: RecommendationResult, user: UserProfile): CardAward[] {
+  const winners = result.categoryWinners;
+  const candidates: { winner: ScoredRecommendation | null; label: string; relevant: boolean }[] = [
+    {
+      winner: winners.lowestFee,
+      label: "Lowest fees",
+      relevant: user.priorities.includes("lowest_fees") || user.tierTolerance === "free_only",
+    },
+    {
+      winner: winners.bestStablecoinTopUp,
+      label: "Best stablecoin top-up",
+      relevant: user.topUpMethods.includes("stablecoins"),
+    },
+    {
+      winner: winners.bestBankTransferTopUp,
+      label: "Best bank top-up",
+      relevant: user.topUpMethods.includes("bank_transfer") || user.topUpMethods.includes("fiat_balance"),
+    },
+    {
+      winner: winners.bestAiSoftwareCashback,
+      label: "Best AI/software cashback",
+      relevant: user.rewardPreferences.includes("ai_software"),
+    },
+    {
+      winner: winners.bestAirlineTravelCashback,
+      label: "Best travel cashback",
+      relevant: user.rewardPreferences.includes("airlines_travel") || user.priorities.includes("travel_friendly"),
+    },
+    {
+      winner: winners.bestRewards,
+      label: "Best rewards",
+      relevant:
+        user.priorities.includes("highest_cashback") ||
+        user.rewardPreferences.some((preference) => preference !== "no_rewards_needed"),
+    },
+    {
+      winner: winners.bestFreeTier,
+      label: "Best free tier",
+      relevant: user.tierTolerance === "free_only" || user.preferredTier === "entry",
+    },
+    {
+      winner: winners.bestPremiumTier,
+      label: "Best premium tier",
+      relevant: user.preferredTier === "premium" || user.preferredTier === "highest_available",
+    },
+  ];
+
+  const awards: CardAward[] = [];
+  const usedLabels = new Set<string>();
+  for (const candidate of candidates) {
+    if (awards.length >= 3) break;
+    if (!candidate.relevant || !candidate.winner || usedLabels.has(candidate.label)) continue;
+    awards.push({ cardId: candidate.winner.card.id, label: candidate.label });
+    usedLabels.add(candidate.label);
+  }
+  return awards;
+}
+
+const EXCLUSION_SUMMARY_LABELS: Record<string, string> = {
+  eligibility: "unavailable in your region",
+  custody: "custody mismatch",
+  features: "missing a must-have",
+  top_up: "top-up mismatch",
+  lockup: "lockup required",
+  tier: "tier mismatch",
+};
+
+/** One-line summary of why cards were filtered out, grouped by primary reason. */
+export function summarizeExclusions(excluded: ExcludedRecommendation[]): string {
+  const counts = new Map<string, number>();
+  for (const card of excluded) {
+    const category = card.reasons[0]?.category ?? "other";
+    counts.set(category, (counts.get(category) ?? 0) + 1);
+  }
+  return Array.from(counts.entries())
+    .map(([category, count]) => `${count} ${EXCLUSION_SUMMARY_LABELS[category] ?? "excluded"}`)
+    .join(" · ");
 }
 
 export function buildResultPresentation(

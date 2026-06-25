@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowRight, RotateCcw, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { ChevronDown, RotateCcw, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { ComparePanel } from "@/components/ComparePanel";
 import { CompareTray } from "@/components/CompareTray";
 import { ExcludedCard } from "@/components/ExcludedCard";
@@ -10,7 +9,8 @@ import { PageShell } from "@/components/PageShell";
 import { ResultCard } from "@/components/ResultCard";
 import { Badge, Button, Card } from "@/components/ui";
 import { QUIZ_STORAGE_KEY } from "@/lib/quizStorage";
-import type { RecommendationResult, ScoredRecommendation } from "@/lib/scoring";
+import type { RecommendationResult } from "@/lib/scoring";
+import { selectAwards, summarizeExclusions } from "@/lib/resultPresentation";
 import { rewardCategoryLabels, topUpLabels } from "@/lib/cardMatchDisplay";
 import { effectiveCustodyLevel, MUST_HAVE_OPTIONS } from "@/lib/profileMappings";
 import type { UserProfile } from "@/lib/types";
@@ -44,26 +44,6 @@ function profileSummary(profile: UserProfile) {
   ];
 }
 
-function CategoryWinner({ label, winner }: { label: string; winner: ScoredRecommendation | null }) {
-  const detailUrl = winner?.selectedTier
-    ? `/cards/${winner.card.slug}?tier=${encodeURIComponent(winner.selectedTier.id)}`
-    : winner ? `/cards/${winner.card.slug}` : "#";
-  return (
-    <Card className="flex min-h-40 flex-col justify-between border-line/80 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-ink/15">
-      <p className="font-accent text-xl font-semibold text-moss">{label}</p>
-      {winner ? (
-        <div className="mt-5">
-          <div className="flex items-end justify-between gap-3">
-            <div><p className="font-semibold">{winner.card.name}</p><p className="mt-1 text-xs text-muted">{winner.selectedTier?.name ?? "Tier data unknown / needs verification"}</p></div>
-            <p className="text-xl font-semibold">{Math.round(winner.score.total)}%</p>
-          </div>
-          <Link href={detailUrl} className="mt-4 inline-flex items-center gap-1 text-xs font-semibold text-muted hover:text-ink">View tier <ArrowRight className="h-3.5 w-3.5" /></Link>
-        </div>
-      ) : <p className="mt-5 text-sm text-muted">No eligible card in this category.</p>}
-    </Card>
-  );
-}
-
 type LoadStatus = "loading" | "empty" | "ready" | "error";
 
 const MAX_COMPARE = 3;
@@ -76,6 +56,7 @@ export default function ResultsPage() {
   const [showAllMatches, setShowAllMatches] = useState(false);
   const [openMatchId, setOpenMatchId] = useState<string | null>(null);
   const [compareIds, setCompareIds] = useState<string[]>([]);
+  const [showExcluded, setShowExcluded] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -180,17 +161,10 @@ export default function ResultsPage() {
     profile.requiredFeatures.length ? profile.requiredFeatures.map((feature) => mustHaveLabels[feature] ?? feature).join(", ") : null,
   ].filter((item): item is string => Boolean(item));
   const summaryItems = profileSummary(profile);
-  const winners = [
-    ["Best Overall", results.categoryWinners.bestOverall],
-    ["Lowest Fee", results.categoryWinners.lowestFee],
-    ["Best Stablecoin Top-Up", results.categoryWinners.bestStablecoinTopUp],
-    ["Best Bank Transfer Top-Up", results.categoryWinners.bestBankTransferTopUp],
-    ["Best Rewards", results.categoryWinners.bestRewards],
-    ["Best AI/Software Cashback", results.categoryWinners.bestAiSoftwareCashback],
-    ["Best Airline/Travel Cashback", results.categoryWinners.bestAirlineTravelCashback],
-    ["Best Free Tier", results.categoryWinners.bestFreeTier],
-    ["Best Premium Tier", results.categoryWinners.bestPremiumTier],
-  ] as const;
+  const awardsByCard = selectAwards(results, profile).reduce<Map<string, string[]>>((map, award) => {
+    map.set(award.cardId, [...(map.get(award.cardId) ?? []), award.label]);
+    return map;
+  }, new Map());
 
   return (
     <PageShell>
@@ -255,6 +229,7 @@ export default function ResultsPage() {
               variant="hero"
               selectedForCompare={compareIds.includes(topMatch.card.id)}
               onToggleCompare={() => toggleCompare(topMatch.card.id)}
+              awards={awardsByCard.get(topMatch.card.id)}
             />
           ) : (
             <Card className="p-8 text-center"><h2 className="text-xl font-semibold">No eligible matches</h2><p className="mt-2 text-sm text-muted">Adjust your requirements to broaden the shortlist.</p></Card>
@@ -276,6 +251,7 @@ export default function ResultsPage() {
                   onToggle={() => setOpenMatchId((current) => (current === recommendation.card.id ? null : recommendation.card.id))}
                   selectedForCompare={compareIds.includes(recommendation.card.id)}
                   onToggleCompare={() => toggleCompare(recommendation.card.id)}
+                  awards={awardsByCard.get(recommendation.card.id)}
                 />
               ))}
               {additionalMatches.length ? (
@@ -291,6 +267,7 @@ export default function ResultsPage() {
                       onToggle={() => setOpenMatchId((current) => (current === recommendation.card.id ? null : recommendation.card.id))}
                       selectedForCompare={compareIds.includes(recommendation.card.id)}
                       onToggleCompare={() => toggleCompare(recommendation.card.id)}
+                      awards={awardsByCard.get(recommendation.card.id)}
                     />
                   ))}
                 </div>
@@ -309,13 +286,6 @@ export default function ResultsPage() {
             ) : null}
           </section>
         ) : null}
-
-        <section className="mt-20">
-          <div className="mb-6"><p className="font-accent text-xl font-semibold text-moss">standout picks</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Category winners</h2></div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {winners.map(([label, winner]) => <CategoryWinner key={label} label={label} winner={winner} />)}
-          </div>
-        </section>
 
         <section id="compare-section" className="mt-20 scroll-mt-8">
           <div className="mb-6 flex items-end justify-between gap-4">
@@ -338,9 +308,29 @@ export default function ResultsPage() {
 
         {results.excludedCards.length ? (
           <section className="mt-20">
-            <h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Excluded cards</h2>
-            <p className="mt-2 text-sm text-muted">These cards conflict with eligibility or a requirement you marked as non-negotiable.</p>
-            <div className="mt-6 grid gap-3">{results.excludedCards.map((excluded) => <ExcludedCard key={excluded.card.id} excluded={excluded} />)}</div>
+            <button
+              type="button"
+              onClick={() => setShowExcluded((expanded) => !expanded)}
+              aria-expanded={showExcluded}
+              aria-controls="excluded-cards"
+              className="flex w-full items-center justify-between gap-4 rounded-2xl border border-line/80 bg-white/55 p-5 text-left transition hover:border-ink/15"
+            >
+              <div>
+                <h2 className="text-xl font-semibold tracking-[-0.035em] sm:text-2xl">
+                  {results.excludedCards.length} card{results.excludedCards.length === 1 ? "" : "s"} didn&apos;t fit
+                </h2>
+                <p className="mt-1 text-sm text-muted">{summarizeExclusions(results.excludedCards)}</p>
+              </div>
+              <ChevronDown
+                aria-hidden
+                className={`h-5 w-5 shrink-0 text-muted transition-transform duration-200 ${showExcluded ? "rotate-180" : ""}`}
+              />
+            </button>
+            {showExcluded ? (
+              <div id="excluded-cards" className="mt-4 grid gap-3">
+                {results.excludedCards.map((excluded) => <ExcludedCard key={excluded.card.id} excluded={excluded} />)}
+              </div>
+            ) : null}
           </section>
         ) : null}
       </section>

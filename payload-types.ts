@@ -377,13 +377,16 @@ export interface Card {
     terms?: string | null;
     needsVerification?: boolean | null;
   };
-  editorial?: {
+  editorial: {
     sourceQuality?: string | null;
     lastFullReview?: string | null;
     needsVerification?: boolean | null;
     criticalFieldsComplete?: boolean | null;
     featured?: boolean | null;
-    color?: ('mint' | 'blue' | 'navy' | 'orange' | 'purple') | null;
+    /**
+     * Signature color as hex, e.g. #5694ff
+     */
+    color: string;
     publicNotes?: string[] | null;
     internalNotes?: string | null;
     additionalSources?:

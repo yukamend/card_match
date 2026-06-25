@@ -125,7 +125,8 @@ export interface CardLinks extends VerificationFlag {
 
 export interface CardEditorial extends VerificationFlag {
   featured: boolean;
-  color: "mint" | "blue" | "navy" | "orange" | "purple";
+  /** Signature color as a hex string, e.g. "#5694ff". Legacy named values are still rendered by CardVisual. */
+  color: string;
   reviewedAt: string | null;
   sourceQuality: string | null;
   sources: { label: string; url: string }[];

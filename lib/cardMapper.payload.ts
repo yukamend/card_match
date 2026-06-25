@@ -304,7 +304,7 @@ export function mapPayloadCardToCryptoCard(input: unknown): CryptoCard {
       needsVerification: verificationFlag(editorial.needsVerification),
       criticalFieldsComplete: Boolean(editorial.criticalFieldsComplete),
       featured: Boolean(editorial.featured),
-      color: enumValue(editorial.color, ["mint", "blue", "navy", "orange", "purple"] as const, "blue"),
+      color: nullableString(editorial.color) ?? "#5694ff",
       sources: derivedSources,
       notes: strings(editorial.publicNotes),
       publicNotes: strings(editorial.publicNotes),

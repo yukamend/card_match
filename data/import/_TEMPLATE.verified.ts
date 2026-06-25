@@ -204,7 +204,7 @@ const card: Partial<Card> & {
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,
-    color: "blue", // 'mint'|'blue'|'navy'|'orange'|'purple'
+    color: "#5694ff", // signature color as hex, e.g. "#5694ff"
     publicNotes: [],
     internalNotes,
     additionalSources: [],

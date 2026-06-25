@@ -175,6 +175,7 @@ export const ASSET_OPTIONS: AssetOption[] = [
   { value: "BTC", label: "BTC" },
   { value: "ETH", label: "ETH" },
   { value: "SOL", label: "SOL" },
+  { value: "HYPE", label: "HYPE" },
   { value: "Other", label: "Other" },
 ];
 
@@ -197,6 +198,7 @@ export const CHAIN_OPTIONS: ChainOption[] = [
   { value: "Solana", label: "Solana" },
   { value: "BNB Chain", label: "BNB Chain" },
   { value: "Tron", label: "Tron" },
+  { value: "Hyperliquid", label: "Hyperliquid" },
   { value: "Gnosis Chain", label: "Gnosis Chain" },
   { value: "Other", label: "Other" },
 ];
@@ -209,6 +211,7 @@ const CHAIN_ALIASES: Record<string, string> = {
   optimism: "optimism", op: "optimism",
   polygon: "polygon", matic: "polygon",
   base: "base", solana: "solana", sol: "solana", tron: "tron",
+  hyperliquid: "hyperliquid", "hyperliquid l1": "hyperliquid", hyperevm: "hyperliquid", hl: "hyperliquid",
   linea: "linea", scroll: "scroll",
 };
 

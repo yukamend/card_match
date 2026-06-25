@@ -54,6 +54,11 @@ textarea {
   background-size: 14px 14px;
 }
 
+/* Scrambled placeholder characters (ScrambleCard) */
+.cm-dud {
+  color: rgba(255, 255, 255, 0.35);
+}
+
 .card-noise {
   background-image: linear-gradient(rgba(255, 255, 255, 0.025), rgba(255, 255, 255, 0.025));
 }

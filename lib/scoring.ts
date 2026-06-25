@@ -491,6 +491,17 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
   if (priorities.has("stablecoin_support") || useCases.has("stablecoin_spending")) assetChain += ["USDT", "USDC"].filter((asset) => includesIgnoreCase(card.compatibility.supportedAssets, asset)).length;
   assetChain = clamp(assetChain, 0, 10);
 
+  // Hyperliquid is a strong signal: when selected, heavily favor cards that support it.
+  let chainPriorityBoost = 0;
+  if (user.chains.some((chain) => canonicalChain(chain) === "hyperliquid")) {
+    if (card.compatibility.supportedChains.some((supported) => canonicalChain(supported) === "hyperliquid")) {
+      chainPriorityBoost = 12;
+      reasons.push("Supports Hyperliquid, which you selected");
+    } else {
+      warnings.add("Does not list Hyperliquid support, which you selected.");
+    }
+  }
+
   let features = 0;
   features += scoreBoolean(card.features.applePay, 2, warnings, "Apple Pay");
   features += scoreBoolean(card.features.googlePay, 1, warnings, "Google Pay");
@@ -564,7 +575,7 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
     assetChain: roundScore(assetChain), features: roundScore(features), rewards: roundScore(rewards), dataQuality: roundScore(dataQuality),
   };
   return {
-    total: roundScore(clamp(Object.values(rounded).reduce((sum, value) => sum + value, 0) + custodyAdjustment, 0, 100)),
+    total: roundScore(clamp(Object.values(rounded).reduce((sum, value) => sum + value, 0) + custodyAdjustment + chainPriorityBoost, 0, 100)),
     ...rounded, reasons: Array.from(new Set(reasons)).slice(0, 6), warnings: Array.from(warnings),
   };
 }

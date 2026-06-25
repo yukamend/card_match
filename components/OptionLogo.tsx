@@ -22,16 +22,27 @@ const ASSET_SLUGS: Record<string, string> = {
 const CHAIN_IDS: Record<string, string> = {
   Ethereum: "ethereum", Base: "base", Arbitrum: "arbitrum-one", Optimism: "optimism",
   Polygon: "polygon", Solana: "solana", "BNB Chain": "binance-smart-chain",
-  Tron: "tron", "Gnosis Chain": "gnosis",
+  Tron: "tron", "Gnosis Chain": "gnosis", Hyperliquid: "hyper-evm",
+};
+
+function web3icon(category: "networks" | "tokens", id: string): string {
+  return `https://cdn.jsdelivr.net/gh/0xa3k5/web3icons@${WEB3ICONS_REF}/packages/core/src/svgs/${category}/branded/${id}.svg`;
+}
+
+// Asset symbols web3icons carries no token mark for, mapped to their network brand instead.
+const ASSET_NETWORK_MARKS: Record<string, string> = {
+  HYPE: "hyper-evm",
 };
 
 function iconFor(kind: "asset" | "chain", value: string): string | undefined {
   if (kind === "asset") {
     const slug = ASSET_SLUGS[value];
-    return slug && `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons/svg/color/${slug}.svg`;
+    if (slug) return `https://cdn.jsdelivr.net/gh/spothq/cryptocurrency-icons/svg/color/${slug}.svg`;
+    const networkMark = ASSET_NETWORK_MARKS[value];
+    return networkMark && web3icon("networks", networkMark);
   }
   const id = CHAIN_IDS[value];
-  return id && `https://cdn.jsdelivr.net/gh/0xa3k5/web3icons@${WEB3ICONS_REF}/packages/core/src/svgs/networks/branded/${id}.svg`;
+  return id && web3icon("networks", id);
 }
 
 function monogram(value: string): string {

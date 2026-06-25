@@ -51,7 +51,7 @@ export function ResultCard({ recommendation, rank, user }: { recommendation: Sco
                 <span>Recommended tier: {selectedTier?.name ?? UNKNOWN_TIER_DATA}</span><span className="text-line">/</span><span>{formatNetworkTier(selectedTier)}</span>
               </div>
             </div>
-            <div className={cn("grid h-[82px] min-w-[88px] place-items-center rounded-2xl border px-4 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]", rank === 1 ? "border-ink bg-ink text-white" : "border-line bg-[#faf9f6]") }>
+            <div className={cn("grid h-[82px] min-w-[88px] place-items-center rounded-2xl border px-4 text-center shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]", rank === 1 ? "border-ink bg-ink text-white" : "border-line bg-[#f9f8f8]") }>
               <div><p className="text-3xl font-semibold leading-none tracking-tight">{Math.round(score.total)}%</p>
               <p className={cn("mt-1.5 text-[10px] font-semibold uppercase tracking-[0.14em]", rank === 1 ? "text-white/55" : "text-muted")}>fit score</p></div>
             </div>
@@ -59,10 +59,10 @@ export function ResultCard({ recommendation, rank, user }: { recommendation: Sco
 
           <div className="mt-5 flex flex-wrap items-center gap-2">
             <Badge className="border-lime-strong bg-lime/60">Best for: {formatText(card.positioning.bestFor)}</Badge>
-            {rewardCategory ? <Badge className="border-moss/20 bg-[#f1f5e9]">Best for: {formatRewardCategory(rewardCategory)}</Badge> : null}
+            {rewardCategory ? <Badge className="border-moss/20 bg-[#efeef6]">Best for: {formatRewardCategory(rewardCategory)}</Badge> : null}
             {topUpMatch ? <Badge>{formatTopUpMatch(topUpMatch)}</Badge> : null}
             <Badge>{formatCustody(card.basics.custodyModel)}</Badge>
-            {featureBadges.map((label) => <Badge key={label} className="bg-[#fbfaf7]">{label}</Badge>)}
+            {featureBadges.map((label) => <Badge key={label} className="bg-[#f9f8f8]">{label}</Badge>)}
           </div>
 
           <div className="mt-4 flex flex-wrap gap-2 text-xs text-muted">
@@ -76,13 +76,13 @@ export function ResultCard({ recommendation, rank, user }: { recommendation: Sco
             {hasCap ? <p className="mt-1 text-muted">{bestProgram?.capNote ?? "A reward cap applies"}</p> : bestProgram?.needsVerification ? <p className="mt-1 text-muted">Reward cap needs verification</p> : null}
           </div>
 
-          <div className="mt-5 rounded-2xl border border-moss/15 bg-[#f5f7ef] p-4">
+          <div className="mt-5 rounded-2xl border border-moss/15 bg-[#efeef6] p-4">
             <p className="text-xs font-semibold uppercase tracking-wider text-moss">Tier requirement</p>
             <p className="mt-2 text-sm font-medium leading-6">{tierRequirements.requirementSummary}</p>
           </div>
 
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-2xl border border-line/70 bg-[#fcfbf8] p-4">
+            <div className="rounded-2xl border border-line/70 bg-[#f9f8f8] p-4">
               <p className="text-xs font-semibold uppercase tracking-wider text-muted">Why this tier</p>
               <div className="mt-3 grid gap-2">
                 {(displayReasons.length ? displayReasons : [formatText(card.positioning.bestFor)]).slice(0, 4).map((reason) => (
@@ -98,7 +98,7 @@ export function ResultCard({ recommendation, rank, user }: { recommendation: Sco
               <div className="mt-3 grid gap-2">
                 {(displayWarnings.length ? displayWarnings : ["Verify current provider terms before applying."]).slice(0, 4).map((warning) => (
                   <span key={warning} className="flex items-start gap-2 text-sm leading-5 text-muted">
-                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#9a671c]" /> {warning}
+                    <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#944f05]" /> {warning}
                   </span>
                 ))}
               </div>

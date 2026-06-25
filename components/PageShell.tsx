@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { Button } from "@/components/ui";
@@ -8,7 +9,7 @@ import { cn } from "@/lib/cn";
 export function Logo() {
   return (
     <Link href="/" className="group flex items-center gap-2" aria-label="Card Match home">
-      <span className="relative grid h-8 w-8 rotate-[-4deg] place-items-center rounded-[10px] bg-ink text-xs font-bold text-lime transition group-hover:rotate-0">CM</span>
+      <Image src="/logo.png" alt="" aria-hidden width={32} height={32} className="h-8 w-8 rotate-[-4deg] rounded-[10px] transition group-hover:rotate-0" />
       <span className="font-accent text-[1.7rem] font-bold leading-none tracking-tight">card match</span>
     </Link>
   );

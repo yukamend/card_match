@@ -13,7 +13,7 @@ type CorrectionPayload = {
   email: string | null;
 };
 
-const fieldClassName = "rounded-xl border-line bg-[#fbfaf7] px-4 py-3 text-sm placeholder:text-muted/55 focus:border-moss focus:ring-moss";
+const fieldClassName = "rounded-xl border-line bg-[#f9f8f8] px-4 py-3 text-sm placeholder:text-muted/55 focus:border-moss focus:ring-moss";
 
 export default function ReportCorrectionPage() {
   const [submitted, setSubmitted] = useState(false);

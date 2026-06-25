@@ -45,7 +45,7 @@ export default function MethodologyPage() {
         </section>
 
         <section className="grid gap-4 sm:grid-cols-[48px_1fr]">
-          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fff4e2]"><AlertTriangle className="h-5 w-5 text-[#8b5a17]" /></span>
+          <span className="grid h-11 w-11 place-items-center rounded-2xl bg-[#fef3e6]"><AlertTriangle className="h-5 w-5 text-[#944f05]" /></span>
           <div><h2 className="text-xl font-semibold tracking-[-0.025em]">Confidence and verification</h2><p className="mt-2 text-sm leading-6 text-muted">Skipped questions and unknown card data reduce confidence. Crypto card terms change often, so verify eligibility, fees, and rewards directly with the provider before applying.</p></div>
         </section>
       </div>

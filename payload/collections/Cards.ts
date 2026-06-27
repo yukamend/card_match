@@ -222,6 +222,8 @@ export const Cards: CollectionConfig = {
               { name: "networkTier", type: "select", options: ["Visa Classic", "Visa Platinum", "Visa Signature", "Visa Infinite", "Mastercard Standard", "Mastercard World", "Mastercard World Elite", "Other", "Unknown"], defaultValue: "Unknown" },
               { name: "monthlyFee", type: "number", min: 0 }, { name: "issuanceFee", type: "number", min: 0 },
               triState("requiresTokenLockup", "Requires token lockup"), triState("requiresSubscription", "Requires subscription"),
+              { name: "lockupAmount", label: "Lockup amount", type: "number", min: 0, admin: { description: "Structured token-lockup requirement to access this tier (amount). Use with lockupCurrency, e.g. 100000 BASED." } },
+              { name: "lockupCurrency", label: "Lockup currency", type: "text", admin: { description: "Token symbol the lockup is denominated in, e.g. BASED, NEXO, GNO, USDC." } },
               { name: "lockupAmountNote", type: "textarea" }, { name: "minBalanceNote", type: "textarea" },
               { name: "physicalCardMaterial", type: "select", options: ["plastic", "metal", "virtual_only", "unknown"], defaultValue: "unknown" },
               triState("metalCardAvailable", "Metal card available"), triState("metalCardIncluded", "Metal card included"),

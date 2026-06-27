@@ -251,6 +251,14 @@ export interface Card {
         issuanceFee?: number | null;
         requiresTokenLockup?: ('yes' | 'no' | 'unknown') | null;
         requiresSubscription?: ('yes' | 'no' | 'unknown') | null;
+        /**
+         * Structured token-lockup requirement to access this tier (amount). Use with lockupCurrency, e.g. 100000 BASED.
+         */
+        lockupAmount?: number | null;
+        /**
+         * Token symbol the lockup is denominated in, e.g. BASED, NEXO, GNO, USDC.
+         */
+        lockupCurrency?: string | null;
         lockupAmountNote?: string | null;
         minBalanceNote?: string | null;
         physicalCardMaterial?: ('plastic' | 'metal' | 'virtual_only' | 'unknown') | null;
@@ -593,6 +601,8 @@ export interface CardsSelect<T extends boolean = true> {
         issuanceFee?: T;
         requiresTokenLockup?: T;
         requiresSubscription?: T;
+        lockupAmount?: T;
+        lockupCurrency?: T;
         lockupAmountNote?: T;
         minBalanceNote?: T;
         physicalCardMaterial?: T;

@@ -13,11 +13,37 @@ import type { Card } from "@/payload-types";
  * crypto-spending card. See internalNotes + positioning.warnings.
  */
 
-const TIER_ID = "revolut-card-default";
+// Reuse the existing entry tier id for the Standard (free) plan; the other
+// four plans are added with stable ids.
+const STANDARD_TIER_ID = "revolut-card-default";
 
 const internalNotes = [
   "VERIFIED-FILL 2026-06-27 (official sources only: revolut.com, help.revolut.com).",
   "NEW card created by runner; this is the first verified draft.",
+  "",
+  "TIER REBUILD 2026-06-28: card was previously modelled as a SINGLE default",
+  "  tier. Re-authored into FIVE tiers, one per real Revolut personal plan:",
+  "  Standard (free, entry) -> Plus -> Premium -> Metal -> Ultra (elite).",
+  "  Reused existing tier id 'revolut-card-default' for Standard; added",
+  "  'revolut-card-plus' / '-premium' / '-metal' / '-ultra'. These are",
+  "  SUBSCRIPTION plans (requiresSubscription 'yes' on paid plans, 'no' on",
+  "  Standard); NO token lockup -> requiresTokenLockup 'no', lockupAmount /",
+  "  lockupCurrency null on every tier.",
+  "",
+  "PER-PLAN MONTHLY FEES (canonical = UK published figures; vary by region):",
+  "- Standard: free (0); Plus GBP 3.99/mo (~GBP 40/yr); Premium GBP 7.99/mo",
+  "  (~GBP 80/yr); Metal GBP 14.99/mo (~GBP 140/yr); Ultra GBP 55/mo",
+  "  (~GBP 540/yr). EU euro pricing differs (e.g. IE Premium EUR 8.99/mo,",
+  "  Metal EUR 15.99/mo); US differs again (Metal ~$16.99/mo or $149.99/yr).",
+  "  monthlyFee on each tier is the GBP figure as a numeric placeholder;",
+  "  region variance is unverified -> each paid tier kept needsVerification.",
+  "",
+  "PER-PLAN RevPoints EARN RATES (UK published, vary by region):",
+  "- Standard 1 pt / GBP 10; Plus per Standard rate; Premium 1 pt / GBP 4;",
+  "  Metal 1 pt / GBP 2; Ultra 1 pt / GBP 1. Card cashback was largely",
+  "  replaced by RevPoints in 2024; remaining cashback is partner/Pro-specific.",
+  "  Rates captured as tier notes, not as structured cashbackPrograms (these",
+  "  are points-earn rates, not a cashback %). Per-tier needsVerification kept.",
   "",
   "CUSTODY / FUNDING DISTINCTION (critical):",
   "- Revolut is primarily a fiat neobank. The Revolut card is a FIAT debit card",
@@ -28,13 +54,6 @@ const internalNotes = [
   "- Crypto is held CUSTODIALLY in-app (Revolut decides hot/cold storage). To spend",
   "  crypto you must sell it to fiat first; the card does not draw on crypto directly.",
   "  Hence cardType: 'debit', custodyModel: 'provider_custody'.",
-  "",
-  "PLANS (monthly fee, fiat; varies by region/currency):",
-  "- Standard: free; Plus ~EUR3.99; Premium ~EUR9.99; Metal ~EUR17.99; Ultra ~EUR55.",
-  "- US: Metal ~$16.99/mo or $149.99/yr. Exact local pricing varies — needsVerification.",
-  "- Card-level cashback / higher RevPoints earn rates are weighted to paid plans",
-  "  (esp. Metal/Ultra); base account is RevPoints-eligible. Rates not pinned per plan",
-  "  here — left as a single default tier with needsVerification.",
   "",
   "REWARDS: RevPoints loyalty programme (earn on eligible spend; redeem as discounts /",
   "  toward travel). Some plans add cashback. Ineligible spend: ATM, P2P, FX, utilities,",
@@ -163,31 +182,158 @@ const card: Partial<Card> & {
 
   tiers: [
     {
-      id: TIER_ID,
-      tierKey: "default",
-      name: "Default",
+      id: STANDARD_TIER_ID, // reused existing entry tier id
+      tierKey: "standard",
+      name: "Standard",
       level: "entry",
       networkTier: "Unknown",
-      monthlyFee: 0, // Standard plan is free; paid plans not modelled as separate tiers here
+      monthlyFee: 0, // Standard plan is free
       issuanceFee: null,
       requiresTokenLockup: "no",
-      requiresSubscription: "no", // Standard plan requires no subscription
+      requiresSubscription: "no", // free plan, no subscription
+      lockupAmount: null,
+      lockupCurrency: null,
       lockupAmountNote: null,
       minBalanceNote: null,
       physicalCardMaterial: "plastic",
-      metalCardAvailable: "yes", // via the paid Metal plan
+      metalCardAvailable: "no", // metal card requires the paid Metal plan
       metalCardIncluded: "no",
       metalCardExtraIssuanceFee: null,
       metalCardRequirementNote:
-        "Metal card available on the paid Metal plan (and higher); monthly fee varies by region (e.g. US ~$16.99/mo or $149.99/yr). Unverified per region.",
+        "Metal/Ultra design cards require upgrading to the paid Metal or Ultra plan.",
       metalCardReplacementFeeNote: null,
-      cashbackBasePercent: null, // base cashback not verified per plan
+      cashbackBasePercent: null, // points-based earn, not a cashback %
       cashbackCapNote: null,
       rewards: [],
       cashbackPrograms: [],
-      sourceUrl: "https://www.revolut.com/en-US/our-pricing-plans/",
-      lastVerified: "2026-06-27",
+      sourceUrl: "https://www.revolut.com/our-pricing-plans/",
+      lastVerified: "2026-06-28",
       confidence: 55,
+      needsVerification: true,
+    },
+    {
+      id: "revolut-card-plus",
+      tierKey: "plus",
+      name: "Plus",
+      level: "mid",
+      networkTier: "Unknown",
+      monthlyFee: 3.99, // UK GBP 3.99/mo (~GBP 40/yr); varies by region
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote:
+        "GBP 3.99/mo (UK). EU/US pricing differs by region/currency (unverified).",
+      physicalCardMaterial: "plastic",
+      metalCardAvailable: "no",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: null,
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: null,
+      cashbackCapNote: null,
+      rewards: [],
+      cashbackPrograms: [],
+      sourceUrl: "https://www.revolut.com/legal/plus-fees/",
+      lastVerified: "2026-06-28",
+      confidence: 50,
+      needsVerification: true,
+    },
+    {
+      id: "revolut-card-premium",
+      tierKey: "premium",
+      name: "Premium",
+      level: "premium",
+      networkTier: "Unknown",
+      monthlyFee: 7.99, // UK GBP 7.99/mo (~GBP 80/yr); EU e.g. EUR 8.99/mo
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote:
+        "GBP 7.99/mo (UK); EU e.g. EUR 8.99/mo. Pricing varies by region (unverified).",
+      physicalCardMaterial: "plastic",
+      metalCardAvailable: "no",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: null,
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: null,
+      cashbackCapNote:
+        "RevPoints earn ~1 pt per GBP 4 spent (UK, vs 1 per GBP 10 on Standard). Unverified per region.",
+      rewards: [],
+      cashbackPrograms: [],
+      sourceUrl: "https://www.revolut.com/legal/premium-fees/",
+      lastVerified: "2026-06-28",
+      confidence: 50,
+      needsVerification: true,
+    },
+    {
+      id: "revolut-card-metal",
+      tierKey: "metal",
+      name: "Metal",
+      level: "premium",
+      networkTier: "Unknown",
+      monthlyFee: 14.99, // UK GBP 14.99/mo (~GBP 140/yr); EU e.g. EUR 15.99/mo; US ~$16.99/mo
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote:
+        "GBP 14.99/mo (UK); EU e.g. EUR 15.99/mo; US ~$16.99/mo or $149.99/yr. Varies by region (unverified).",
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "yes", // metal card is the headline benefit of this plan
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote:
+        "Exclusive metal card included with the Metal plan.",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: null,
+      cashbackCapNote:
+        "RevPoints earn ~1 pt per GBP 2 spent (UK, vs 1 per GBP 10 on Standard). Unverified per region.",
+      rewards: [],
+      cashbackPrograms: [],
+      sourceUrl: "https://www.revolut.com/legal/metal-fees/",
+      lastVerified: "2026-06-28",
+      confidence: 50,
+      needsVerification: true,
+    },
+    {
+      id: "revolut-card-ultra",
+      tierKey: "ultra",
+      name: "Ultra",
+      level: "elite",
+      networkTier: "Unknown",
+      monthlyFee: 55, // UK GBP 55/mo (~GBP 540/yr); top tier, varies by region
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote:
+        "GBP 55/mo (UK, ~GBP 540/yr). Pricing varies by region/currency (unverified).",
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "yes", // platinum/metal Ultra card included
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote:
+        "Exclusive platinum Ultra card included with the Ultra plan.",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: null,
+      cashbackCapNote:
+        "RevPoints earn ~1 pt per GBP 1 spent (UK, best rate). Plus lifestyle perks (lounge access, eSIM data, partner subscriptions). Unverified per region.",
+      rewards: [],
+      cashbackPrograms: [],
+      sourceUrl: "https://www.revolut.com/legal/ultra-fees/",
+      lastVerified: "2026-06-28",
+      confidence: 50,
       needsVerification: true,
     },
   ],

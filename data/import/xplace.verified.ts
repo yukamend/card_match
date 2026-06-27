@@ -6,10 +6,25 @@ import type { Card } from "@/payload-types";
  * Apply with: payload run scripts/apply-verified-card.ts -- xplace [--dry-run]
  */
 
-const TIER_ID = "xplace-default";
+const TIER_ID = "xplace-default"; // reused entry/Basic tier id from snapshot
 
 const internalNotes = [
   "VERIFIED-FILL 2026-06-27 (official sources only: x.place + docs.x.place).",
+  "TIER REBUILD 2026-06-28: card was imported as a SINGLE tier (Basic). Re-authored",
+  "  into FOUR membership tiers (Basic/Silver/Gold/Platinum) from",
+  "  docs.x.place/getting-started/membership. Reused existing entry tier id",
+  "  'xplace-default' for Basic; added stable ids xplace-silver/gold/platinum.",
+  "  These are paid membership subscriptions (requiresSubscription=yes), NOT token",
+  "  lockups -> lockupAmount/lockupCurrency left null; no requiresTokenLockup.",
+  "FEE AMBIGUITY RESOLVED: prior research saw two figure sets ($99/$249/$999 vs",
+  "  $200/$1000/$5000). Re-fetched docs.x.place/getting-started/membership TWICE on",
+  "  2026-06-28; the authoritative membership table renders Silver $99/yr, Gold",
+  "  $249/yr, Platinum $999/yr consistently as BOTH the annual fee and the",
+  "  subscription requirement. The $200/$1000/$5000 set came from a non-authoritative",
+  "  search snippet and is NOT used. Annual fee captured per-tier in minBalanceNote",
+  "  (tier shape has monthlyFee only, no annual field); monthlyFee left null since the",
+  "  charge is annual, not monthly. fees.annual prose updated to the tiered range.",
+  "",
   "Confirmed official domain via WebSearch: https://x.place (docs at https://docs.x.place).",
   "",
   "PRODUCT: XPlace = non-custodial 'DeFi credit card' on Solana. Deposit crypto into",
@@ -35,9 +50,8 @@ const internalNotes = [
   "x.place homepage advertises 'up to 2% cashback on card spending' and 'up to 4% cashback",
   "in USDC' in different places -> RATE AMBIGUITY. Used the per-tier table (0.5%-2% card",
   "cashback) as the verifiable spec; cardRewards.rate left as a range with needsVerification.",
-  "ANNUAL FEE DISCREPANCY: page fetch showed Silver $99 / Gold $249 / Platinum $999; a search",
-  "snippet showed Silver $200 / Gold $1000 / Platinum $5000. Could not reconcile from a single",
-  "authoritative render -> tier monthlyFee left null + needsVerification. Basic = Free.",
+  "ANNUAL FEE: Silver $99 / Gold $249 / Platinum $999 per year, confirmed from the",
+  "docs.x.place/getting-started/membership table (see TIER REBUILD note above). Basic = Free.",
   "",
   "FEES: FX = Visa standard 1% + an additional tier-dependent FX fee (lower at higher tiers),",
   "per docs.x.place/card/about-xplace-sard. Exact additional-fee numbers not published -> fees.",
@@ -141,9 +155,10 @@ const card: Partial<Card> & {
   },
 
   fees: {
-    monthly: "Free (Basic tier)",
+    monthly: "Free (Basic tier); paid tiers are billed annually, not monthly",
     issuance: null,
-    annual: null,
+    annual:
+      "Basic free. Membership subscriptions: Silver $99/yr, Gold $249/yr, Platinum $999/yr (docs.x.place/getting-started/membership).",
     foreignExchange:
       "Visa standard 1% plus an additional tier-dependent FX fee (lower at higher membership tiers); exact amounts not published.",
     cryptoConversion: null,
@@ -179,7 +194,7 @@ const card: Partial<Card> & {
   tiers: [
     {
       id: TIER_ID,
-      tierKey: "default",
+      tierKey: "basic",
       name: "Basic",
       level: "entry",
       networkTier: "Other",
@@ -187,9 +202,11 @@ const card: Partial<Card> & {
       issuanceFee: null,
       requiresTokenLockup: "no",
       requiresSubscription: "no",
+      lockupAmount: null,
+      lockupCurrency: null,
       lockupAmountNote:
         "No token lockup; spending uses crypto collateral (up to ~80% LTV) to back a USDC credit line.",
-      minBalanceNote: null,
+      minBalanceNote: "Free tier; no membership subscription required.",
       physicalCardMaterial: "metal",
       metalCardAvailable: "yes",
       metalCardIncluded: "no",
@@ -205,13 +222,133 @@ const card: Partial<Card> & {
           cashbackPercent: 0.5,
           capNote: null,
           conditionsNote:
-            "Basic-tier card (Credit/Borrow mode) cashback in USDC. Higher tiers (Silver/Gold/Platinum) earn 1%/1.5%/2%.",
+            "Basic-tier card (Credit/Borrow mode) cashback in USDC. Plus a separate XP points program at 1% for Basic.",
           needsVerification: true,
         },
       ],
       cashbackPrograms: [],
       sourceUrl: "https://docs.x.place/getting-started/membership",
-      lastVerified: "2026-06-27",
+      lastVerified: "2026-06-28",
+      confidence: 60,
+      needsVerification: true,
+    },
+    {
+      id: "xplace-silver",
+      tierKey: "silver",
+      name: "Silver",
+      level: "mid",
+      networkTier: "Other",
+      monthlyFee: null, // billed annually ($99/yr), not monthly
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote:
+        "No token lockup; spending uses crypto collateral (up to ~80% LTV) to back a USDC credit line.",
+      minBalanceNote: "Membership subscription: $99/year (docs.x.place/getting-started/membership).",
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote:
+        "Virtual card issued instantly; physical metal card available on request (cost not published).",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: 1,
+      cashbackCapNote: null,
+      rewards: [
+        {
+          category: "general_cashback",
+          cashbackPercent: 1,
+          capNote: null,
+          conditionsNote:
+            "Silver-tier card (Credit/Borrow mode) cashback in USDC. Plus a separate XP points program at 3% for Silver.",
+          needsVerification: true,
+        },
+      ],
+      cashbackPrograms: [],
+      sourceUrl: "https://docs.x.place/getting-started/membership",
+      lastVerified: "2026-06-28",
+      confidence: 60,
+      needsVerification: true,
+    },
+    {
+      id: "xplace-gold",
+      tierKey: "gold",
+      name: "Gold",
+      level: "premium",
+      networkTier: "Other",
+      monthlyFee: null, // billed annually ($249/yr), not monthly
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote:
+        "No token lockup; spending uses crypto collateral (up to ~80% LTV) to back a USDC credit line.",
+      minBalanceNote: "Membership subscription: $249/year (docs.x.place/getting-started/membership).",
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote:
+        "Virtual card issued instantly; physical metal card available on request (cost not published).",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: 1.5,
+      cashbackCapNote: null,
+      rewards: [
+        {
+          category: "general_cashback",
+          cashbackPercent: 1.5,
+          capNote: null,
+          conditionsNote:
+            "Gold-tier card (Credit/Borrow mode) cashback in USDC. Plus a separate XP points program at 6% for Gold.",
+          needsVerification: true,
+        },
+      ],
+      cashbackPrograms: [],
+      sourceUrl: "https://docs.x.place/getting-started/membership",
+      lastVerified: "2026-06-28",
+      confidence: 60,
+      needsVerification: true,
+    },
+    {
+      id: "xplace-platinum",
+      tierKey: "platinum",
+      name: "Platinum",
+      level: "elite",
+      networkTier: "Other",
+      monthlyFee: null, // billed annually ($999/yr), not monthly
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote:
+        "No token lockup; spending uses crypto collateral (up to ~80% LTV) to back a USDC credit line.",
+      minBalanceNote: "Membership subscription: $999/year (docs.x.place/getting-started/membership).",
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote:
+        "Virtual card issued instantly; physical metal card available on request (cost not published).",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: 2,
+      cashbackCapNote: null,
+      rewards: [
+        {
+          category: "general_cashback",
+          cashbackPercent: 2,
+          capNote: null,
+          conditionsNote:
+            "Platinum-tier card (Credit/Borrow mode) cashback in USDC. Plus a separate XP points program at 10% for Platinum.",
+          needsVerification: true,
+        },
+      ],
+      cashbackPrograms: [],
+      sourceUrl: "https://docs.x.place/getting-started/membership",
+      lastVerified: "2026-06-28",
       confidence: 60,
       needsVerification: true,
     },

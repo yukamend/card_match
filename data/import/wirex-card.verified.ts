@@ -7,7 +7,9 @@ import type { Card } from "@/payload-types";
  */
 
 // Reuse existing child-row ids from scripts/card-snapshot.sql so arrays update in place.
-const TIER_ID = "6a36d656cabef948aab36ddd"; // existing tier (tierKey "standard")
+const TIER_STANDARD_ID = "6a36d656cabef948aab36ddd"; // existing tier (tierKey "standard"); reused for Standard plan
+const TIER_PREMIUM_ID = "wirex-card-premium"; // added (X-tras Premium plan)
+const TIER_ELITE_ID = "wirex-card-elite"; // added (X-tras Elite plan)
 const SOURCE_ID = "6a36d656cabef948aab36dde"; // existing editorial source "Wirex Card website"
 
 const internalNotes = [
@@ -27,6 +29,21 @@ const internalNotes = [
   "- card_rewards.rate: was empty -> \"0.5%-8% (WXT, by X-tras plan)\".",
   "- editorial.source_quality: was empty -> \"official\".",
   "- tiers[standard].monthlyFee: was null -> 0 (confirmed free).",
+  "",
+  "TIER REBUILD 2026-06-28: card was imported as a SINGLE tier; re-authored into THREE",
+  "tiers, one per real X-tras subscription plan (Standard -> Premium -> Elite).",
+  "- Standard: reused existing tier id 6a36d656cabef948aab36ddd; level=entry; monthlyFee 0; free, no subscription.",
+  "- Premium: added id \"wirex-card-premium\"; level=premium; monthlyFee 9.99 (EUR; EUR 102/yr); requiresSubscription=yes.",
+  "- Elite: added id \"wirex-card-elite\"; level=elite; monthlyFee 29.99 (EUR; EUR 306/yr); requiresSubscription=yes.",
+  "Sources: help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337,",
+  "  help.wirexapp.com/article/wirexs-cryptobacktm-rewards-explained-1346,",
+  "  help.wirexapp.com/article/x-tras-plans-standard-vs-premium-vs-elite-1343.",
+  "Entry Cryptoback per plan: Standard 0.5%, Premium 1%, Elite 4%. The upper end of each plan's",
+  "  range (Standard->1%, Premium->3%, Elite->8%) is unlocked by Enhanced/Ultimate sub-tiers that",
+  "  require locking WXT for 180 days; modeled in capNote/cashbackPrograms exclusion notes, not as",
+  "  separate DB tiers. Per-tier lockup fields left null (subscription drives the plan, not a lockup).",
+  "Monthly WXT Cryptoback caps: Standard 20,000 / Premium 100,000 / Elite 250,000.",
+  "monthlyFee for paid tiers is EUR; fixture numeric field is currency-agnostic (EUR pricing per EEA marketing).",
   "",
   "REGION SPLITS / CAVEATS:",
   "- Wirex operates under different entities/programs by region (EEA, UK, APAC/Singapore). Fees & Cryptoback caps can differ by region; figures here reflect the global/EEA marketing. Region-specific fee pages exist (e.g. 'Wirex Fees (UK)' help/article/wirex-fees-uk-1395).",
@@ -140,40 +157,184 @@ const card: Partial<Card> & {
 
   tiers: [
     {
-      id: TIER_ID,
+      id: TIER_STANDARD_ID,
       tierKey: "standard",
-      name: "Standard tier",
+      name: "Standard",
       level: "entry",
       networkTier: "Unknown",
-      monthlyFee: 0, // confirmed free
+      monthlyFee: 0, // confirmed free; no X-tras subscription
       issuanceFee: null,
       requiresTokenLockup: "no",
-      requiresSubscription: "no", // base Standard plan has no subscription; higher Cryptoback needs paid X-tras
+      requiresSubscription: "no", // Standard is the free, no-subscription plan
+      lockupAmount: null,
+      lockupCurrency: null,
       lockupAmountNote: null,
       minBalanceNote: null,
       physicalCardMaterial: "plastic",
-      metalCardAvailable: "yes", // Visa Signature Metal unlocked on higher plans
+      metalCardAvailable: "no",
       metalCardIncluded: "no",
       metalCardExtraIssuanceFee: null,
-      metalCardRequirementNote:
-        "Visa Signature Metal card is unlocked on higher X-tras membership plans; exact requirements vary by region.",
+      metalCardRequirementNote: null,
       metalCardReplacementFeeNote: null,
-      cashbackBasePercent: 0.5, // Standard plan entry Cryptoback rate
-      cashbackCapNote: "Standard plan: up to 20,000 WXT Cryptoback per month.",
-      rewards: [
+      cashbackBasePercent: 0.5, // Standard entry Cryptoback rate
+      cashbackCapNote:
+        "Standard plan: entry Cryptoback 0.5% (up to 1% via Enhanced/Ultimate WXT lock-up sub-tiers); up to 20,000 WXT per month.",
+      rewards: [],
+      cashbackPrograms: [
         {
-          category: "general_cashback",
-          cashbackPercent: 0.5,
-          capNote: "Up to 20,000 WXT per month on the Standard plan.",
-          conditionsNote:
-            "Excludes ATM withdrawals, P2P transfers and tax payments; higher rates require paid X-tras plans. Varies by region.",
+          programKey: "cryptoback-standard",
+          name: "Cryptoback (Standard)",
+          category: "general",
+          rewardAsset: "platform_token",
+          rewardAssetSymbol: "WXT",
+          isDefault: true,
+          exclusionNote: "Excludes ATM withdrawals, P2P transfers, tax payments and ineligible MCCs.",
+          bands: [
+            {
+              bandKey: "standard-entry",
+              label: "Standard entry",
+              cashbackPercent: 0.5,
+              period: "transaction",
+              capAmount: 20000,
+              capCurrency: "WXT",
+              capPeriod: "monthly",
+              conditionsNote:
+                "Up to 1% available via Enhanced/Ultimate sub-tiers requiring WXT locked for 180 days. Limits/currency may vary in UK/US.",
+              needsVerification: true,
+            },
+          ],
+          capNote: "Up to 20,000 WXT Cryptoback per month.",
+          conditionsNote: "Cryptoback paid instantly in WXT.",
+          sourceUrl: "https://help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337",
+          lastVerified: "2026-06-28",
+          confidence: "medium",
           needsVerification: true,
         },
       ],
-      cashbackPrograms: [],
       sourceUrl: "https://help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337",
-      lastVerified: "2026-06-27",
-      confidence: 55,
+      lastVerified: "2026-06-28",
+      confidence: 60,
+      needsVerification: true,
+    },
+    {
+      id: TIER_PREMIUM_ID,
+      tierKey: "premium",
+      name: "Premium",
+      level: "premium",
+      networkTier: "Unknown",
+      monthlyFee: 9.99, // EUR 9.99/mo (EUR 102/yr) X-tras Premium subscription
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes", // paid X-tras Premium subscription
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote: null,
+      physicalCardMaterial: "plastic",
+      metalCardAvailable: "no",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: null,
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: 1, // Premium entry Cryptoback rate
+      cashbackCapNote:
+        "Premium plan (EUR 9.99/mo, EUR 102/yr): entry Cryptoback 1% (up to 3% via Enhanced/Ultimate WXT lock-up sub-tiers); up to 100,000 WXT per month.",
+      rewards: [],
+      cashbackPrograms: [
+        {
+          programKey: "cryptoback-premium",
+          name: "Cryptoback (Premium)",
+          category: "general",
+          rewardAsset: "platform_token",
+          rewardAssetSymbol: "WXT",
+          isDefault: true,
+          exclusionNote: "Excludes ATM withdrawals, P2P transfers, tax payments and ineligible MCCs.",
+          bands: [
+            {
+              bandKey: "premium-entry",
+              label: "Premium entry",
+              cashbackPercent: 1,
+              period: "transaction",
+              capAmount: 100000,
+              capCurrency: "WXT",
+              capPeriod: "monthly",
+              conditionsNote:
+                "Up to 3% available via Enhanced/Ultimate sub-tiers requiring WXT locked for 180 days. Limits/currency may vary in UK/US.",
+              needsVerification: true,
+            },
+          ],
+          capNote: "Up to 100,000 WXT Cryptoback per month.",
+          conditionsNote: "Cryptoback paid instantly in WXT.",
+          sourceUrl: "https://help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337",
+          lastVerified: "2026-06-28",
+          confidence: "medium",
+          needsVerification: true,
+        },
+      ],
+      sourceUrl: "https://help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337",
+      lastVerified: "2026-06-28",
+      confidence: 60,
+      needsVerification: true,
+    },
+    {
+      id: TIER_ELITE_ID,
+      tierKey: "elite",
+      name: "Elite",
+      level: "elite",
+      networkTier: "Visa Signature",
+      monthlyFee: 29.99, // EUR 29.99/mo (EUR 306/yr) X-tras Elite subscription
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes", // paid X-tras Elite subscription
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote: null,
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes", // Visa Signature Metal unlocked on the Elite plan
+      metalCardIncluded: "yes",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote:
+        "Visa Signature Metal card is unlocked on the Elite X-tras plan; exact requirements vary by region.",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: 4, // Elite entry Cryptoback rate
+      cashbackCapNote:
+        "Elite plan (EUR 29.99/mo, EUR 306/yr): entry Cryptoback 4% (up to 8% via Enhanced/Ultimate WXT lock-up sub-tiers); up to 250,000 WXT per month.",
+      rewards: [],
+      cashbackPrograms: [
+        {
+          programKey: "cryptoback-elite",
+          name: "Cryptoback (Elite)",
+          category: "general",
+          rewardAsset: "platform_token",
+          rewardAssetSymbol: "WXT",
+          isDefault: true,
+          exclusionNote: "Excludes ATM withdrawals, P2P transfers, tax payments and ineligible MCCs.",
+          bands: [
+            {
+              bandKey: "elite-entry",
+              label: "Elite entry",
+              cashbackPercent: 4,
+              period: "transaction",
+              capAmount: 250000,
+              capCurrency: "WXT",
+              capPeriod: "monthly",
+              conditionsNote:
+                "Up to 8% available via Enhanced/Ultimate sub-tiers requiring WXT locked for 180 days. Limits/currency may vary in UK/US.",
+              needsVerification: true,
+            },
+          ],
+          capNote: "Up to 250,000 WXT Cryptoback per month.",
+          conditionsNote: "Cryptoback paid instantly in WXT.",
+          sourceUrl: "https://help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337",
+          lastVerified: "2026-06-28",
+          confidence: "medium",
+          needsVerification: true,
+        },
+      ],
+      sourceUrl: "https://help.wirexapp.com/article/x-tras-pricing-plans-and-tiers-1337",
+      lastVerified: "2026-06-28",
+      confidence: 60,
       needsVerification: true,
     },
   ],

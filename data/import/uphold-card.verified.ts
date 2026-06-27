@@ -2,28 +2,34 @@ import type { Card } from "@/payload-types";
 
 /**
  * VERIFIED-FILL draft for the Uphold Card (US + UK debit card spending the
- * asset balances in an Uphold account). Researched 2026-06-27 from official
- * uphold.com sources only.
+ * asset balances in an Uphold account). Researched 2026-06-27, re-authored
+ * 2026-06-28 from official uphold.com sources only.
  *
- * Two US variants exist: Essential (free, lower caps) and Elite (paid annual
- * subscription, higher caps, no FX/ATM fees). The default tier below models the
- * free Essential card as the entry tier; Elite is captured as a second cashback
- * program + internalNotes. UK is a separate 1% GBP cashback program.
+ * Two distinct US card variants exist and are now modelled as separate tiers:
+ *   - Essential (entry): free, flat 2% back in XRP on all eligible purchases,
+ *     ~$120/mo reward cap, $4.99 plastic card issuance, $2.95 ATM, 1.50%
+ *     foreign transaction fee.
+ *   - Elite (premium): paid annual subscription, 4% back in XRP on crypto/metals
+ *     funding and 3% on fiat/stablecoin funding, ~$300/mo reward cap, free metal
+ *     card + 1 replacement/yr, $0 ATM, $0 foreign transaction fee.
+ * UK earns a separate 1% GBP cashback program (attached to both tiers).
  */
 
-const TIER_ID = "uphold-card-default";
+const ESSENTIAL_TIER_ID = "uphold-card-default";
+const ELITE_TIER_ID = "uphold-card-elite";
 
 const internalNotes = [
-  "VERIFIED-FILL 2026-06-27 (official uphold.com sources only). NEW card.",
+  "VERIFIED-FILL 2026-06-27; REBUILT 2026-06-28 into two real tiers (Essential entry + Elite premium). Previously imported as a single tier that wrongly attributed Elite's 4%/3% rates to the free Essential card; corrected from official uphold.com sources.",
   "Brand color: Uphold green (~#49CC68); editorial.color enum set to 'mint' as the closest match.",
-  "Two US card variants: Essential (free) and Elite (paid annual subscription).",
-  "Essential US: 4% XRP on crypto/metals funding, 3% XRP on fiat/stablecoin funding; monthly reward cap ~$120. New/replacement physical card $4.99; ATM $2.95; foreign tx $1.50 flat (+ FX may apply).",
-  "Elite US: same 4%/3% XRP base; monthly reward cap ~$300; $0 first card + 1 replacement/yr; $0 ATM; $0 foreign tx. Has an annual subscription fee that auto-renews — exact USD amount NOT disclosed in public docs (needsVerification).",
-  "UK: 1% cashback paid in GBP on purchases funded by GBP balance only (crypto/non-GBP funding does not earn); no FX fees; no setup/annual fees.",
+  "Essential US (entry, free): flat 2% back in XRP on all eligible purchases (no crypto-vs-fiat split); monthly reward cap ~$120 (USD equiv). Plastic card issuance $4.99 (virtual free); ATM $2.95; foreign transaction fee 1.50% (percent of amount, not a flat fee). No annual subscription.",
+  "Elite US (premium): requires a paid annual subscription that auto-renews. 4% back in XRP on crypto/metals-funded purchases, 3% on fiat/stablecoin-funded purchases; monthly reward cap ~$300 (USD equiv). Free metal card issuance + 1 replacement/yr; $0 ATM; $0 foreign transaction fee.",
+  "Elite annual subscription amount: the uphold.com debit-card page lists $99.99/yr, but this is not corroborated in the support/fees Help Center, so tier.monthlyFee/issuanceFee fee for the subscription is left null with needsVerification — confirm $99.99 in app / cardholder agreement before publishing.",
+  "Intro promo (signups before 2026-01-01, first 90 days): Elite 6% / Essential 4% — promotional, expired window, not modelled in standing bands.",
+  "UK: 1% cashback paid in GBP on purchases funded by GBP balance only (crypto/non-GBP funding does not earn); no FX fees; no setup/annual fees. Attached as a program on both tiers.",
   "Issuer: Cross River Bank (US), Visa network. Card spends asset balances directly; funded via bank transfer, direct deposit, PayPal, or crypto deposit.",
-  "Rewards paid in XRP, calculated monthly, credited within 10 business days; min $1 notional. Cashback excludes ATM, cash-like, crypto purchases, P2P transfers.",
+  "Rewards paid in XRP, calculated monthly, credited within 10 business days; min $1 notional. Cashback excludes ATM/cash-like, crypto purchases, gambling, government/court payments, debt payments, refunds/fees/disputes, and restricted MCCs.",
   "Availability: US + UK only. Excluded: Crown Dependencies, British Overseas Territories, US Territories, and US states Louisiana & New York. NOT available in EU/most of Europe (do not add EU region). Note: Uphold also markets a separate 'Exa Card' credit product (issued by Third National Bank) — out of scope here.",
-  "Elite annual fee, exact supported-asset list, and full topUp chain coverage left unverified — confirm in app / cardholder agreement.",
+  "Exact supported-asset list and full topUp chain coverage left unverified — confirm in app / cardholder agreement.",
 ].join("\n");
 
 const card: Partial<Card> & {
@@ -41,7 +47,7 @@ const card: Partial<Card> & {
   positioning: {
     tagline: "Spend your Uphold balance and earn XRP back",
     shortDescription:
-      "A Visa debit card (US & UK) that spends crypto, metals, fiat, or stablecoin balances held in your Uphold account, paying rewards in XRP (US) or GBP cashback (UK).",
+      "A Visa debit card (US & UK) that spends crypto, metals, fiat, or stablecoin balances held in your Uphold account, paying rewards in XRP (US) or GBP cashback (UK). The free Essential tier earns a flat 2%; the paid Elite tier earns up to 4% with no ATM/FX fees.",
     bestFor: "XRP holders and Uphold users who want crypto/metals-funded spending with rewards",
     warnings: [
       "US & UK only — not available in the EU/most of Europe, US Territories, Louisiana, or New York.",
@@ -65,7 +71,7 @@ const card: Partial<Card> & {
     excludedCountries: [],
     usPersonSupport: "supported",
     sourceUrl: "https://uphold.com/en-us/debit-card",
-    lastVerified: "2026-06-27",
+    lastVerified: "2026-06-28",
     confidence: 80,
     needsVerification: true,
   },
@@ -76,9 +82,9 @@ const card: Partial<Card> & {
     stablecoins: [],
     chains: [],
     notes:
-      "Card spends the asset balances in your Uphold wallet. Account can be funded via bank transfer, direct deposit, PayPal, or crypto deposit. Funding source (crypto/metals vs fiat/stablecoin) determines the US reward rate.",
+      "Card spends the asset balances in your Uphold wallet. Account can be funded via bank transfer, direct deposit, PayPal, or crypto deposit. On the Elite tier the funding source (crypto/metals vs fiat/stablecoin) determines the US reward rate; Essential earns a flat rate regardless of funding source.",
     sourceUrl: "https://uphold.com/en-us/debit-card",
-    lastVerified: "2026-06-27",
+    lastVerified: "2026-06-28",
     confidence: 70,
     needsVerification: true,
   },
@@ -90,10 +96,10 @@ const card: Partial<Card> & {
   },
 
   fees: {
-    monthly: "Free (Essential); Elite requires a paid annual subscription (amount not disclosed)",
-    issuance: "Essential: $4.99 per physical card. Elite: first card + 1 replacement/yr free.",
-    annual: "Essential: none. Elite: annual subscription fee (auto-renews; amount unknown).",
-    foreignExchange: "Essential: $1.50 flat per foreign transaction (FX may apply). Elite: $0. UK: $0.",
+    monthly: "Free (Essential); Elite requires a paid annual subscription (auto-renews; amount unconfirmed, ~$99.99/yr listed on site).",
+    issuance: "Essential: $4.99 per plastic card (virtual free). Elite: free metal card + 1 replacement/yr.",
+    annual: "Essential: none. Elite: annual subscription fee (auto-renews; amount unconfirmed).",
+    foreignExchange: "Essential: 1.50% per foreign transaction. Elite: $0. UK: $0.",
     cryptoConversion: null,
     spending: null,
     atm: "Essential: $2.95 per ATM withdrawal. Elite: $0 worldwide.",
@@ -102,7 +108,7 @@ const card: Partial<Card> & {
   },
 
   features: {
-    virtualCard: "unknown",
+    virtualCard: "yes",
     physicalCard: "yes",
     applePay: "yes",
     googlePay: "yes",
@@ -113,8 +119,8 @@ const card: Partial<Card> & {
 
   cardRewards: {
     summary:
-      "US: 4% back in XRP on purchases funded by crypto/metals, 3% back in XRP on purchases funded by fiat/stablecoins (monthly reward cap ~$120 Essential / ~$300 Elite). UK: 1% cashback in GBP on GBP-funded purchases.",
-    rate: "4% / 3% (US, in XRP); 1% (UK, in GBP)",
+      "Essential (free): 2% back in XRP on all eligible US purchases (~$120/mo cap). Elite (paid subscription): 4% back in XRP on crypto/metals-funded and 3% on fiat/stablecoin-funded US purchases (~$300/mo cap). UK: 1% cashback in GBP on GBP-funded purchases.",
+    rate: "2% (Essential, US, in XRP); 4% / 3% (Elite, US, in XRP); 1% (UK, in GBP)",
     token: "XRP (US); GBP (UK)",
     cap: "~$120/mo (Essential) or ~$300/mo (Elite) in rewards",
     notes: [
@@ -126,15 +132,17 @@ const card: Partial<Card> & {
 
   tiers: [
     {
-      id: TIER_ID,
+      id: ESSENTIAL_TIER_ID,
       tierKey: "default",
       name: "Essential",
       level: "entry",
       networkTier: "Other",
       monthlyFee: 0,
-      issuanceFee: null,
+      issuanceFee: 4.99,
       requiresTokenLockup: "no",
       requiresSubscription: "no",
+      lockupAmount: null,
+      lockupCurrency: null,
       lockupAmountNote: null,
       minBalanceNote: null,
       physicalCardMaterial: "plastic",
@@ -143,28 +151,28 @@ const card: Partial<Card> & {
       metalCardExtraIssuanceFee: null,
       metalCardRequirementNote: null,
       metalCardReplacementFeeNote: null,
-      cashbackBasePercent: 4,
+      cashbackBasePercent: 2,
       cashbackCapNote:
-        "Monthly reward cap ~$120 (USD equiv) for Essential. Rewards paid in XRP. Elite tier raises the cap to ~$300/mo but requires a paid annual subscription.",
+        "Monthly reward cap ~$120 (USD equivalent) paid in XRP. Plastic card issuance $4.99; ATM $2.95; foreign transaction fee 1.50%.",
       rewards: [],
       cashbackPrograms: [
         {
-          programKey: "us-crypto-metals-funding",
-          name: "US — crypto/metals funding",
+          programKey: "us-essential-flat",
+          name: "US — Essential flat rewards",
           category: "general",
           rewardAsset: "crypto",
           rewardAssetSymbol: "XRP",
           isDefault: true,
           merchantCategoryNote: null,
           eligibleSpendNote:
-            "Purchases funded by a Cryptocurrency or Metals balance as the card funding source.",
+            "All eligible US purchases on the Essential card, regardless of funding source (crypto, metals, fiat, or stablecoin).",
           exclusionNote:
-            "Excludes ATM withdrawals, cash-like transactions, crypto purchases, and P2P transfers.",
+            "Excludes ATM/cash-like transactions, crypto purchases, gambling, government/court payments, debt payments, and refunds/fees/disputes.",
           bands: [
             {
               bandKey: "base",
-              label: "4% back in XRP (crypto/metals funded)",
-              cashbackPercent: 4,
+              label: "2% back in XRP",
+              cashbackPercent: 2,
               appliesFromSpend: null,
               appliesToSpend: null,
               spendCurrency: "USD",
@@ -172,49 +180,14 @@ const card: Partial<Card> & {
               capAmount: 120,
               capCurrency: "USD",
               capPeriod: "monthly",
-              conditionsNote: "Essential cap ~$120/mo; Elite cap ~$300/mo.",
+              conditionsNote: "Monthly reward cap ~$120 (USD equivalent) in XRP.",
               needsVerification: true,
             },
           ],
-          capNote: "Monthly reward cap ~$120 (Essential) / ~$300 (Elite), USD equivalent in XRP.",
+          capNote: "Monthly reward cap ~$120 (USD equivalent in XRP).",
           conditionsNote: null,
           sourceUrl: "https://uphold.com/en-us/legal/card-rewards",
-          lastVerified: "2026-06-27",
-          confidence: "medium",
-          needsVerification: true,
-        },
-        {
-          programKey: "us-fiat-stablecoin-funding",
-          name: "US — fiat/stablecoin funding",
-          category: "general",
-          rewardAsset: "crypto",
-          rewardAssetSymbol: "XRP",
-          isDefault: false,
-          merchantCategoryNote: null,
-          eligibleSpendNote:
-            "Purchases funded by a Fiat or Stablecoin balance as the card funding source.",
-          exclusionNote:
-            "Excludes ATM withdrawals, cash-like transactions, crypto purchases, and P2P transfers.",
-          bands: [
-            {
-              bandKey: "base",
-              label: "3% back in XRP (fiat/stablecoin funded)",
-              cashbackPercent: 3,
-              appliesFromSpend: null,
-              appliesToSpend: null,
-              spendCurrency: "USD",
-              period: "transaction",
-              capAmount: 120,
-              capCurrency: "USD",
-              capPeriod: "monthly",
-              conditionsNote: "Essential cap ~$120/mo; Elite cap ~$300/mo.",
-              needsVerification: true,
-            },
-          ],
-          capNote: "Monthly reward cap ~$120 (Essential) / ~$300 (Elite), USD equivalent in XRP.",
-          conditionsNote: null,
-          sourceUrl: "https://uphold.com/en-us/legal/card-rewards",
-          lastVerified: "2026-06-27",
+          lastVerified: "2026-06-28",
           confidence: "medium",
           needsVerification: true,
         },
@@ -248,14 +221,149 @@ const card: Partial<Card> & {
           capNote: null,
           conditionsNote: "No setup or annual fees; no foreign transaction fees in the UK.",
           sourceUrl: "https://uphold.com/en-gb/products/debit-card",
-          lastVerified: "2026-06-27",
+          lastVerified: "2026-06-28",
           confidence: "medium",
           needsVerification: true,
         },
       ],
       sourceUrl: "https://uphold.com/en-us/debit-card",
-      lastVerified: "2026-06-27",
+      lastVerified: "2026-06-28",
       confidence: 70,
+      needsVerification: true,
+    },
+    {
+      id: ELITE_TIER_ID,
+      tierKey: "elite",
+      name: "Elite",
+      level: "premium",
+      networkTier: "Other",
+      monthlyFee: null,
+      issuanceFee: 0,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote: null,
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "yes",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: null,
+      metalCardReplacementFeeNote: "First card + 1 replacement per year free.",
+      cashbackBasePercent: 4,
+      cashbackCapNote:
+        "Monthly reward cap ~$300 (USD equivalent) paid in XRP. Requires a paid annual subscription (auto-renews; amount unconfirmed, ~$99.99/yr listed on site). $0 ATM; $0 foreign transaction fee.",
+      rewards: [],
+      cashbackPrograms: [
+        {
+          programKey: "us-crypto-metals-funding",
+          name: "US — crypto/metals funding",
+          category: "general",
+          rewardAsset: "crypto",
+          rewardAssetSymbol: "XRP",
+          isDefault: true,
+          merchantCategoryNote: null,
+          eligibleSpendNote:
+            "Purchases funded by a Cryptocurrency or Metals balance as the card funding source.",
+          exclusionNote:
+            "Excludes ATM/cash-like transactions, crypto purchases, gambling, government/court payments, debt payments, and refunds/fees/disputes.",
+          bands: [
+            {
+              bandKey: "base",
+              label: "4% back in XRP (crypto/metals funded)",
+              cashbackPercent: 4,
+              appliesFromSpend: null,
+              appliesToSpend: null,
+              spendCurrency: "USD",
+              period: "transaction",
+              capAmount: 300,
+              capCurrency: "USD",
+              capPeriod: "monthly",
+              conditionsNote: "Monthly reward cap ~$300 (USD equivalent) in XRP.",
+              needsVerification: true,
+            },
+          ],
+          capNote: "Monthly reward cap ~$300 (USD equivalent in XRP).",
+          conditionsNote: null,
+          sourceUrl: "https://uphold.com/en-us/legal/card-rewards",
+          lastVerified: "2026-06-28",
+          confidence: "medium",
+          needsVerification: true,
+        },
+        {
+          programKey: "us-fiat-stablecoin-funding",
+          name: "US — fiat/stablecoin funding",
+          category: "general",
+          rewardAsset: "crypto",
+          rewardAssetSymbol: "XRP",
+          isDefault: false,
+          merchantCategoryNote: null,
+          eligibleSpendNote:
+            "Purchases funded by a Fiat or Stablecoin balance as the card funding source.",
+          exclusionNote:
+            "Excludes ATM/cash-like transactions, crypto purchases, gambling, government/court payments, debt payments, and refunds/fees/disputes.",
+          bands: [
+            {
+              bandKey: "base",
+              label: "3% back in XRP (fiat/stablecoin funded)",
+              cashbackPercent: 3,
+              appliesFromSpend: null,
+              appliesToSpend: null,
+              spendCurrency: "USD",
+              period: "transaction",
+              capAmount: 300,
+              capCurrency: "USD",
+              capPeriod: "monthly",
+              conditionsNote: "Monthly reward cap ~$300 (USD equivalent) in XRP.",
+              needsVerification: true,
+            },
+          ],
+          capNote: "Monthly reward cap ~$300 (USD equivalent in XRP).",
+          conditionsNote: null,
+          sourceUrl: "https://uphold.com/en-us/legal/card-rewards",
+          lastVerified: "2026-06-28",
+          confidence: "medium",
+          needsVerification: true,
+        },
+        {
+          programKey: "uk-gbp-cashback",
+          name: "UK — GBP cashback",
+          category: "general",
+          rewardAsset: "fiat",
+          rewardAssetSymbol: "GBP",
+          isDefault: false,
+          merchantCategoryNote: null,
+          eligibleSpendNote: "Purchases funded by a GBP balance.",
+          exclusionNote:
+            "Purchases funded by crypto or other non-GBP balances do not earn cashback.",
+          bands: [
+            {
+              bandKey: "base",
+              label: "1% cashback in GBP",
+              cashbackPercent: 1,
+              appliesFromSpend: null,
+              appliesToSpend: null,
+              spendCurrency: "GBP",
+              period: "transaction",
+              capAmount: null,
+              capCurrency: null,
+              capPeriod: null,
+              conditionsNote: null,
+              needsVerification: true,
+            },
+          ],
+          capNote: null,
+          conditionsNote: "No setup or annual fees; no foreign transaction fees in the UK.",
+          sourceUrl: "https://uphold.com/en-gb/products/debit-card",
+          lastVerified: "2026-06-28",
+          confidence: "medium",
+          needsVerification: true,
+        },
+      ],
+      sourceUrl: "https://uphold.com/en-us/debit-card",
+      lastVerified: "2026-06-28",
+      confidence: 65,
       needsVerification: true,
     },
   ],
@@ -273,7 +381,7 @@ const card: Partial<Card> & {
 
   editorial: {
     sourceQuality: "official",
-    lastFullReview: "2026-06-27",
+    lastFullReview: "2026-06-28",
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,

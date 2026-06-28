@@ -300,7 +300,7 @@ const card: Partial<Card> & {
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,
-    color: "navy",
+    color: "#103f68",
     publicNotes: ["Benefits, commitments, and limits vary by region and tier."],
     internalNotes,
     additionalSources: [

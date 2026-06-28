@@ -338,7 +338,16 @@ export const Cards: CollectionConfig = {
             { name: "needsVerification", type: "checkbox", defaultValue: true },
             { name: "criticalFieldsComplete", type: "checkbox", admin: { readOnly: true } },
             { name: "featured", type: "checkbox", defaultValue: false },
-            { name: "color", type: "select", options: ["mint", "blue", "navy", "orange", "purple"], defaultValue: "blue" },
+            {
+              name: "color",
+              type: "text",
+              required: true,
+              defaultValue: "#5694ff",
+              admin: { description: "Signature color as hex, e.g. #5694ff" },
+              validate: (value: unknown) =>
+                (typeof value === "string" && /^#([0-9a-fA-F]{3}|[0-9a-fA-F]{6})$/.test(value.trim())) ||
+                "Enter a hex color such as #5694ff or #abc",
+            },
             textList("publicNotes", "Public notes"),
             { name: "internalNotes", type: "textarea", access: { read: ({ req }) => Boolean(req.user) } },
             { name: "additionalSources", type: "array", fields: [{ name: "label", type: "text", required: true }, { name: "url", type: "text", required: true }] },

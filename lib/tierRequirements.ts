@@ -13,6 +13,9 @@ export function getTierRequirementSummary(tier: CardTier | null): string {
     return "Requires subscription and token lockup.";
   }
   if (tier.requiresTokenLockup === true) {
+    if (tier.lockupAmount !== null && tier.lockupCurrency) {
+      return `Requires locking ${tier.lockupAmount.toLocaleString("en-US")} ${tier.lockupCurrency}.`;
+    }
     const hasVerifiedLockupNote = Boolean(tier.lockupAmountNote && !tier.lockupAmountNote.toLowerCase().includes("unknown"));
     return hasVerifiedLockupNote
       ? `Requires token lockup. ${tier.lockupAmountNote}`
@@ -41,6 +44,8 @@ export function getTierRequirements(tier: CardTier | null): TierRequirements {
     issuanceFee: tier?.issuanceFee ?? null,
     requiresTokenLockup: tier?.requiresTokenLockup ?? "unknown",
     requiresSubscription: tier?.requiresSubscription ?? "unknown",
+    lockupAmount: tier?.lockupAmount ?? null,
+    lockupCurrency: tier?.lockupCurrency ?? null,
     lockupAmountNote: tier?.lockupAmountNote ?? null,
     minBalanceNote: tier?.minBalanceNote ?? null,
     requirementSummary: getTierRequirementSummary(tier),

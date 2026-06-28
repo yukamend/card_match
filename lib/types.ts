@@ -128,7 +128,8 @@ export interface CardLinks extends VerificationFlag {
 
 export interface CardEditorial extends VerificationFlag {
   featured: boolean;
-  color: "mint" | "blue" | "navy" | "orange" | "purple";
+  /** Signature color as a hex string, e.g. "#5694ff". Legacy named values are still rendered by CardVisual. */
+  color: string;
   reviewedAt: string | null;
   sourceQuality: string | null;
   sources: { label: string; url: string }[];
@@ -239,6 +240,10 @@ export interface CardTier extends VerificationFlag {
   issuanceFee: number | null;
   requiresTokenLockup: boolean | "unknown";
   requiresSubscription: boolean | "unknown";
+  /** Structured token-lockup requirement to access this tier (amount). */
+  lockupAmount: number | null;
+  /** Token symbol the lockup is denominated in, e.g. "BASED", "NEXO", "GNO". */
+  lockupCurrency: string | null;
   lockupAmountNote: string | null;
   minBalanceNote: string | null;
   physicalCardMaterial?: "plastic" | "metal" | "virtual_only" | "unknown";
@@ -276,6 +281,8 @@ export interface TierRequirements {
   issuanceFee: number | null;
   requiresTokenLockup: boolean | "unknown";
   requiresSubscription: boolean | "unknown";
+  lockupAmount: number | null;
+  lockupCurrency: string | null;
   lockupAmountNote: string | null;
   minBalanceNote: string | null;
   requirementSummary: string;

@@ -18,9 +18,16 @@ import type { Card } from "@/payload-types";
  *    region the source doesn't support; unmappable locales go in internalNotes.
  *  - Reuse existing child-row ids (tier / source) from the snapshot so arrays
  *    update in place. internalNotes is admin-only — never echo it into a text path.
+ *  - TIERS: author ONE `tiers[]` entry per real plan / membership / card variant
+ *    (Free vs Metal, Standard/Premium/Elite, Orange/HYPE/Gold...). NEVER collapse a
+ *    multi-tier product into one "default" tier with the rest buried in notes — model
+ *    each tier with its own fees/rewards. If a tier is unlocked by locking tokens, set
+ *    the structured `lockupAmount` + `lockupCurrency` (e.g. 100000 / "BASED"), not just
+ *    prose. The two-tier example below shows the shape; a real single-tier card keeps one.
  */
 
-const TIER_ID = "REUSE_EXISTING_TIER_ID"; // from scripts/card-snapshot.sql
+const ENTRY_TIER_ID = "REUSE_EXISTING_TIER_ID"; // from scripts/card-snapshot.sql (or "<slug>-<tierKey>" for a new card)
+const PREMIUM_TIER_ID = "REUSE_EXISTING_TIER_ID";
 
 const internalNotes = [
   "VERIFIED-FILL <date> (official sources only). Override audit:",
@@ -116,18 +123,22 @@ const card: Partial<Card> & {
     needsVerification: true,
   },
 
+  // One entry per real plan/tier. Add/remove entries to match the card (a
+  // single-tier card keeps just the first). Keep `level` ordered entry->elite.
   tiers: [
     {
-      id: TIER_ID,
-      tierKey: "default",
-      name: "Default",
+      id: ENTRY_TIER_ID,
+      tierKey: "entry", // stable per-tier key, e.g. "free" | "standard" | "orange"
+      name: "Entry",
       level: "entry", // 'entry' | 'mid' | 'premium' | 'elite'
       networkTier: "Unknown",
       monthlyFee: null, // 0 = free, null = unknown
       issuanceFee: null,
       requiresTokenLockup: "unknown",
       requiresSubscription: "unknown",
-      lockupAmountNote: null,
+      lockupAmount: null, // structured lockup to ACCESS this tier, e.g. 100000
+      lockupCurrency: null, // token symbol, e.g. "BASED" | "NEXO" | "GNO" | "USDC"
+      lockupAmountNote: null, // optional prose nuance (e.g. "or 1% of portfolio")
       minBalanceNote: null,
       physicalCardMaterial: "unknown",
       metalCardAvailable: "unknown",
@@ -139,6 +150,37 @@ const card: Partial<Card> & {
       cashbackCapNote: null,
       rewards: [], // [] not null
       cashbackPrograms: [], // [] not null
+      sourceUrl: null,
+      lastVerified: null,
+      confidence: null,
+      needsVerification: true,
+    },
+    // Second tier — DELETE for a genuinely single-tier card. Example: a premium
+    // tier unlocked by a token lockup (set lockupAmount + lockupCurrency).
+    {
+      id: PREMIUM_TIER_ID,
+      tierKey: "premium",
+      name: "Premium",
+      level: "premium",
+      networkTier: "Unknown",
+      monthlyFee: null,
+      issuanceFee: null,
+      requiresTokenLockup: "unknown", // -> true when a lockup unlocks the tier
+      requiresSubscription: "unknown",
+      lockupAmount: null, // e.g. 100000
+      lockupCurrency: null, // e.g. "BASED"
+      lockupAmountNote: null,
+      minBalanceNote: null,
+      physicalCardMaterial: "unknown",
+      metalCardAvailable: "unknown",
+      metalCardIncluded: "no",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: null,
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: null,
+      cashbackCapNote: null,
+      rewards: [],
+      cashbackPrograms: [],
       sourceUrl: null,
       lastVerified: null,
       confidence: null,
@@ -162,7 +204,7 @@ const card: Partial<Card> & {
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,
-    color: "blue", // 'mint'|'blue'|'navy'|'orange'|'purple'
+    color: "#5694ff", // signature color as hex, e.g. "#5694ff"
     publicNotes: [],
     internalNotes,
     additionalSources: [],

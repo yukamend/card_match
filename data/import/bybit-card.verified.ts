@@ -265,7 +265,7 @@ export const bybitCardVerified: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "orange",
+    color: "#f7a600",
     publicNotes: [
       "Availability, fees, and rewards vary by regional program.",
       "Spend-tiered cashback from 2% up to 10%, paid as Reward Points.",

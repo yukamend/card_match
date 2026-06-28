@@ -167,6 +167,8 @@ function mapTiers(value: unknown): CardTier[] {
       issuanceFee: numberOrNull(tier.issuanceFee),
       requiresTokenLockup: booleanOrUnknown(tier.requiresTokenLockup),
       requiresSubscription: booleanOrUnknown(tier.requiresSubscription),
+      lockupAmount: numberOrNull(tier.lockupAmount),
+      lockupCurrency: nullableString(tier.lockupCurrency),
       lockupAmountNote: nullableString(tier.lockupAmountNote),
       minBalanceNote: nullableString(tier.minBalanceNote),
       physicalCardMaterial: enumValue(tier.physicalCardMaterial, ["plastic", "metal", "virtual_only", "unknown"] as const, "unknown"),

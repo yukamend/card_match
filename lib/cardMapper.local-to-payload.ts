@@ -21,6 +21,8 @@ function tierToPayload(tier: CardTier) {
     issuanceFee: tier.issuanceFee,
     requiresTokenLockup: triState(tier.requiresTokenLockup),
     requiresSubscription: triState(tier.requiresSubscription),
+    lockupAmount: tier.lockupAmount,
+    lockupCurrency: tier.lockupCurrency,
     lockupAmountNote: tier.lockupAmountNote,
     minBalanceNote: tier.minBalanceNote,
     physicalCardMaterial: tier.physicalCardMaterial ?? "unknown",

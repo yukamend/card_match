@@ -151,8 +151,10 @@ const card: Partial<Card> & {
       issuanceFee: null, // one-off Admin Fee may apply at order; amount not published
       requiresTokenLockup: "no",
       requiresSubscription: "no",
+      lockupAmount: null, // optional/scaling, not a fixed requirement to hold the card
+      lockupCurrency: "GNO",
       lockupAmountNote:
-        "No lockup required to use the card. Holding GNO in your Safe increases cashback rate and weekly cashback-eligible spend cap, but is optional.",
+        "No lockup required to use the card. Holding GNO in your Safe (from ~0.1 GNO) increases cashback rate and weekly cashback-eligible spend cap, but is optional.",
       minBalanceNote: null,
       physicalCardMaterial: "unknown",
       metalCardAvailable: "unknown",

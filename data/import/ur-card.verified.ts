@@ -148,6 +148,36 @@ const card: Partial<Card> & {
       confidence: 50,
       needsVerification: true,
     },
+    {
+      id: "ur-card-pro",
+      tierKey: "pro",
+      name: "Pro",
+      level: "premium",
+      networkTier: "Mastercard Standard",
+      monthlyFee: null, // paid membership; price not disclosed officially
+      issuanceFee: null,
+      requiresTokenLockup: "unknown", // access mechanism (fee/subscription/lock) not disclosed
+      requiresSubscription: "unknown",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote:
+        "UR Pro is a paid membership with an exclusive card design; the access mechanism (fee vs subscription vs token lock) and price are not disclosed on official sources.",
+      minBalanceNote: null,
+      physicalCardMaterial: "unknown",
+      metalCardAvailable: "unknown",
+      metalCardIncluded: "unknown",
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: null,
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: null,
+      cashbackCapNote: null,
+      rewards: [],
+      cashbackPrograms: [],
+      sourceUrl: "https://ur.app",
+      lastVerified: "2026-06-27",
+      confidence: 35,
+      needsVerification: true,
+    },
   ],
 
   links: {

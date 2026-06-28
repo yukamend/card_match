@@ -176,17 +176,16 @@ const card: Partial<Card> & {
       metalCardIncluded: "no",
       metalCardExtraIssuanceFee: null,
       metalCardRequirementNote:
-        "Metal card is optional on the free Fold plan and included free with a Fold+ subscription ($10/mo or $100/yr).",
+        "Metal card is optional on the free Fold plan; included free with a Fold+ subscription.",
       metalCardReplacementFeeNote: null,
       cashbackBasePercent: 1.5,
       cashbackCapNote:
-        "1.5% base on the free plan (2% on Fold+); up to 4% total with bonus activity. Rewards Account capped at $10,000 in value.",
+        "Unlimited 1.5% bitcoin back on the free plan; up to 4% total with bonus activity. Rewards Account capped at $10,000 in value.",
       rewards: [
         {
           category: "general_cashback",
           cashbackPercent: 1.5,
-          capNote:
-            "Unlimited at 1.5% on the free Fold plan; 2% on Fold+. Up to 4% total with bonus activity.",
+          capNote: "Unlimited at 1.5% on the free Fold plan. Up to 4% total with bonus activity.",
           conditionsNote:
             "Paid in bitcoin. +0.5% when paying the statement balance with bitcoin; up to 2% bonus on the first $2,000 of monthly spend via Auto-Stack / Direct-to-Bitcoin.",
           needsVerification: false,
@@ -196,6 +195,45 @@ const card: Partial<Card> & {
       sourceUrl: "https://foldapp.com/credit-card",
       lastVerified: "2026-06-27",
       confidence: 85,
+      needsVerification: false,
+    },
+    {
+      id: "fold-bitcoin-credit-card-plus",
+      tierKey: "plus",
+      name: "Fold+",
+      level: "premium",
+      networkTier: "Visa Signature",
+      monthlyFee: 10, // $10/mo (or $100/yr)
+      issuanceFee: null,
+      requiresTokenLockup: "no",
+      requiresSubscription: "yes",
+      lockupAmount: null,
+      lockupCurrency: null,
+      lockupAmountNote: null,
+      minBalanceNote: null,
+      physicalCardMaterial: "metal",
+      metalCardAvailable: "yes",
+      metalCardIncluded: "yes", // free metal card with Fold+
+      metalCardExtraIssuanceFee: null,
+      metalCardRequirementNote: "Free metal card included with the Fold+ subscription.",
+      metalCardReplacementFeeNote: null,
+      cashbackBasePercent: 2,
+      cashbackCapNote:
+        "2% bitcoin back on the Fold+ subscription; up to 4% total with bonus activity.",
+      rewards: [
+        {
+          category: "general_cashback",
+          cashbackPercent: 2,
+          capNote: "Unlimited at 2% on Fold+. Up to 4% total with bonus activity.",
+          conditionsNote:
+            "Paid in bitcoin. +0.5% when paying the statement balance with bitcoin; up to 2% bonus on the first $2,000 of monthly spend via Auto-Stack / Direct-to-Bitcoin.",
+          needsVerification: false,
+        },
+      ],
+      cashbackPrograms: [],
+      sourceUrl: "https://foldapp.com/pricing",
+      lastVerified: "2026-06-27",
+      confidence: 80,
       needsVerification: false,
     },
   ],

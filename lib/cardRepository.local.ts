@@ -93,6 +93,8 @@ export function validateCard(value: unknown, index: number): CryptoCard {
       metalCardExtraIssuanceFee: tier.metalCardExtraIssuanceFee ?? null,
       metalCardRequirementNote: tier.metalCardRequirementNote ?? null,
       metalCardReplacementFeeNote: tier.metalCardReplacementFeeNote ?? null,
+      lockupAmount: tier.lockupAmount ?? null,
+      lockupCurrency: tier.lockupCurrency ?? null,
       // Scoring (lib/cashback, lib/scoring) treats these as guaranteed arrays/values;
       // default them here so seed-shaped tiers that predate the field don't crash.
       cashbackPrograms: Array.isArray(tier.cashbackPrograms) ? tier.cashbackPrograms : [],

@@ -226,6 +226,8 @@ const card: Partial<Card> & {
           category: "general",
           rewardAsset: "platform_token",
           rewardAssetSymbol: "CRO",
+          valueBasis: "token_market_value",
+          calculationMode: "whole_spend_tier",
           isDefault: true,
           merchantCategoryNote: "All purchases.",
           eligibleSpendNote:

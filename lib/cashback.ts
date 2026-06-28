@@ -36,6 +36,30 @@ export function monthlySpendFromBand(band?: MonthlySpendBand): number | null {
   return band ? ({ under_500: 250, "500_1000": 750, "1000_3000": 2000, "3000_10000": 6500, "10000_plus": 10000 } as const)[band] : null;
 }
 
+export function monthlySpendRangeFromBand(band?: MonthlySpendBand): { min: number; max: number | null; label: string } | null {
+  if (!band) return null;
+  return ({
+    under_500: { min: 0, max: 500, label: "under $500 monthly spend" },
+    "500_1000": { min: 500, max: 1000, label: "$500-$1,000 monthly spend" },
+    "1000_3000": { min: 1000, max: 3000, label: "$1,000-$3,000 monthly spend" },
+    "3000_10000": { min: 3000, max: 10000, label: "$3,000-$10,000 monthly spend" },
+    "10000_plus": { min: 10000, max: null, label: "$10,000+ monthly spend" },
+  } as const)[band];
+}
+
+function isCashEquivalent(program: CashbackProgram): boolean {
+  if (program.valueBasis === "cash_equivalent") return true;
+  if (program.valueBasis === "token_market_value" || program.valueBasis === "points_estimated") return true;
+  return program.valueBasis === "unknown" && (program.rewardAsset === "fiat" || program.rewardAsset === "stablecoin");
+}
+
+function monthlyCapAmount(capAmount: number | null, capPeriod: string): number | null {
+  if (capAmount === null) return null;
+  if (capPeriod === "annual") return capAmount / 12;
+  if (capPeriod === "monthly" || capPeriod === "transaction" || capPeriod === "unknown") return capAmount;
+  return null;
+}
+
 export function estimateCashbackForMonthlySpend(params: {
   monthlySpend: number | null;
   spendCurrency: string | null;
@@ -50,11 +74,36 @@ export function estimateCashbackForMonthlySpend(params: {
   if (!relevant.length) return { estimatedRewardValue: null, effectiveCashbackPercent: null, assumptions, warnings: ["No matching cashback program is available."] };
 
   const estimates = relevant.flatMap((program) => {
+    if (!isCashEquivalent(program)) { warnings.push(`${program.name} reward value is not cash-equivalent.`); return []; }
     if (!program.bands.length) { warnings.push(`${program.name} has no cashback bands.`); return []; }
+    const bands = [...program.bands].sort((a, b) => (a.appliesFromSpend ?? 0) - (b.appliesFromSpend ?? 0));
+    if (program.calculationMode === "whole_spend_tier") {
+      const eligibleBands = bands.filter((band) => {
+        if (band.cashbackPercent === null) { warnings.push(`${program.name} has an unverified cashback rate.`); return false; }
+        if (band.needsVerification) { warnings.push(`${program.name} has reward tiers that need verification.`); return false; }
+        if (band.period !== "monthly" && band.period !== "transaction" && band.period !== "unknown") {
+          warnings.push(`${program.name} uses a ${band.period} period that cannot be normalized safely.`); return false;
+        }
+        if (band.spendCurrency && spendCurrency && band.spendCurrency !== spendCurrency) {
+          warnings.push(`${program.name} spend currency differs from the selected currency.`); return false;
+        }
+        const from = band.appliesFromSpend ?? 0;
+        const to = band.appliesToSpend ?? Number.POSITIVE_INFINITY;
+        return monthlySpend >= from && monthlySpend <= to;
+      });
+      const band = eligibleBands[eligibleBands.length - 1];
+      if (!band || band.cashbackPercent === null) return [];
+      let value = monthlySpend * band.cashbackPercent / 100;
+      const cap = monthlyCapAmount(band.capAmount, band.capPeriod);
+      if (cap !== null) value = Math.min(value, cap);
+      if (program.needsVerification) warnings.push("Cashback details need verification.");
+      return [{ program, value, effective: monthlySpend === 0 ? 0 : value / monthlySpend * 100 }];
+    }
     let value = 0;
     let covered = 0;
-    for (const band of [...program.bands].sort((a, b) => (a.appliesFromSpend ?? 0) - (b.appliesFromSpend ?? 0))) {
+    for (const band of bands) {
       if (band.cashbackPercent === null) { warnings.push(`${program.name} has an unverified cashback rate.`); continue; }
+      if (band.needsVerification) warnings.push(`${program.name} has cashback bands that need verification.`);
       if (band.period !== "monthly" && band.period !== "transaction" && band.period !== "unknown") {
         warnings.push(`${program.name} uses a ${band.period} period that cannot be normalized safely.`); continue;
       }
@@ -65,7 +114,8 @@ export function estimateCashbackForMonthlySpend(params: {
       const to = band.appliesToSpend ?? monthlySpend;
       const eligible = Math.max(0, Math.min(monthlySpend, to) - Math.min(monthlySpend, from));
       let bandValue = eligible * band.cashbackPercent / 100;
-      if (band.capAmount !== null) bandValue = Math.min(bandValue, band.capAmount);
+      const cap = monthlyCapAmount(band.capAmount, band.capPeriod);
+      if (cap !== null) bandValue = Math.min(bandValue, cap);
       value += bandValue;
       covered += eligible;
     }

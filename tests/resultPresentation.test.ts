@@ -64,6 +64,8 @@ test("buildResultPresentation produces a well-formed, personalized view model", 
     );
     assert.ok(presentation.verifyCount >= 0);
     assert.ok(presentation.cashback.estimateText.length > 0);
+    assert.ok(presentation.monthlyValue.primaryText.length > 0);
+    assert.ok(presentation.monthlyValue.components.length >= 0);
     assert.ok(presentation.applyUrl.length > 0);
     assert.ok(presentation.detailUrl.startsWith("/cards/"));
   }
@@ -114,4 +116,29 @@ test("a stablecoin + no-lockup profile surfaces those drivers on the top match",
     /stablecoin|lockup|fee/.test(joined) || highlightBadges.length > 0,
     `expected personalized drivers, got: ${joined}`,
   );
+});
+
+test("backfilled Bitpanda rewards produce an estimate-ready value", () => {
+  const user = {
+    ...stablecoinSpenderProfile(),
+    monthlySpendBand: "1000_3000" as const,
+    topUpMethods: ["bank_transfer" as const],
+    assets: ["BTC"],
+  };
+  const bitpanda = getRecommendations(user, getAllLocalCards()).recommendedCards.find((recommendation) => recommendation.card.slug === "bitpanda-card");
+  assert.ok(bitpanda, "expected Bitpanda to be eligible for the profile");
+
+  const presentation = buildResultPresentation(bitpanda, user);
+  assert.equal(presentation.monthlyValue.status, "ready");
+  assert.ok((presentation.monthlyValue.maxMonthlyValue ?? 0) > 0);
+});
+
+test("cards without structured rewards remain visible with value fallback", () => {
+  const user = stablecoinSpenderProfile();
+  const gnosis = getRecommendations(user, getAllLocalCards()).recommendedCards.find((recommendation) => recommendation.card.slug === "gnosis-pay");
+  assert.ok(gnosis, "expected Gnosis Pay to be eligible for the profile");
+
+  const presentation = buildResultPresentation(gnosis, user);
+  assert.equal(presentation.monthlyValue.status, "unavailable");
+  assert.equal(presentation.monthlyValue.primaryText, "Rewards need verification");
 });

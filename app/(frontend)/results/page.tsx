@@ -38,6 +38,7 @@ function profileSummary(profile: UserProfile) {
     `Chains: ${profile.chains.length ? profile.chains.join(", ") : "Not selected"}`,
     `Top-up: ${profile.topUpMethods.length ? profile.topUpMethods.map((method) => topUpLabels[method]).join(", ") : "Not selected"}`,
     `Priorities: ${profile.priorities.length ? profile.priorities.map((priority) => priorityLabels[priority] ?? priority).join(", ") : "Not selected"}`,
+    `AI tools: ${profile.benefitPreferenceAnswer === "ai_tools" ? "Yes" : profile.benefitPreferenceAnswer === "none" ? "No" : "Not selected"}`,
     `Rewards: ${profile.rewardPreferences.length ? profile.rewardPreferences.map((preference) => preference === "no_rewards_needed" ? "No rewards needed" : rewardCategoryLabels[preference]).join(", ") : "Not selected"}`,
     `Tier: ${profile.preferredTier?.replaceAll("_", " ") ?? "Not selected"}`,
     `Custody: ${custodyLevel === undefined ? "Not selected" : custodyLabels[custodyLevel]}`,
@@ -98,7 +99,6 @@ export default function ResultsPage() {
         if (!active) return;
         setProfile(data.profile);
         setResults(data.result);
-        setCompareIds(data.result.recommendedCards.slice(0, 2).map((recommendation) => recommendation.card.id));
         setStatus("ready");
       })
       .catch(() => { if (active) setStatus("error"); });
@@ -158,6 +158,7 @@ export default function ResultsPage() {
     location,
     profile.topUpMethods.length ? profile.topUpMethods.map((method) => topUpLabels[method]).join(", ") : null,
     profile.priorities[0] ? priorityLabels[profile.priorities[0]] ?? profile.priorities[0] : null,
+    profile.benefitPreferenceAnswer === "ai_tools" ? "Uses AI tools" : null,
     profile.requiredFeatures.length ? profile.requiredFeatures.map((feature) => mustHaveLabels[feature] ?? feature).join(", ") : null,
   ].filter((item): item is string => Boolean(item));
   const summaryItems = profileSummary(profile);
@@ -317,7 +318,7 @@ export default function ResultsPage() {
             >
               <div>
                 <h2 className="text-xl font-semibold tracking-[-0.035em] sm:text-2xl">
-                  {results.excludedCards.length} card{results.excludedCards.length === 1 ? "" : "s"} didn&apos;t fit
+                  {`${results.excludedCards.length} card${results.excludedCards.length === 1 ? "" : "s"} didn't fit`}
                 </h2>
                 <p className="mt-1 text-sm text-muted">{summarizeExclusions(results.excludedCards)}</p>
               </div>

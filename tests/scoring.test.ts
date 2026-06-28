@@ -8,7 +8,7 @@ function makeTier(overrides: Partial<CardTier> = {}): CardTier {
     id: "standard", name: "Standard", level: "entry", networkTier: "Unknown",
     monthlyFee: 0, issuanceFee: 0, requiresTokenLockup: false, requiresSubscription: false,
     lockupAmountNote: null, minBalanceNote: null, cashbackBasePercent: null, cashbackCapNote: null,
-    rewards: [], cashbackPrograms: [], needsVerification: false, ...overrides,
+    rewards: [], cashbackPrograms: [], benefits: [], needsVerification: false, ...overrides,
   };
 }
 

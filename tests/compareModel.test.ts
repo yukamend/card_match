@@ -25,7 +25,13 @@ function stablecoinSpenderProfile(): UserProfile {
 test("buildComparison separates differing rows from identical specs", () => {
   const user = stablecoinSpenderProfile();
   const { recommendedCards } = getRecommendations(user, getAllLocalCards());
-  const picks = recommendedCards.slice(0, 3);
+  const picks = recommendedCards.slice(0, 3).map((recommendation, index) => ({
+    ...recommendation,
+    tierRequirements: {
+      ...recommendation.tierRequirements,
+      issuanceFee: index === 0 ? 0 : 5,
+    },
+  }));
   assert.ok(picks.length >= 2, "need at least two cards to compare");
 
   const model = buildComparison(picks, user);
@@ -33,14 +39,12 @@ test("buildComparison separates differing rows from identical specs", () => {
   assert.equal(model.heads.length, picks.length);
   assert.ok(model.rows.length > 0, "expected at least one differing row");
 
-  // Fit score differs across ranked cards, so it must be a differing row, not collapsed.
+  // Match score is shown in each comparison header, so it should not repeat as a row.
+  assert.ok(model.heads.every((head) => typeof head.score === "number"), "headers should carry match scores");
+  assert.ok(!model.rows.some((row) => row.key === "score"), "match score should not repeat as a row");
   assert.ok(
-    model.rows.some((row) => row.key === "score"),
-    "fit score should be a differing row",
-  );
-  assert.ok(
-    !model.identical.some((item) => item.label === "Fit score"),
-    "fit score must never be collapsed as identical",
+    !model.identical.some((item) => item.label === "Match score"),
+    "match score must not be collapsed as identical",
   );
 
   // Every differing row has exactly one cell per card.
@@ -49,21 +53,65 @@ test("buildComparison separates differing rows from identical specs", () => {
   }
 
   // The relevance gate hides "Apple Pay" when the user never asked about it.
-  const userKeys = [...model.rows, ...model.identical.map((item) => ({ label: item.label }))];
+  const userKeys = [
+    ...model.rows,
+    ...model.identical.map((item) => ({ label: item.label })),
+    ...model.missing.map((item) => ({ label: item.label })),
+  ];
   assert.ok(!userKeys.some((row) => "label" in row && row.label === "Apple Pay"));
 });
 
-test("the highest fit score is marked as the best cell", () => {
+test("buildComparison keeps known identical specs collapsed", () => {
+  const user = stablecoinSpenderProfile();
+  const { recommendedCards } = getRecommendations(user, getAllLocalCards());
+  const picks = recommendedCards.slice(0, 2).map((recommendation) => ({
+    ...recommendation,
+    tierRequirements: {
+      ...recommendation.tierRequirements,
+      monthlyFee: 0,
+    },
+  }));
+
+  const model = buildComparison(picks, user);
+
+  assert.ok(
+    model.identical.some((item) => item.label === "Monthly fee" && item.value === "None"),
+    "known shared values should remain collapsed as identical specs",
+  );
+  assert.ok(
+    !model.missing.some((item) => item.label === "Monthly fee"),
+    "known shared values must not be treated as missing data",
+  );
+});
+
+test("buildComparison separates shared unknown specs from identical specs", () => {
+  const user = stablecoinSpenderProfile();
+  const { recommendedCards } = getRecommendations(user, getAllLocalCards());
+  const picks = recommendedCards.slice(0, 2).map((recommendation) => ({
+    ...recommendation,
+    selectedTier: recommendation.selectedTier
+      ? { ...recommendation.selectedTier, networkTier: "Unknown" as const }
+      : null,
+  }));
+
+  const model = buildComparison(picks, user);
+
+  assert.ok(
+    model.missing.some((item) => item.label === "Network tier"),
+    "shared unknown values should be reported as missing data",
+  );
+  assert.ok(
+    !model.identical.some((item) => item.label === "Network tier"),
+    "shared unknown values must not inflate identical specs",
+  );
+});
+
+test("match scores are exposed in comparison headers only", () => {
   const user = stablecoinSpenderProfile();
   const { recommendedCards } = getRecommendations(user, getAllLocalCards());
   const picks = recommendedCards.slice(0, 3);
   const model = buildComparison(picks, user);
 
-  const scoreRow = model.rows.find((row) => row.key === "score");
-  assert.ok(scoreRow, "expected a fit score row");
-
-  const bestCount = scoreRow!.cells.filter((cell) => cell.best).length;
-  assert.ok(bestCount >= 1, "at least one card should be marked best on fit score");
-  // Recommendations are rank-ordered, so the first (highest) card wins the row.
-  assert.equal(scoreRow!.cells[0].best, true);
+  assert.deepEqual(model.heads.map((head) => head.score), picks.map((pick) => Math.round(pick.score.total)));
+  assert.ok(!model.rows.some((row) => row.key === "score"));
 });

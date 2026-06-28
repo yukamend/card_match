@@ -39,7 +39,7 @@ export function ComparePanel({
                 ) : null}
               </div>
               <p className="mt-2 truncate font-semibold" title={head.name}>{head.name}</p>
-              <p className="mt-0.5 text-xs text-muted">{head.score}% fit</p>
+              <p className="mt-0.5 text-xs text-muted">{head.score}% match</p>
               <a
                 href={head.applyUrl}
                 target="_blank"
@@ -92,6 +92,15 @@ export function ComparePanel({
             ))}
           </div>
         </details>
+      ) : null}
+
+      {model.missing.length ? (
+        <div className="mt-3 rounded-2xl border border-line/70 bg-white/45 px-5 py-4 text-sm text-muted">
+          <p className="font-semibold text-ink">Shared missing data</p>
+          <p className="mt-1 text-xs leading-5">
+            {model.missing.map((item) => item.label).join(", ")} {model.missing.length === 1 ? "is" : "are"} not verified for these cards.
+          </p>
+        </div>
       ) : null}
     </div>
   );

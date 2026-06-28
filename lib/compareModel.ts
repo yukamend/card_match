@@ -1,7 +1,7 @@
 import { formatCustody } from "@/lib/cardDisplay";
 import { formatNetworkTier } from "@/lib/cardMatchDisplay";
 import { effectiveCustodyLevel } from "@/lib/profileMappings";
-import { buildResultPresentation, formatPercent, type ResultPresentation } from "@/lib/resultPresentation";
+import { buildResultPresentation, type ResultPresentation } from "@/lib/resultPresentation";
 import type { ScoredRecommendation } from "@/lib/scoring";
 import type { TierRequirements, UserProfile } from "@/lib/types";
 
@@ -36,6 +36,7 @@ export interface ComparisonModel {
   heads: CompareHead[];
   rows: CompareRow[];
   identical: { label: string; value: string }[];
+  missing: { label: string; value: string }[];
 }
 
 type Attribute = {
@@ -75,14 +76,17 @@ function boolMetric(value: boolean | null): number | null {
   return value === null ? null : value ? 1 : 0;
 }
 
+function isMissingDisplay(value: string): boolean {
+  const normalized = value.trim().toLowerCase();
+  return (
+    normalized === "" ||
+    normalized === "—" ||
+    normalized === "unknown" ||
+    normalized.includes("needs verification")
+  );
+}
+
 const ATTRIBUTES: Attribute[] = [
-  {
-    key: "score",
-    label: "Fit score",
-    relevant: () => true,
-    display: (r) => `${Math.round(r.score.total)}%`,
-    metric: (r) => r.score.total,
-  },
   {
     key: "monthlyFee",
     label: "Monthly fee",
@@ -118,11 +122,11 @@ const ATTRIBUTES: Attribute[] = [
     display: (r) => formatNetworkTier(r.selectedTier),
   },
   {
-    key: "cashback",
-    label: "Est. cashback",
+    key: "monthlyValue",
+    label: "Est. value",
     relevant: () => true,
-    display: (_r, p) => (p.cashback.effectivePercent === null ? "—" : formatPercent(p.cashback.effectivePercent)),
-    metric: (_r, p) => p.cashback.effectivePercent,
+    display: (_r, p) => p.monthlyValue.status === "ready" ? p.monthlyValue.primaryText : "Rewards need verification",
+    metric: (_r, p) => p.monthlyValue.maxMonthlyValue,
   },
   {
     key: "reward",
@@ -185,6 +189,7 @@ export function buildComparison(recommendations: ScoredRecommendation[], user: U
 
   const rows: CompareRow[] = [];
   const identical: { label: string; value: string }[] = [];
+  const missing: { label: string; value: string }[] = [];
 
   for (const attribute of ATTRIBUTES) {
     if (!attribute.relevant(user)) continue;
@@ -192,7 +197,9 @@ export function buildComparison(recommendations: ScoredRecommendation[], user: U
       attribute.display(recommendation, presentations[index]),
     );
     if (displays.every((value) => value === displays[0])) {
-      identical.push({ label: attribute.label, value: displays[0] });
+      const item = { label: attribute.label, value: displays[0] };
+      if (isMissingDisplay(displays[0])) missing.push(item);
+      else identical.push(item);
       continue;
     }
 
@@ -219,5 +226,5 @@ export function buildComparison(recommendations: ScoredRecommendation[], user: U
     });
   }
 
-  return { heads, rows, identical };
+  return { heads, rows, identical, missing };
 }

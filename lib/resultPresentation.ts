@@ -9,6 +9,7 @@ import { topUpLabels } from "@/lib/cardMatchDisplay";
 import { canonicalChain, effectiveCustodyLevel } from "@/lib/profileMappings";
 import type { ExcludedRecommendation, RecommendationResult, ScoredRecommendation } from "@/lib/scoring";
 import type { UserProfile } from "@/lib/types";
+import { estimateMonthlyCardValue, type MonthlyValueEstimate } from "@/lib/valueEstimation";
 
 /**
  * View model for a recommended card. This is the single place where raw scoring
@@ -32,6 +33,7 @@ export interface ResultPresentation {
     hasThreshold: boolean;
     capText: string | null;
   };
+  monthlyValue: MonthlyValueEstimate;
   applyUrl: string;
   detailUrl: string;
   hasReferral: boolean;
@@ -308,6 +310,7 @@ export function buildResultPresentation(
     cautions,
     verifyCount,
     cashback: buildCashback(recommendation, user),
+    monthlyValue: estimateMonthlyCardValue(recommendation, user),
     applyUrl: card.links.referral ?? card.links.website,
     detailUrl: selectedTier
       ? `/cards/${card.slug}?tier=${encodeURIComponent(selectedTier.id)}`

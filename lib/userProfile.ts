@@ -9,6 +9,7 @@ export function createEmptyUserProfile(): UserProfile {
     topUpMethods: [],
     priorities: [],
     rewardPreferences: [],
+    benefitPreferences: [],
     requiredFeatures: [],
     skippedQuestions: [],
   };
@@ -28,6 +29,10 @@ export function normalizeUserProfile(value: unknown): UserProfile {
     topUpMethods: Array.isArray(candidate.topUpMethods) ? candidate.topUpMethods : [],
     priorities: Array.isArray(candidate.priorities) ? candidate.priorities : [],
     rewardPreferences: Array.isArray(candidate.rewardPreferences) ? candidate.rewardPreferences : [],
+    benefitPreferences: Array.isArray(candidate.benefitPreferences) ? candidate.benefitPreferences : [],
+    benefitPreferenceAnswer: candidate.benefitPreferenceAnswer === "ai_tools" || candidate.benefitPreferenceAnswer === "none"
+      ? candidate.benefitPreferenceAnswer
+      : undefined,
     requiredFeatures: Array.isArray(candidate.requiredFeatures) ? candidate.requiredFeatures : [],
     skippedQuestions: Array.isArray(candidate.skippedQuestions) ? candidate.skippedQuestions : [],
     custodyPreferenceLevel: typeof candidate.custodyPreferenceLevel === "number"
@@ -49,6 +54,8 @@ export function hasUserProfileAnswers(profile: UserProfile): boolean {
     || profile.chains.length
     || profile.topUpMethods.length
     || profile.priorities.length
-    || profile.rewardPreferences.length,
+    || profile.rewardPreferences.length
+    || profile.benefitPreferences.length
+    || profile.benefitPreferenceAnswer !== undefined,
   );
 }

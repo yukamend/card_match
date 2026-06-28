@@ -251,6 +251,14 @@ export interface Card {
         issuanceFee?: number | null;
         requiresTokenLockup?: ('yes' | 'no' | 'unknown') | null;
         requiresSubscription?: ('yes' | 'no' | 'unknown') | null;
+        /**
+         * Structured token-lockup requirement to access this tier (amount). Use with lockupCurrency, e.g. 100000 BASED.
+         */
+        lockupAmount?: number | null;
+        /**
+         * Token symbol the lockup is denominated in, e.g. BASED, NEXO, GNO, USDC.
+         */
+        lockupCurrency?: string | null;
         lockupAmountNote?: string | null;
         minBalanceNote?: string | null;
         physicalCardMaterial?: ('plastic' | 'metal' | 'virtual_only' | 'unknown') | null;
@@ -316,6 +324,8 @@ export interface Card {
                   )
                 | null;
               rewardAssetSymbol?: string | null;
+              valueBasis?: ('cash_equivalent' | 'token_market_value' | 'points_estimated' | 'unknown') | null;
+              calculationMode?: ('marginal' | 'whole_spend_tier') | null;
               isDefault?: boolean | null;
               merchantCategoryNote?: string | null;
               eligibleSpendNote?: string | null;
@@ -342,6 +352,26 @@ export interface Card {
                   }[]
                 | null;
               capNote?: string | null;
+              conditionsNote?: string | null;
+              sourceUrl?: string | null;
+              lastVerified?: string | null;
+              confidence?: ('high' | 'medium' | 'low' | 'unknown') | null;
+              needsVerification?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Tier-specific, cash-equivalent benefits used for estimated monthly value.
+         */
+        benefits?:
+          | {
+              benefitKey: string;
+              name?: string | null;
+              category?: ('ai_tools' | 'subscription_credit' | 'travel_credit' | 'other_credit') | null;
+              amount?: number | null;
+              currency?: string | null;
+              period?: ('monthly' | 'annual' | 'one_time' | 'unknown') | null;
+              valueBasis?: ('cash_equivalent' | 'unknown') | null;
               conditionsNote?: string | null;
               sourceUrl?: string | null;
               lastVerified?: string | null;
@@ -593,6 +623,8 @@ export interface CardsSelect<T extends boolean = true> {
         issuanceFee?: T;
         requiresTokenLockup?: T;
         requiresSubscription?: T;
+        lockupAmount?: T;
+        lockupCurrency?: T;
         lockupAmountNote?: T;
         minBalanceNote?: T;
         physicalCardMaterial?: T;
@@ -621,6 +653,8 @@ export interface CardsSelect<T extends boolean = true> {
               category?: T;
               rewardAsset?: T;
               rewardAssetSymbol?: T;
+              valueBasis?: T;
+              calculationMode?: T;
               isDefault?: T;
               merchantCategoryNote?: T;
               eligibleSpendNote?: T;
@@ -643,6 +677,23 @@ export interface CardsSelect<T extends boolean = true> {
                     id?: T;
                   };
               capNote?: T;
+              conditionsNote?: T;
+              sourceUrl?: T;
+              lastVerified?: T;
+              confidence?: T;
+              needsVerification?: T;
+              id?: T;
+            };
+        benefits?:
+          | T
+          | {
+              benefitKey?: T;
+              name?: T;
+              category?: T;
+              amount?: T;
+              currency?: T;
+              period?: T;
+              valueBasis?: T;
               conditionsNote?: T;
               sourceUrl?: T;
               lastVerified?: T;

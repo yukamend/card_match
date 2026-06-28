@@ -194,7 +194,7 @@ const card: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "orange",
+    color: "#ff3b3b",
     publicNotes: [
       "Card network is Visa; available as a virtual card and a physical card.",
       "US persons are not supported.",

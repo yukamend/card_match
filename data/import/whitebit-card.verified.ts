@@ -247,7 +247,7 @@ const card: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "mint",
+    color: "#16ceb9",
     publicNotes: [],
     internalNotes,
     additionalSources: [],

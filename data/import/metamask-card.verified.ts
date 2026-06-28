@@ -382,7 +382,7 @@ const card: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "orange",
+    color: "#f6851b",
     publicNotes: [
       "MetaMask Card is self-custodial: tokens stay in your wallet until you pay.",
     ],

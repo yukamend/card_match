@@ -177,7 +177,7 @@ const card: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "blue", // enum vocab; Bleap brand blue (~#2F6BFF) — see internalNotes
+    color: "#2f6bff",
     publicNotes: [],
     internalNotes,
     additionalSources: [

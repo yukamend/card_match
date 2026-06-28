@@ -354,7 +354,7 @@ const card: Partial<Card> & {
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,
-    color: "navy", // closest enum to Revolut's dark navy/near-black brand (real hex approx #191c1f)
+    color: "#191c1f",
     publicNotes: [],
     internalNotes,
     additionalSources: [

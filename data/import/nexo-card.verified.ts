@@ -335,7 +335,7 @@ const card: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "blue",
+    color: "#1a4dff",
     publicNotes: [
       "Dual-mode (Credit + Debit) crypto Mastercard available in the EEA and UK.",
     ],

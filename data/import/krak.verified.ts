@@ -448,7 +448,7 @@ const card: Partial<Card> & {
     needsVerification: false,
     criticalFieldsComplete: true,
     featured: false,
-    color: "purple", // Kraken/Krak brand purple. Brand hex ~ #6633CC / #7132F5.
+    color: "#5741d9",
     publicNotes: [
       "Kraken's Krak Card: a no-fee Mastercard with balance-tiered cashback up to 2%, available in the UK and EEA.",
     ],

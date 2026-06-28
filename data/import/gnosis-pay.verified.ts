@@ -201,7 +201,7 @@ const card: Partial<Card> & {
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,
-    color: "mint", // brand is dark green (~#133629); no green enum, mapped to closest. See internalNotes.
+    color: "#133629",
     publicNotes: [],
     internalNotes,
     additionalSources: [

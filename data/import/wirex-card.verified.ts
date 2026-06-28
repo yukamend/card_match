@@ -355,7 +355,7 @@ const card: Partial<Card> & {
     needsVerification: true,
     criticalFieldsComplete: false,
     featured: false,
-    color: "navy", // Wirex brand uses a dark navy/blue palette
+    color: "#1f2a44",
     publicNotes: [
       "Cryptoback rate and caps depend on your Wirex X-tras subscription plan and region.",
     ],

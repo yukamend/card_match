@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { resolveSiteUrl } from "@/lib/siteUrl";
 import "../globals.css";
 
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
@@ -18,6 +19,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(resolveSiteUrl() ?? "http://localhost:3000"),
   title: { default: "Card Match — Find your crypto card", template: "%s · Card Match" },
   description: "Compare crypto cards by eligibility, stablecoin support, fees, rewards, custody, Apple Pay, and lockups.",
 };

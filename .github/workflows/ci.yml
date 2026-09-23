@@ -28,13 +28,11 @@ jobs:
           --health-timeout 5s
           --health-retries 10
 
-    # Throwaway values: the database is the ephemeral service above and no email is sent.
+    # Throwaway values: the database is the ephemeral service above.
     env:
       DATABASE_URI: postgresql://postgres:postgres@localhost:5432/card_match
       PAYLOAD_SECRET: ci-only-secret-not-used-anywhere-else
       SERVER_URL: http://localhost:3000
-      RESEND_API_KEY: re_ci_placeholder
-      EMAIL_FROM_ADDRESS: ci@example.com
       NEXT_TELEMETRY_DISABLED: "1"
 
     steps:

@@ -22,15 +22,7 @@ is **Vercel → Storage → Neon** (Marketplace):
 
 Any other Postgres works too: set `DATABASE_URI` per environment instead.
 
-## 2. Email (Resend)
-
-Production builds fail fast without email configured (password resets, admin
-invites).
-
-1. In Resend, add and verify your domain (it gives you DNS records: SPF/DKIM).
-2. Create an API key.
-
-## 3. Vercel project
+## 2. Vercel project
 
 1. **Add New → Project**, import `yukamend/card_match`. The framework, install and
    build commands come from `vercel.json`. Node 22 comes from `package.json` `engines`.
@@ -40,31 +32,25 @@ invites).
 | --- | --- | --- | --- |
 | `DATABASE_URI` or `DATABASE_URL` | ✅ | ✅ (different DB) | Set automatically by the Neon integration |
 | `PAYLOAD_SECRET` | ✅ | ✅ (different value) | `openssl rand -hex 32` |
-| `SERVER_URL` | ✅ `https://yourdomain.com` | ❌ leave unset | Previews derive their own URL |
-| `RESEND_API_KEY` | ✅ | ✅ | |
-| `EMAIL_FROM_ADDRESS` | ✅ | ✅ | Must be on the Resend-verified domain |
-| `EMAIL_FROM_NAME` | optional | optional | Defaults to "Card Match" |
+| `SERVER_URL` | ✅ `https://cardmatch.bimlabs.xyz` | ❌ leave unset | Previews derive their own URL |
 | `CARD_REPOSITORY` | leave unset | leave unset | Defaults to `payload` |
 
    Do **not** set `CARD_REPOSITORY_FALLBACK` in any Vercel environment.
 3. Deploy.
 
-## 4. Custom domain
+## 3. Custom domain
 
-1. Vercel → Project → Settings → **Domains** → add `yourdomain.com` and
-   `www.yourdomain.com`. Choose one as primary and redirect the other to it.
-2. At your registrar, add the DNS records Vercel shows. Usually:
-   - apex `yourdomain.com`: `A` → `76.76.21.21`
-   - `www`: `CNAME` → `cname.vercel-dns.com`
-
-   Alternatively, point the domain's nameservers at Vercel.
-3. Wait for the domains to show "Valid Configuration". Vercel issues TLS certificates automatically.
+1. Vercel → Project → Settings → **Domains** → add `cardmatch.bimlabs.xyz`.
+2. In Namecheap → `bimlabs.xyz` → Advanced DNS, add the record Vercel shows,
+   usually `CNAME` host `cardmatch` → `cname.vercel-dns.com` (use the exact
+   value Vercel displays if it differs). The bare domain is unaffected.
+3. Wait for the domain to show "Valid Configuration". Vercel issues the TLS certificate automatically.
 4. Make sure `SERVER_URL` (Production) exactly matches the primary domain,
    including `https://` and without a trailing slash, then redeploy.
 
-## 5. First launch
+## 4. First launch
 
-1. **Immediately** open `https://yourdomain.com/admin` and create the first
+1. **Immediately** open `https://cardmatch.bimlabs.xyz/admin` and create the first
    administrator. Until a user exists, anyone who reaches `/admin` can register
    as the first admin.
 2. Import card data against production (from your machine, with
@@ -73,10 +59,17 @@ invites).
    `npm run import:cards -- --publish-eligible`.
 3. Check `/`, `/cards`, `/robots.txt`, `/sitemap.xml`.
 
-## 6. GitHub hardening (recommended)
+## 5. GitHub hardening (recommended)
 
 - Settings → Branches → protect `main`: require the **CI / verify** check and a PR.
 - Vercel deploys independently of CI. Branch protection is what stops a red build from reaching `main`.
+
+## Admin password reset
+
+No email service is configured, so the admin "Forgot password?" link doesn't
+send anything. To reset, export the production `DATABASE_URI` in your shell and run
+`npm run reset:admin-password -- you@example.com`. This also clears any login lockout.
+To enable email later, set `RESEND_API_KEY` and `EMAIL_FROM_ADDRESS` in Vercel.
 
 ## Notes
 

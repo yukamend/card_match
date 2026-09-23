@@ -31,6 +31,7 @@
     "import:cards:dry-run": "node scripts/check-node.mjs && payload run scripts/import-cards.ts -- --dry-run",
     "import:cards:seed": "node scripts/check-node.mjs && payload run scripts/import-cards.ts -- --seed",
     "import:cards:seed:dry-run": "node scripts/check-node.mjs && payload run scripts/import-cards.ts -- --seed --dry-run",
+    "reset:admin-password": "node scripts/check-node.mjs && payload run scripts/reset-admin-password.ts --",
     "ci": "npm run migrate && npm run lint && npm run typecheck && npm test && npm run audit:prod && npm run build"
   },
   "dependencies": {

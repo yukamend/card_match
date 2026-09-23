@@ -18,12 +18,10 @@ function productionValue(name: string, developmentFallback: string): string {
   throw new Error(`${name} must be configured in production.`);
 }
 
+// Optional: only Payload's admin "forgot password" flow sends email. Without
+// both values Payload falls back to logging emails to the console.
 const resendApiKey = process.env.RESEND_API_KEY?.trim();
 const emailFromAddress = process.env.EMAIL_FROM_ADDRESS?.trim();
-
-if (isProduction && (!resendApiKey || !emailFromAddress)) {
-  throw new Error("RESEND_API_KEY and EMAIL_FROM_ADDRESS must be configured in production.");
-}
 
 const email = resendApiKey && emailFromAddress
   ? resendAdapter({

@@ -13,6 +13,7 @@
     "prebuild": "npm run generate:importmap",
     "build": "next build --webpack",
     "start": "next start",
+    "vercel-build": "npm run migrate && npm run build",
     "prelint": "npm run check:node",
     "lint": "eslint .",
     "pretypecheck": "npm run check:node",

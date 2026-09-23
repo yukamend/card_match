@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Caveat, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { resolveSiteUrl } from "@/lib/siteUrl";
 import "../globals.css";
 
@@ -27,7 +28,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${caveat.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

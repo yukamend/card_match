@@ -5,6 +5,7 @@ import { resendAdapter } from "@payloadcms/email-resend";
 import { buildConfig } from "payload";
 import { Cards } from "./payload/collections/Cards";
 import { Users } from "./payload/collections/Users";
+import { resolveSiteUrl } from "./lib/siteUrl";
 
 const filename = fileURLToPath(import.meta.url);
 const dirname = path.dirname(filename);
@@ -17,12 +18,10 @@ function productionValue(name: string, developmentFallback: string): string {
   throw new Error(`${name} must be configured in production.`);
 }
 
+// Optional: only Payload's admin "forgot password" flow sends email. Without
+// both values Payload falls back to logging emails to the console.
 const resendApiKey = process.env.RESEND_API_KEY?.trim();
 const emailFromAddress = process.env.EMAIL_FROM_ADDRESS?.trim();
-
-if (isProduction && (!resendApiKey || !emailFromAddress)) {
-  throw new Error("RESEND_API_KEY and EMAIL_FROM_ADDRESS must be configured in production.");
-}
 
 const email = resendApiKey && emailFromAddress
   ? resendAdapter({
@@ -33,7 +32,7 @@ const email = resendApiKey && emailFromAddress
   : undefined;
 
 export default buildConfig({
-  serverURL: productionValue("SERVER_URL", "http://localhost:3000"),
+  serverURL: resolveSiteUrl() ?? productionValue("SERVER_URL", "http://localhost:3000"),
   secret: productionValue("PAYLOAD_SECRET", "development-only-payload-secret-change-me"),
   email,
   admin: {
@@ -51,7 +50,10 @@ export default buildConfig({
   collections: [Users, Cards],
   db: postgresAdapter({
     pool: {
+      // DATABASE_URL is what the Neon marketplace integration injects on Vercel.
       connectionString:
+        process.env.DATABASE_URI?.trim() ||
+        process.env.DATABASE_URL?.trim() ||
         productionValue(
           "DATABASE_URI",
           `postgresql://${process.env.USER ?? "postgres"}@localhost:5432/card_match`,

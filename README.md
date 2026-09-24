@@ -28,3 +28,7 @@ and tier fields in Payload before publishing. `npm run import:cards --
 Run `npm run lint`, `npm run typecheck`, `npm test`, and `npm run build`. Production
 deployments should use `npm run ci`, which applies migrations before verification
 and rejects high or critical dependency advisories.
+
+## Deployment
+
+GitHub → Vercel with a custom domain: see [DEPLOYMENT.md](DEPLOYMENT.md).

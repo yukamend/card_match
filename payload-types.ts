@@ -132,6 +132,7 @@ export interface User {
   resetPasswordExpiration?: string | null;
   salt?: string | null;
   hash?: string | null;
+  resetPasswordRequestedAt?: string | null;
   loginAttempts?: number | null;
   lockUntil?: string | null;
   sessions?:
@@ -339,13 +340,11 @@ export interface Card {
                     appliesToSpend?: number | null;
                     spendCurrency?: string | null;
                     period?:
-                      | ('transaction' | 'daily' | 'weekly' | 'monthly' | 'annual' | 'lifetime' | 'unknown')
-                      | null;
+                      ('transaction' | 'daily' | 'weekly' | 'monthly' | 'annual' | 'lifetime' | 'unknown') | null;
                     capAmount?: number | null;
                     capCurrency?: string | null;
                     capPeriod?:
-                      | ('transaction' | 'daily' | 'weekly' | 'monthly' | 'annual' | 'lifetime' | 'unknown')
-                      | null;
+                      ('transaction' | 'daily' | 'weekly' | 'monthly' | 'annual' | 'lifetime' | 'unknown') | null;
                     conditionsNote?: string | null;
                     needsVerification?: boolean | null;
                     id?: string | null;
@@ -511,6 +510,7 @@ export interface UsersSelect<T extends boolean = true> {
   resetPasswordExpiration?: T;
   salt?: T;
   hash?: T;
+  resetPasswordRequestedAt?: T;
   loginAttempts?: T;
   lockUntil?: T;
   sessions?:

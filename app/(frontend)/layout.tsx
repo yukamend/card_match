@@ -1,5 +1,7 @@
 import type { Metadata } from "next";
 import { Caveat, Instrument_Serif, Space_Grotesk } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { resolveSiteUrl } from "@/lib/siteUrl";
 import "../globals.css";
 
 const caveat = Caveat({ subsets: ["latin"], variable: "--font-caveat", display: "swap" });
@@ -18,6 +20,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(resolveSiteUrl() ?? "http://localhost:3000"),
   title: { default: "Card Match — Find your crypto card", template: "%s · Card Match" },
   description: "Compare crypto cards by eligibility, stablecoin support, fees, rewards, custody, Apple Pay, and lockups.",
 };
@@ -25,7 +28,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" data-scroll-behavior="smooth" className={`${caveat.variable} ${instrumentSerif.variable} ${spaceGrotesk.variable}`}>
-      <body>{children}</body>
+      <body>
+        {children}
+        <Analytics />
+      </body>
     </html>
   );
 }

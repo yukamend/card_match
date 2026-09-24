@@ -5,7 +5,8 @@ import type { CardTier, CashbackProgram, UserProfile } from "../lib/types";
 
 const program: CashbackProgram = {
   id: "threshold", name: "Threshold cashback", category: "general", rewardAsset: "fiat",
-  rewardAssetSymbol: "USD", isDefault: true, merchantCategoryNote: null, eligibleSpendNote: null,
+  rewardAssetSymbol: "USD", valueBasis: "cash_equivalent", calculationMode: "marginal",
+  isDefault: true, merchantCategoryNote: null, eligibleSpendNote: null,
   exclusionNote: null, capNote: null, conditionsNote: null, sourceUrl: "https://example.com",
   lastVerified: "2026-06-21", confidence: "high", needsVerification: false,
   bands: [
@@ -27,6 +28,41 @@ test("returns null rather than inventing a missing cashback rate", () => {
   assert.equal(estimate.estimatedRewardValue, null);
   assert.equal(estimate.effectiveCashbackPercent, null);
   assert.ok(estimate.warnings.length);
+});
+
+test("marginal bands needing verification still estimate with warnings", () => {
+  const needsReview = structuredClone(program);
+  needsReview.needsVerification = true;
+  needsReview.bands.forEach((band) => { band.needsVerification = true; });
+
+  const estimate = estimateCashbackForMonthlySpend({
+    monthlySpend: 2000,
+    spendCurrency: "USD",
+    programs: [needsReview],
+    selectedCategories: ["general"],
+  });
+
+  assert.equal(estimate.estimatedRewardValue, 30);
+  assert.equal(estimate.effectiveCashbackPercent, 1.5);
+  assert.ok(estimate.warnings.includes("Threshold cashback has cashback bands that need verification."));
+  assert.ok(estimate.warnings.includes("Cashback details need verification."));
+});
+
+test("whole-spend bands needing verification are not used for estimates", () => {
+  const tiered = structuredClone(program);
+  tiered.calculationMode = "whole_spend_tier";
+  tiered.bands.forEach((band) => { band.needsVerification = true; });
+
+  const estimate = estimateCashbackForMonthlySpend({
+    monthlySpend: 2000,
+    spendCurrency: "USD",
+    programs: [tiered],
+    selectedCategories: ["general"],
+  });
+
+  assert.equal(estimate.estimatedRewardValue, null);
+  assert.equal(estimate.effectiveCashbackPercent, null);
+  assert.ok(estimate.warnings.includes("Threshold cashback has reward tiers that need verification."));
 });
 
 test("airlines/travel preference matches travel, airline, and hotel programs", () => {

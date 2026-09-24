@@ -91,6 +91,12 @@ export function buildUserProfileFromAnswers(answers: unknown): UserProfile {
   profile.topUpMethods = mapValues(stringArray(answers.topUpMethods), TOP_UP_VALUES) as UserProfile["topUpMethods"];
   profile.priorities = mapValues(stringArray(answers.priorities), PRIORITY_VALUES);
   profile.rewardPreferences = mapValues(stringArray(answers.rewardPreferences), REWARD_VALUES) as UserProfile["rewardPreferences"];
+  profile.benefitPreferences = stringArray(answers.benefitPreferences)
+    .filter((value): value is UserProfile["benefitPreferences"][number] => value === "ai_tools");
+  if (answers.benefitPreferenceAnswer === "ai_tools" || answers.benefitPreferenceAnswer === "none") {
+    profile.benefitPreferenceAnswer = answers.benefitPreferenceAnswer;
+    profile.benefitPreferences = answers.benefitPreferenceAnswer === "ai_tools" ? ["ai_tools"] : [];
+  }
   if (typeof answers.rewardImportance === "number") profile.rewardImportance = clamp(answers.rewardImportance, 0, 5);
   profile.requiredFeatures = mapValues(stringArray(answers.requiredFeatures), PRIORITY_VALUES);
   profile.skippedQuestions = stringArray(answers.skippedQuestions);
@@ -348,7 +354,7 @@ export function scoreTierForUser(user: UserProfile, card: CryptoCard, tier: Card
     if (matchedRewards.includes("airlines_travel")) reasons.push("This tier matches your airline/travel cashback preference.");
     if (matchedRewards.includes("ai_software")) reasons.push("This tier has category cashback for AI/software spend.");
     if (matchedRewards.includes("subscriptions")) reasons.push("Matches your subscription cashback preference");
-    if (!matchedRewards.some((category) => ["airlines_travel", "ai_software", "subscriptions"].includes(category))) {
+    if (matchedRewards.length && !matchedRewards.some((category) => ["airlines_travel", "ai_software", "subscriptions"].includes(category))) {
       reasons.push(`Matches ${matchedRewards[0].replaceAll("_", " ")} rewards`);
     }
     if (matchingPrograms.some((program) => program.bands.some((band) => band.appliesToSpend !== null))) reasons.push("Cashback appears to reduce after a monthly spend threshold.");

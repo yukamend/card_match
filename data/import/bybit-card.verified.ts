@@ -168,6 +168,8 @@ export const bybitCardVerified: Partial<Card> & {
           category: "general",
           rewardAsset: "points",
           rewardAssetSymbol: null,
+          valueBasis: "points_estimated",
+          calculationMode: "whole_spend_tier",
           isDefault: true,
           merchantCategoryNote: null,
           eligibleSpendNote:

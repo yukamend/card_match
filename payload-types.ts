@@ -325,6 +325,8 @@ export interface Card {
                   )
                 | null;
               rewardAssetSymbol?: string | null;
+              valueBasis?: ('cash_equivalent' | 'token_market_value' | 'points_estimated' | 'unknown') | null;
+              calculationMode?: ('marginal' | 'whole_spend_tier') | null;
               isDefault?: boolean | null;
               merchantCategoryNote?: string | null;
               eligibleSpendNote?: string | null;
@@ -349,6 +351,26 @@ export interface Card {
                   }[]
                 | null;
               capNote?: string | null;
+              conditionsNote?: string | null;
+              sourceUrl?: string | null;
+              lastVerified?: string | null;
+              confidence?: ('high' | 'medium' | 'low' | 'unknown') | null;
+              needsVerification?: boolean | null;
+              id?: string | null;
+            }[]
+          | null;
+        /**
+         * Tier-specific, cash-equivalent benefits used for estimated monthly value.
+         */
+        benefits?:
+          | {
+              benefitKey: string;
+              name?: string | null;
+              category?: ('ai_tools' | 'subscription_credit' | 'travel_credit' | 'other_credit') | null;
+              amount?: number | null;
+              currency?: string | null;
+              period?: ('monthly' | 'annual' | 'one_time' | 'unknown') | null;
+              valueBasis?: ('cash_equivalent' | 'unknown') | null;
               conditionsNote?: string | null;
               sourceUrl?: string | null;
               lastVerified?: string | null;
@@ -634,6 +656,8 @@ export interface CardsSelect<T extends boolean = true> {
               category?: T;
               rewardAsset?: T;
               rewardAssetSymbol?: T;
+              valueBasis?: T;
+              calculationMode?: T;
               isDefault?: T;
               merchantCategoryNote?: T;
               eligibleSpendNote?: T;
@@ -656,6 +680,23 @@ export interface CardsSelect<T extends boolean = true> {
                     id?: T;
                   };
               capNote?: T;
+              conditionsNote?: T;
+              sourceUrl?: T;
+              lastVerified?: T;
+              confidence?: T;
+              needsVerification?: T;
+              id?: T;
+            };
+        benefits?:
+          | T
+          | {
+              benefitKey?: T;
+              name?: T;
+              category?: T;
+              amount?: T;
+              currency?: T;
+              period?: T;
+              valueBasis?: T;
               conditionsNote?: T;
               sourceUrl?: T;
               lastVerified?: T;

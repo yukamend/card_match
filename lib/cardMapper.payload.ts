@@ -16,6 +16,11 @@ const REWARD_CATEGORIES = ["general_cashback", "ai_software", "airlines_travel",
 const CASHBACK_CATEGORIES = ["general", "travel", "airlines", "hotels", "ai_software", "subscriptions", "dining", "groceries", "online_shopping", "atm", "other"] as const;
 const CASHBACK_PERIODS = ["transaction", "daily", "weekly", "monthly", "annual", "lifetime", "unknown"] as const;
 const CASHBACK_ASSETS = ["fiat", "stablecoin", "card_token", "platform_token", "points", "miles", "crypto", "other", "unknown"] as const;
+const CASHBACK_VALUE_BASES = ["cash_equivalent", "token_market_value", "points_estimated", "unknown"] as const;
+const CASHBACK_CALCULATION_MODES = ["marginal", "whole_spend_tier"] as const;
+const TIER_BENEFIT_CATEGORIES = ["ai_tools", "subscription_credit", "travel_credit", "other_credit"] as const;
+const TIER_BENEFIT_PERIODS = ["monthly", "annual", "one_time", "unknown"] as const;
+const TIER_BENEFIT_VALUE_BASES = ["cash_equivalent", "unknown"] as const;
 const TOP_UP_METHODS = ["bank_transfer", "stablecoins", "crypto_assets", "fiat_balance", "card_transfer", "other"] as const;
 
 function enumValue<const Values extends readonly string[]>(
@@ -121,6 +126,7 @@ function legacyCashbackPrograms(rewards: CardTierReward[], tier: UnknownRecord):
     id: `legacy-${reward.category}-${index + 1}`,
     name: reward.category === "general_cashback" ? "General cashback" : `${reward.category.replaceAll("_", " ")} cashback`,
     category: legacyCategory(reward.category), rewardAsset: "unknown", rewardAssetSymbol: null,
+    valueBasis: "unknown", calculationMode: "marginal",
     isDefault: reward.category === "general_cashback", merchantCategoryNote: null, eligibleSpendNote: null,
     exclusionNote: null,
     bands: [{ id: "legacy-rate", label: "Legacy rate", cashbackPercent: reward.cashbackPercent,
@@ -141,13 +147,37 @@ function mapCashbackPrograms(value: unknown, legacyRewards: CardTierReward[], ti
       name: nullableString(program.name) ?? "Unknown / needs verification",
       category: enumValue(program.category, CASHBACK_CATEGORIES, "other"),
       rewardAsset: enumValue(program.rewardAsset, CASHBACK_ASSETS, "unknown"),
-      rewardAssetSymbol: nullableString(program.rewardAssetSymbol), isDefault: Boolean(program.isDefault),
+      rewardAssetSymbol: nullableString(program.rewardAssetSymbol),
+      valueBasis: enumValue(program.valueBasis, CASHBACK_VALUE_BASES, "unknown"),
+      calculationMode: enumValue(program.calculationMode, CASHBACK_CALCULATION_MODES, "marginal"),
+      isDefault: Boolean(program.isDefault),
       merchantCategoryNote: nullableString(program.merchantCategoryNote), eligibleSpendNote: nullableString(program.eligibleSpendNote),
       exclusionNote: nullableString(program.exclusionNote), bands: mapCashbackBands(program.bands),
       capNote: nullableString(program.capNote), conditionsNote: nullableString(program.conditionsNote),
       sourceUrl: nullableString(program.sourceUrl), lastVerified: dateOnly(program.lastVerified),
       confidence: enumValue(program.confidence, ["high", "medium", "low", "unknown"] as const, "unknown"),
       needsVerification: verificationFlag(program.needsVerification),
+    };
+  });
+}
+
+function mapTierBenefits(value: unknown) {
+  if (!Array.isArray(value)) return [];
+  return value.map((candidate, index) => {
+    const benefit = record(candidate);
+    return {
+      id: nullableString(benefit.benefitKey) ?? nullableString(benefit.id) ?? `benefit-${index + 1}`,
+      name: nullableString(benefit.name) ?? "Unknown / needs verification",
+      category: enumValue(benefit.category, TIER_BENEFIT_CATEGORIES, "other_credit"),
+      amount: numberOrNull(benefit.amount),
+      currency: nullableString(benefit.currency),
+      period: enumValue(benefit.period, TIER_BENEFIT_PERIODS, "unknown"),
+      valueBasis: enumValue(benefit.valueBasis, TIER_BENEFIT_VALUE_BASES, "unknown"),
+      conditionsNote: nullableString(benefit.conditionsNote),
+      sourceUrl: nullableString(benefit.sourceUrl),
+      lastVerified: dateOnly(benefit.lastVerified),
+      confidence: enumValue(benefit.confidence, ["high", "medium", "low", "unknown"] as const, "unknown"),
+      needsVerification: verificationFlag(benefit.needsVerification),
     };
   });
 }
@@ -181,6 +211,7 @@ function mapTiers(value: unknown): CardTier[] {
       cashbackCapNote: nullableString(tier.cashbackCapNote),
       rewards,
       cashbackPrograms: mapCashbackPrograms(tier.cashbackPrograms, rewards, tier),
+      benefits: mapTierBenefits(tier.benefits),
       sourceUrl: nullableString(tier.sourceUrl),
       lastVerified: dateOnly(tier.lastVerified),
       confidence: confidence(tier.confidence),

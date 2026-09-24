@@ -33,6 +33,7 @@ type QuestionKey =
   | "topUpMethods"
   | "mustHaves"
   | "priorities"
+  | "benefitPreferences"
   | "rewardPreferences"
   | "tierPreference"
   | "lockupTolerance"
@@ -127,6 +128,10 @@ const questions: Question[] = [
   { key: "topUpMethods", kind: "grid", helper: "how you'll add funds", title: "How do you want to fund the card?", options: topUpOptions, multiple: true },
   { key: "mustHaves", kind: "grid", helper: "deal-breakers only", title: "Anything you absolutely need?", options: mustHaveOptions, multiple: true },
   { key: "priorities", kind: "grid", helper: "what to weight most", title: "What should matter most when we rank?", options: priorityOptions, multiple: true },
+  {
+    key: "benefitPreferences", kind: "single", helper: "for cash-equivalent perks", title: "Do you pay for AI tools or software?",
+    options: [{ value: "ai_tools", label: "Yes, AI tools" }, { value: "none", label: "No" }],
+  },
   { key: "rewardPreferences", kind: "grid", helper: "pick up to three — this drives reward matching", title: "Which cashback categories matter most?", options: rewardOptions, multiple: true, maxSelections: 3 },
   { key: "tierPreference", kind: "single", helper: "level of commitment", title: "What type of card tier are you open to?", options: TIER_OPTIONS.map((option) => ({ value: option.value, label: option.label, description: option.description })) },
   {
@@ -162,6 +167,7 @@ function valueForQuestion(profile: UserProfile, key: QuestionKey): string | stri
     case "topUpMethods": return topUpOptionValues(profile);
     case "mustHaves": return mustHaveValues(profile);
     case "priorities": return profile.priorities;
+    case "benefitPreferences": return profile.benefitPreferenceAnswer;
     case "rewardPreferences": return profile.rewardPreferences;
     case "tierPreference": return tierOptionValue(profile);
     case "lockupTolerance": return profile.lockupTolerance === "no" ? "no" : profile.lockupTolerance === "yes" ? "yes" : undefined;
@@ -188,6 +194,9 @@ function clearQuestion(profile: UserProfile, key: QuestionKey): UserProfile {
   } else if (key === "custodyPreference") {
     delete next.custodyPreferenceLevel;
     delete next.custodyPreference;
+  } else if (key === "benefitPreferences") {
+    next.benefitPreferences = [];
+    delete next.benefitPreferenceAnswer;
   } else {
     delete next[key as "usPerson" | "monthlySpendBand" | "lockupTolerance"];
   }
@@ -256,6 +265,10 @@ export default function QuizPage() {
       else if (key === "monthlySpendBand" && typeof nextValue === "string") next.monthlySpendBand = nextValue as MonthlySpendBand;
       else if (key === "lockupTolerance" && typeof nextValue === "string") next.lockupTolerance = nextValue as UserProfile["lockupTolerance"];
       else if (key === "tierPreference" && typeof nextValue === "string") [next.preferredTier, next.tierTolerance] = TIER_PREFERENCE_MAP[nextValue];
+      else if (key === "benefitPreferences" && typeof nextValue === "string") {
+        next.benefitPreferenceAnswer = nextValue === "ai_tools" ? "ai_tools" : "none";
+        next.benefitPreferences = nextValue === "ai_tools" ? ["ai_tools"] : [];
+      }
       else if (key === "useCases" && Array.isArray(nextValue)) next.useCases = nextValue;
       else if (key === "assets" && Array.isArray(nextValue)) next.assets = nextValue;
       else if (key === "chains" && Array.isArray(nextValue)) next.chains = nextValue;

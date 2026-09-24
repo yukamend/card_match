@@ -25,6 +25,7 @@ export type RewardCategory =
   | "other";
 
 export type RewardPreference = RewardCategory | "no_rewards_needed";
+export type BenefitPreference = "ai_tools";
 
 export type PreferredTier = "entry" | "mid" | "premium" | "highest_available" | "no_preference";
 export type TierTolerance = "free_only" | "paid_ok" | "lockup_ok" | "subscription_ok" | "no_preference";
@@ -40,6 +41,8 @@ export interface UserProfile {
   topUpMethods: TopUpMethod[];
   priorities: string[];
   rewardPreferences: RewardPreference[];
+  benefitPreferences: BenefitPreference[];
+  benefitPreferenceAnswer?: BenefitPreference | "none";
   rewardImportance?: number;
   preferredTier?: PreferredTier;
   tierTolerance?: TierTolerance;
@@ -155,6 +158,14 @@ export type CashbackRewardAsset =
   | "fiat" | "stablecoin" | "card_token" | "platform_token" | "points"
   | "miles" | "crypto" | "other" | "unknown";
 
+export type CashbackValueBasis =
+  | "cash_equivalent"
+  | "token_market_value"
+  | "points_estimated"
+  | "unknown";
+
+export type CashbackCalculationMode = "marginal" | "whole_spend_tier";
+
 export interface CashbackBand extends VerificationFlag {
   id: string;
   label: string;
@@ -175,12 +186,36 @@ export interface CashbackProgram extends VerificationFlag {
   category: CashbackCategory;
   rewardAsset: CashbackRewardAsset;
   rewardAssetSymbol: string | null;
+  valueBasis: CashbackValueBasis;
+  calculationMode: CashbackCalculationMode;
   isDefault: boolean;
   merchantCategoryNote: string | null;
   eligibleSpendNote: string | null;
   exclusionNote: string | null;
   bands: CashbackBand[];
   capNote: string | null;
+  conditionsNote: string | null;
+  sourceUrl: string | null;
+  lastVerified: string | null;
+  confidence: "high" | "medium" | "low" | "unknown";
+}
+
+export type TierBenefitCategory =
+  | "ai_tools"
+  | "subscription_credit"
+  | "travel_credit"
+  | "other_credit";
+
+export type TierBenefitPeriod = "monthly" | "annual" | "one_time" | "unknown";
+
+export interface TierBenefit extends VerificationFlag {
+  id: string;
+  name: string;
+  category: TierBenefitCategory;
+  amount: number | null;
+  currency: string | null;
+  period: TierBenefitPeriod;
+  valueBasis: "cash_equivalent" | "unknown";
   conditionsNote: string | null;
   sourceUrl: string | null;
   lastVerified: string | null;
@@ -224,6 +259,7 @@ export interface CardTier extends VerificationFlag {
   /** @legacy Prefer cashbackPrograms. */
   rewards: CardTierReward[];
   cashbackPrograms: CashbackProgram[];
+  benefits: TierBenefit[];
   sourceUrl?: string | null;
   lastVerified?: string | null;
   confidence?: number | null;

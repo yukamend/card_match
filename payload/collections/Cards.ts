@@ -13,6 +13,11 @@ const triStateOptions = [
 const cashbackCategories = ["general", "travel", "airlines", "hotels", "ai_software", "subscriptions", "dining", "groceries", "online_shopping", "atm", "other"];
 const cashbackAssets = ["fiat", "stablecoin", "card_token", "platform_token", "points", "miles", "crypto", "other", "unknown"];
 const cashbackPeriods = ["transaction", "daily", "weekly", "monthly", "annual", "lifetime", "unknown"];
+const cashbackValueBases = ["cash_equivalent", "token_market_value", "points_estimated", "unknown"];
+const cashbackCalculationModes = ["marginal", "whole_spend_tier"];
+const tierBenefitCategories = ["ai_tools", "subscription_credit", "travel_credit", "other_credit"];
+const tierBenefitPeriods = ["monthly", "annual", "one_time", "unknown"];
+const tierBenefitValueBases = ["cash_equivalent", "unknown"];
 
 const confidenceField: Field = {
   name: "confidence",
@@ -83,6 +88,18 @@ const enforcePublishing: CollectionBeforeChangeHook = ({ data, originalDoc, oper
           || !Array.isArray(program?.bands) || program.bands.some((band: Record<string, unknown>) => !band.label || band.cashbackPercent == null);
         if (incomplete && program?.needsVerification !== true) {
           throw new Error("Incomplete published cashback programs must be marked as needing verification.");
+        }
+        const hasNumericValue = Array.isArray(program?.bands)
+          && program.bands.some((band: Record<string, unknown>) => typeof band.cashbackPercent === "number");
+        const estimateReady = hasNumericValue && program?.needsVerification !== true;
+        if (estimateReady && (!program?.sourceUrl || program?.valueBasis === "unknown" || !program?.calculationMode)) {
+          throw new Error("Estimate-ready cashback programs need a source URL, value basis, and calculation mode.");
+        }
+      }
+      for (const benefit of Array.isArray(tier?.benefits) ? tier.benefits : []) {
+        const estimateReady = typeof benefit?.amount === "number" && benefit?.needsVerification !== true;
+        if (estimateReady && (!benefit?.sourceUrl || benefit?.valueBasis !== "cash_equivalent" || !benefit?.period)) {
+          throw new Error("Estimate-ready benefits need a source URL, cash-equivalent value basis, and period.");
         }
       }
     }
@@ -249,6 +266,8 @@ export const Cards: CollectionConfig = {
                   { name: "category", type: "select", options: cashbackCategories, defaultValue: "general" },
                   { name: "rewardAsset", type: "select", options: cashbackAssets, defaultValue: "unknown" },
                   { name: "rewardAssetSymbol", type: "text" },
+                  { name: "valueBasis", type: "select", options: cashbackValueBases, defaultValue: "unknown" },
+                  { name: "calculationMode", type: "select", options: cashbackCalculationModes, defaultValue: "marginal" },
                   { name: "isDefault", type: "checkbox", defaultValue: false },
                   { name: "merchantCategoryNote", type: "textarea" },
                   { name: "eligibleSpendNote", type: "textarea" },
@@ -273,6 +292,25 @@ export const Cards: CollectionConfig = {
                     ],
                   },
                   { name: "capNote", type: "textarea" },
+                  { name: "conditionsNote", type: "textarea" },
+                  { name: "sourceUrl", type: "text", validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value)) || "Use an absolute HTTP(S) URL." },
+                  { name: "lastVerified", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },
+                  { name: "confidence", type: "select", options: ["high", "medium", "low", "unknown"], defaultValue: "unknown" },
+                  { name: "needsVerification", type: "checkbox", defaultValue: true },
+                ],
+              },
+              {
+                name: "benefits",
+                type: "array",
+                admin: { initCollapsed: true, description: "Tier-specific, cash-equivalent benefits used for estimated monthly value." },
+                fields: [
+                  { name: "benefitKey", label: "Benefit ID", type: "text", required: true },
+                  { name: "name", type: "text" },
+                  { name: "category", type: "select", options: tierBenefitCategories, defaultValue: "other_credit" },
+                  { name: "amount", type: "number", min: 0 },
+                  { name: "currency", type: "text" },
+                  { name: "period", type: "select", options: tierBenefitPeriods, defaultValue: "unknown" },
+                  { name: "valueBasis", type: "select", options: tierBenefitValueBases, defaultValue: "unknown" },
                   { name: "conditionsNote", type: "textarea" },
                   { name: "sourceUrl", type: "text", validate: (value: unknown) => !value || /^https?:\/\//i.test(String(value)) || "Use an absolute HTTP(S) URL." },
                   { name: "lastVerified", type: "date", admin: { date: { pickerAppearance: "dayOnly" } } },

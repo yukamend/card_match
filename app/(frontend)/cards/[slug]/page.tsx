@@ -57,12 +57,25 @@ function formatPercent(value: number | null) {
   return value === null ? UNKNOWN_VALUE : `${value}%`;
 }
 
+function formatMoney(value: number | null, currency: string | null) {
+  if (value === null) return UNKNOWN_VALUE;
+  return `${value} ${currency ?? "currency unknown"}`;
+}
+
 function CashbackPrograms({ tier }: { tier: CardTier }) {
   if (!tier.cashbackPrograms.length) return <Card className="p-4 text-sm text-muted">Cashback data unknown / needs verification</Card>;
   return <div className="grid gap-4">{tier.cashbackPrograms.map((program) => (
     <Card key={program.id} className="overflow-hidden p-0">
       <div className="flex flex-wrap items-start justify-between gap-3 border-b border-line bg-[#f9f8f8] p-4">
-        <div><h4 className="font-semibold">{program.name}</h4><p className="mt-1 text-sm text-muted">{CASHBACK_CATEGORY_LABELS[program.category]} · Reward asset: {program.rewardAssetSymbol ?? program.rewardAsset.replaceAll("_", " ")}</p></div>
+        <div>
+          <h4 className="font-semibold">{program.name}</h4>
+          <p className="mt-1 text-sm text-muted">
+            {CASHBACK_CATEGORY_LABELS[program.category]} · Reward asset: {program.rewardAssetSymbol ?? program.rewardAsset.replaceAll("_", " ")}
+          </p>
+          <p className="mt-1 text-xs text-muted">
+            Value basis: {program.valueBasis.replaceAll("_", " ")} · Calculation: {program.calculationMode.replaceAll("_", " ")}
+          </p>
+        </div>
         {program.needsVerification ? <Badge className="border-[#fbce9d] bg-[#fef3e6] text-[#944f05]">Needs verification</Badge> : null}
       </div>
       <div className="grid gap-2 p-4 text-sm text-muted">
@@ -145,6 +158,30 @@ function TierPanel({ tier, availabilityNeedsVerification }: { tier: CardTier; av
       <div>
         <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Cashback programs</p>
         <CashbackPrograms tier={tier} />
+      </div>
+
+      <div>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-wider text-muted">Cash-equivalent benefits</p>
+        {tier.benefits.length ? (
+          <div className="grid gap-3">
+            {tier.benefits.map((benefit) => (
+              <Card key={benefit.id} className="border-line/80 bg-white p-4">
+                <div className="flex flex-wrap items-start justify-between gap-3">
+                  <div>
+                    <p className="font-semibold">{benefit.name}</p>
+                    <p className="mt-1 text-sm text-muted">{benefit.category.replaceAll("_", " ")} · {formatMoney(benefit.amount, benefit.currency)} / {benefit.period}</p>
+                  </div>
+                  {benefit.needsVerification ? <Badge className="border-[#fbce9d] bg-[#fef3e6] text-[#944f05]">Needs verification</Badge> : null}
+                </div>
+                <p className="mt-3 text-sm leading-6 text-muted">Conditions: {formatText(benefit.conditionsNote)}</p>
+                <p className="text-sm leading-6 text-muted">Value basis: {benefit.valueBasis.replaceAll("_", " ")}</p>
+                <p className="text-sm leading-6 text-muted">Source: <SourceLink href={benefit.sourceUrl} label="Open benefit source" /></p>
+              </Card>
+            ))}
+          </div>
+        ) : (
+          <Card className="p-4 text-sm text-muted">No cash-equivalent benefits listed.</Card>
+        )}
       </div>
 
       <Card className="border-[#fbce9d] bg-[#fef3e6] p-5">

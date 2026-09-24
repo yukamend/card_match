@@ -14,7 +14,7 @@ export default function MethodologyPage() {
   return (
     <InfoPage
       eyebrow="How matching works"
-      title="Exclusions first. Fit score second."
+      title="Exclusions first. Match score second."
       intro="Card Match uses your quiz answers to remove incompatible cards, then ranks the remaining options against the preferences that matter to you."
     >
       <div className="space-y-10">

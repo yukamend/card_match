@@ -15,6 +15,7 @@ test("local cards preserve recommendation-critical fields through the Payload ma
     assert.deepEqual(result.topUp.methods, source.topUp.methods);
     assert.deepEqual(result.tiers.map(({ id }) => id), source.tiers.map(({ id }) => id));
     assert.deepEqual(result.tiers.map(({ cashbackPrograms }) => cashbackPrograms), source.tiers.map(({ cashbackPrograms }) => cashbackPrograms));
+    assert.deepEqual(result.tiers.map(({ benefits }) => benefits), source.tiers.map(({ benefits }) => benefits));
     assert.equal(
       new Set(result.editorial.sources.map(({ url }) => url)).size,
       result.editorial.sources.length,

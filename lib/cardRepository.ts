@@ -1,13 +1,8 @@
 import "server-only";
 import type { CardRepository } from "@/lib/cardRepository.contract";
 import { localCardRepository } from "@/lib/cardRepository.local";
+import { createRepositoryRunner } from "@/lib/cardRepository.runner";
 import type { CryptoCard } from "@/lib/types";
-
-type RepositoryOperation<T> = (repository: CardRepository) => Promise<T>;
-
-function shouldUseLocalFallback(): boolean {
-  return process.env.CARD_REPOSITORY_FALLBACK === "local";
-}
 
 async function selectedRepository(): Promise<CardRepository> {
   const mode = process.env.CARD_REPOSITORY ?? "payload";
@@ -19,20 +14,12 @@ async function selectedRepository(): Promise<CardRepository> {
   return payloadCardRepository;
 }
 
-async function run<T>(operation: RepositoryOperation<T>): Promise<T> {
-  const repository = await selectedRepository();
-  if (repository === localCardRepository) return operation(repository);
-
-  try {
-    // Empty arrays and undefined records are valid Payload results. Fallback is
-    // limited to thrown operational errors, never content absence.
-    return await operation(repository);
-  } catch (error) {
-    if (!shouldUseLocalFallback()) throw error;
-    console.warn("Payload card read failed; using the configured local development fallback.", error);
-    return operation(localCardRepository);
-  }
-}
+const run = createRepositoryRunner({
+  primary: selectedRepository,
+  fallback: localCardRepository,
+  fallbackEnabled: () => process.env.CARD_REPOSITORY_FALLBACK === "local",
+  onFallback: (error) => console.warn("Payload card read failed; using the configured local development fallback.", error),
+});
 
 export function getAllCards(): Promise<CryptoCard[]> {
   return run((repository) => repository.getAllCards());

@@ -148,3 +148,14 @@ export function filterCards(cards: CryptoCard[], filters: CardFilterState): Cryp
     return (Object.keys(checks) as FilterKey[]).every((key) => !filters[key].length || filters[key].some(checks[key]));
   });
 }
+
+export type CatalogueView = "catalogue_empty" | "no_filter_matches" | "results";
+
+/**
+ * Distinguishes "the catalogue has nothing published" (an availability problem)
+ * from "published cards exist but the active search/filters hide all of them".
+ */
+export function catalogueView(totalCards: number, visibleCards: number): CatalogueView {
+  if (totalCards === 0) return "catalogue_empty";
+  return visibleCards === 0 ? "no_filter_matches" : "results";
+}

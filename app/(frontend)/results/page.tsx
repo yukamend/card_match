@@ -9,8 +9,14 @@ import { PageShell } from "@/components/PageShell";
 import { ResultCard } from "@/components/ResultCard";
 import { Badge, Button, Card } from "@/components/ui";
 import { QUIZ_STORAGE_KEY } from "@/lib/quizStorage";
-import type { RecommendationResult } from "@/lib/scoring";
 import { selectAwards, summarizeExclusions } from "@/lib/resultPresentation";
+import {
+  deriveResultsState,
+  evaluationSummary,
+  profileCompletenessLabel,
+  readStoredQuizProfile,
+  type ResultsState,
+} from "@/lib/resultsState";
 import { rewardCategoryLabels, topUpLabels } from "@/lib/cardMatchDisplay";
 import { effectiveCustodyLevel, MUST_HAVE_OPTIONS } from "@/lib/profileMappings";
 import type { UserProfile } from "@/lib/types";
@@ -45,14 +51,13 @@ function profileSummary(profile: UserProfile) {
   ];
 }
 
-type LoadStatus = "loading" | "empty" | "ready" | "error";
+type PageState = { kind: "loading" } | ResultsState;
 
 const MAX_COMPARE = 3;
 
 export default function ResultsPage() {
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [results, setResults] = useState<RecommendationResult | null>(null);
-  const [status, setStatus] = useState<LoadStatus>("loading");
+  const [state, setState] = useState<PageState>({ kind: "loading" });
+  const [attempt, setAttempt] = useState(0);
   const [showAllAnswers, setShowAllAnswers] = useState(false);
   const [showAllMatches, setShowAllMatches] = useState(false);
   const [openMatchId, setOpenMatchId] = useState<string | null>(null);
@@ -68,45 +73,34 @@ export default function ResultsPage() {
     } catch {
       saved = null;
     }
-    if (!saved) {
+    const storedProfile = readStoredQuizProfile(saved);
+    if (!storedProfile) {
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setStatus("empty");
-      return;
-    }
-
-    let answers: unknown;
-    try {
-      answers = JSON.parse(saved);
-    } catch {
-      sessionStorage.removeItem(QUIZ_STORAGE_KEY);
-      setStatus("empty");
+      setState({ kind: "missing_profile" });
       return;
     }
 
     // Scoring runs on the server: we send only the stored answers and receive
-    // the normalized profile plus the ranked result to render.
+    // the normalized profile, the ranked result, and the evaluation counts.
     fetch("/api/recommendations", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       cache: "no-store",
-      body: JSON.stringify(answers),
+      body: JSON.stringify(storedProfile),
     })
-      .then(async (response) => {
-        if (!response.ok) throw new Error("Recommendation request failed");
-        return response.json() as Promise<{ profile: UserProfile; result: RecommendationResult }>;
-      })
-      .then((data) => {
-        if (!active) return;
-        setProfile(data.profile);
-        setResults(data.result);
-        setStatus("ready");
-      })
-      .catch(() => { if (active) setStatus("error"); });
+      .then(async (response) => deriveResultsState(response.status, await response.json().catch(() => undefined)))
+      .then((next) => { if (active) setState(next); })
+      .catch(() => { if (active) setState({ kind: "unavailable" }); });
 
     return () => { active = false; };
-  }, []);
+  }, [attempt]);
 
-  if (status === "loading") {
+  const retry = () => {
+    setState({ kind: "loading" });
+    setAttempt((count) => count + 1);
+  };
+
+  if (state.kind === "loading") {
     return (
       <PageShell>
         <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8">
@@ -117,32 +111,34 @@ export default function ResultsPage() {
     );
   }
 
-  if (status === "error") {
+  if (state.kind === "unavailable") {
     return (
       <PageShell>
         <section className="mx-auto max-w-2xl px-5 py-32 text-center sm:px-8">
           <p className="font-accent text-2xl font-semibold text-moss">Card data is temporarily unavailable</p>
           <h1 className="mt-3 text-balance text-4xl font-semibold tracking-[-0.05em]">We could not load the current card catalog.</h1>
           <p className="mx-auto mt-5 max-w-lg leading-7 text-muted">Your quiz answers remain stored for this session. Try loading the results again shortly.</p>
-          <Button onClick={() => window.location.reload()} className="mt-8">Retry</Button>
+          <Button onClick={retry} className="mt-8">Retry</Button>
         </section>
       </PageShell>
     );
   }
 
-  if (status === "empty" || !profile || !results) {
+  if (state.kind === "missing_profile") {
     return (
       <PageShell>
         <section className="mx-auto max-w-2xl px-5 py-32 text-center sm:px-8">
           <p className="font-accent text-2xl font-semibold text-moss">Your shortlist starts here</p>
           <h1 className="mt-3 text-balance text-4xl font-semibold tracking-[-0.05em] sm:text-5xl">Start the card match to get recommendations.</h1>
-          <p className="mx-auto mt-5 max-w-lg leading-7 text-muted">Answer a short guided questionnaire so we can check eligibility and rank published cards against your preferences.</p>
+          <p className="mx-auto mt-5 max-w-lg leading-7 text-muted">Answer a short guided questionnaire so we can check eligibility and rank published cards against your preferences. Answers are kept only for this browser session, so you may need to start again after closing the tab.</p>
           <Button href="/quiz" showArrow className="mt-8">Start card match</Button>
         </section>
       </PageShell>
     );
   }
 
+  const { profile, result: results, counts } = state.data;
+  const completenessLabel = profileCompletenessLabel(state);
   const [topMatch] = results.recommendedCards;
   const strongMatches = results.recommendedCards.slice(1, 3);
   const additionalMatches = results.recommendedCards.slice(3);
@@ -173,12 +169,26 @@ export default function ResultsPage() {
         <div className="rounded-2xl border border-line/80 bg-white/55 p-6 shadow-card backdrop-blur-sm sm:p-8">
           <div className="flex flex-col justify-between gap-7 lg:flex-row lg:items-end">
             <div className="max-w-3xl">
-              <p className="font-accent text-2xl font-semibold text-moss">Your personalized shortlist</p>
-              <h1 className="mt-2 text-balance text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">Your best crypto card matches</h1>
-              <p className="mt-5 max-w-2xl leading-7 text-muted">Eligibility filters are applied first, then cards are ranked across cost, compatibility, features, rewards, and data quality.</p>
+              <p className="font-accent text-2xl font-semibold text-moss">{state.kind === "catalogue_empty" ? "Your answers are saved" : "Your personalized shortlist"}</p>
+              <h1 className="mt-2 text-balance text-4xl font-semibold tracking-[-0.05em] sm:text-6xl">
+                {state.kind === "matches" ? "Your best crypto card matches"
+                  : state.kind === "no_eligible_matches" ? "No cards fit all of your answers"
+                    : "Your shortlist is temporarily unavailable"}
+              </h1>
+              {state.kind === "catalogue_empty" ? (
+                <p className="mt-5 max-w-2xl leading-7 text-muted">Recommendations are temporarily unavailable because no published cards were available to evaluate. This is a problem with our card catalog, not with your answers — they stay saved for this session.</p>
+              ) : (
+                <p className="mt-5 max-w-2xl leading-7 text-muted">Eligibility filters are applied first, then cards are ranked across cost, compatibility, features, rewards, and data quality. <span className="font-semibold text-ink">{evaluationSummary(counts)}</span></p>
+              )}
             </div>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white"><ShieldCheck className="mr-2 h-4 w-4 text-lime" /> {results.confidenceScore}% match confidence</span>
+              {completenessLabel ? (
+                <span
+                  className="inline-flex min-h-11 items-center rounded-full border border-ink bg-ink px-4 text-sm font-semibold text-white"
+                  title="How much of the quiz you answered. More answers make the ranking more specific; it is not a measure of how well the cards fit."
+                ><ShieldCheck className="mr-2 h-4 w-4 text-lime" /> {completenessLabel}</span>
+              ) : null}
+              {state.kind === "catalogue_empty" ? <Button onClick={retry}>Retry</Button> : null}
               <Button href="/quiz" variant="secondary"><SlidersHorizontal className="h-4 w-4" /> Adjust</Button>
               <Button
                 variant="ghost"
@@ -193,7 +203,7 @@ export default function ResultsPage() {
 
           <div className="mt-8 border-t border-line/80 pt-5">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="text-sm font-semibold text-muted">Matches for</span>
+              <span className="text-sm font-semibold text-muted">{state.kind === "matches" ? "Matches for" : "Your answers"}</span>
               {contextItems.length ? (
                 contextItems.map((item) => (
                   <Badge key={item} className="border-line/80 bg-canvas/70 px-3.5 py-2 font-medium">{item}</Badge>
@@ -217,12 +227,22 @@ export default function ResultsPage() {
           </div>
         </div>
 
-        <section className="mt-16">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div><p className="font-accent text-xl font-semibold text-moss">ranked for you</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Your top match</h2></div>
-            <p className="hidden text-xs text-muted sm:block">Provider terms should be verified before applying.</p>
-          </div>
-          {topMatch ? (
+        {state.kind === "no_eligible_matches" ? (
+          <section className="mt-16">
+            <Card className="p-8 text-center">
+              <h2 className="text-xl font-semibold">No eligible matches</h2>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-muted">Each card below conflicts with your location, eligibility, or a requirement you marked as non-negotiable. Adjusting those answers is the quickest way to broaden the shortlist.</p>
+              <Button href="/quiz" variant="secondary" className="mt-6"><SlidersHorizontal className="h-4 w-4" /> Adjust answers</Button>
+            </Card>
+          </section>
+        ) : null}
+
+        {topMatch ? (
+          <section className="mt-16">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <div><p className="font-accent text-xl font-semibold text-moss">ranked for you</p><h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Your top match</h2></div>
+              <p className="hidden text-xs text-muted sm:block">Provider terms should be verified before applying.</p>
+            </div>
             <ResultCard
               recommendation={topMatch}
               rank={1}
@@ -232,10 +252,8 @@ export default function ResultsPage() {
               onToggleCompare={() => toggleCompare(topMatch.card.id)}
               awards={awardsByCard.get(topMatch.card.id)}
             />
-          ) : (
-            <Card className="p-8 text-center"><h2 className="text-xl font-semibold">No eligible matches</h2><p className="mt-2 text-sm text-muted">Adjust your requirements to broaden the shortlist.</p></Card>
-          )}
-        </section>
+          </section>
+        ) : null}
 
         {topMatch && (strongMatches.length || additionalMatches.length) ? (
           <section className="mt-20">
@@ -288,26 +306,36 @@ export default function ResultsPage() {
           </section>
         ) : null}
 
-        <section id="compare-section" className="mt-20 scroll-mt-8">
-          <div className="mb-6 flex items-end justify-between gap-4">
-            <div>
-              <p className="font-accent text-xl font-semibold text-moss">side by side</p>
-              <h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Compare your matches</h2>
+        {results.recommendedCards.length >= 2 ? (
+          <section id="compare-section" className="mt-20 scroll-mt-8">
+            <div className="mb-6 flex items-end justify-between gap-4">
+              <div>
+                <p className="font-accent text-xl font-semibold text-moss">side by side</p>
+                <h2 className="text-2xl font-semibold tracking-[-0.035em] sm:text-3xl">Compare your matches</h2>
+              </div>
+              <p className="hidden text-xs text-muted sm:block">Only the fields that matter to you, differences highlighted.</p>
             </div>
-            <p className="hidden text-xs text-muted sm:block">Only the fields that matter to you, differences highlighted.</p>
-          </div>
-          {compareRecs.length >= 2 ? (
-            <ComparePanel recommendations={compareRecs} user={profile} onRemove={toggleCompare} />
-          ) : (
-            <Card className="p-8 text-center">
-              <p className="text-sm text-muted">
-                Tap <span className="font-semibold text-ink">Compare</span> on at least two cards to see them side by side.
-              </p>
-            </Card>
-          )}
-        </section>
+            {compareRecs.length >= 2 ? (
+              <ComparePanel recommendations={compareRecs} user={profile} onRemove={toggleCompare} />
+            ) : (
+              <Card className="p-8 text-center">
+                <p className="text-sm text-muted">
+                  Tap <span className="font-semibold text-ink">Compare</span> on at least two cards to see them side by side.
+                </p>
+              </Card>
+            )}
+          </section>
+        ) : null}
 
-        {results.excludedCards.length ? (
+        {results.excludedCards.length && state.kind === "no_eligible_matches" ? (
+          <section className="mt-12">
+            <h2 className="text-xl font-semibold tracking-[-0.035em] sm:text-2xl">Why each card was excluded</h2>
+            <p className="mt-1 text-sm text-muted">{summarizeExclusions(results.excludedCards)}</p>
+            <div id="excluded-cards" className="mt-4 grid gap-3">
+              {results.excludedCards.map((excluded) => <ExcludedCard key={excluded.card.id} excluded={excluded} />)}
+            </div>
+          </section>
+        ) : results.excludedCards.length ? (
           <section className="mt-20">
             <button
               type="button"

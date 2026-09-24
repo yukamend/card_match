@@ -619,10 +619,22 @@ export type CardTierMatch = RecommendedCardTier;
 export type ScoredRecommendation = RecommendedCardTier;
 export interface ExcludedRecommendation { card: CryptoCard; reasons: ExclusionReason[] }
 
+/** How much of the catalogue was actually scored; lets callers tell "nothing fit" from "nothing to evaluate". */
+export interface RecommendationEvaluation {
+  /** Published cards that went through eligibility checks. */
+  productsEvaluated: number;
+  /** Tier options checked for cards that passed card-level eligibility (a tierless card counts as one). */
+  tiersEvaluated: number;
+  /** Tier options that passed every tier-level exclusion. */
+  eligibleTiers: number;
+}
+
 export interface RecommendationResult {
   recommendedCards: RecommendedCardTier[];
   excludedCards: ExcludedRecommendation[];
+  /** Answer completeness (0–100), derived only from the profile — not a measure of match quality. */
   confidenceScore: number;
+  evaluation: RecommendationEvaluation;
   categoryWinners: {
     bestOverall: RecommendedCardTier | null;
     lowestFee: RecommendedCardTier | null;
@@ -663,11 +675,14 @@ export function getRecommendations(user: UserProfile, cards: CryptoCard[]): Reco
   const recommendedCards: RecommendedCardTier[] = [];
   const compatibleTierMatches: RecommendedCardTier[] = [];
   const excludedCards: ExcludedRecommendation[] = [];
+  const publishedCards = cards.filter((candidate) => candidate.status === "published");
+  let tiersEvaluated = 0;
 
-  for (const card of cards.filter((candidate) => candidate.status === "published")) {
+  for (const card of publishedCards) {
     const base = baseExclusions(user, card);
     if (base.length) { excludedCards.push({ card, reasons: base }); continue; }
     const candidates = tierCandidates(card);
+    tiersEvaluated += candidates.length;
     const compatible = candidates.filter((tier) => tierExclusions(user, card, tier).length === 0);
     if (!compatible.length) {
       const unique = new Map<string, ExclusionReason>();
@@ -697,6 +712,11 @@ export function getRecommendations(user: UserProfile, cards: CryptoCard[]): Reco
 
   return {
     recommendedCards, excludedCards, confidenceScore: getConfidence(user),
+    evaluation: {
+      productsEvaluated: publishedCards.length,
+      tiersEvaluated,
+      eligibleTiers: compatibleTierMatches.length,
+    },
     categoryWinners: {
       bestOverall: recommendedCards[0] ?? null,
       lowestFee: maxBy(compatibleTierMatches, (match) => match.score.cost),

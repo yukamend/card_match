@@ -59,3 +59,16 @@ export function hasUserProfileAnswers(profile: UserProfile): boolean {
     || profile.benefitPreferenceAnswer !== undefined,
   );
 }
+
+/**
+ * True when the stored quiz state reflects a quiz the user actually went through:
+ * at least one answer, or an explicit skip. A blank profile (e.g. written when
+ * /quiz was merely opened) is not enough to personalise results.
+ */
+export function hasUsableQuizProfile(profile: UserProfile): boolean {
+  return hasUserProfileAnswers(profile)
+    || profile.requiredFeatures.length > 0
+    || profile.preferredTier !== undefined
+    || profile.tierTolerance !== undefined
+    || profile.skippedQuestions.length > 0;
+}

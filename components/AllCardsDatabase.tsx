@@ -6,7 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import { AllCardsCard } from "@/components/AllCardsCard";
 import { CardFilters, FILTER_GROUPS } from "@/components/CardFilters";
 import { Button } from "@/components/ui";
-import { EMPTY_FILTERS, filterCards, type CardFilterState, type FilterKey } from "@/lib/cardFilters";
+import { catalogueView, EMPTY_FILTERS, filterCards, type CardFilterState, type FilterKey } from "@/lib/cardFilters";
 import { sortCards, type CardSort } from "@/lib/cardSorting";
 import type { CryptoCard } from "@/lib/types";
 
@@ -33,6 +33,7 @@ export function AllCardsDatabase({ cards }: { cards: CryptoCard[] }) {
   const sort: CardSort = SORTS.some(([value]) => value === requestedSort) ? requestedSort! : "recommended";
   const results = useMemo(() => sortCards(filterCards(cards, filters), sort), [cards, filters, sort]);
   const activeCount = FILTER_GROUPS.reduce((count, group) => count + filters[group.key].length, 0);
+  const view = catalogueView(cards.length, results.length);
 
   function update(mutator: (params: URLSearchParams) => void) {
     const params = new URLSearchParams(searchParams.toString());
@@ -88,13 +89,15 @@ export function AllCardsDatabase({ cards }: { cards: CryptoCard[] }) {
             </div>
           ) : null}
 
-          {results.length ? (
+          {view === "results" ? (
             <>
               <div className="mt-5 grid gap-5 xl:grid-cols-2">
                 {results.map((card) => <AllCardsCard key={card.id} card={card} />)}
               </div>
               <p className="mt-6 text-xs text-muted">We may earn a referral fee. Rankings are not based on payout.</p>
             </>
+          ) : view === "catalogue_empty" ? (
+            <CatalogueUnavailable />
           ) : (
             <div className="mt-5 rounded-2xl border border-line bg-white px-6 py-16 text-center shadow-card">
               <h2 className="text-xl font-semibold">No cards match these filters.</h2>
@@ -104,6 +107,17 @@ export function AllCardsDatabase({ cards }: { cards: CryptoCard[] }) {
           )}
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Shown when the catalogue itself has no published cards — not a filter result. */
+export function CatalogueUnavailable() {
+  return (
+    <div className="mt-5 rounded-2xl border border-line bg-white px-6 py-16 text-center shadow-card">
+      <h2 className="text-xl font-semibold">The card catalog is temporarily unavailable.</h2>
+      <p className="mx-auto mt-2 max-w-md text-sm text-muted">No published cards are available right now. This is on our side, not your search — please check back shortly.</p>
+      <Button href="/" variant="secondary" className="mt-6">Return home</Button>
     </div>
   );
 }

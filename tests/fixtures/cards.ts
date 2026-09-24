@@ -15,6 +15,7 @@ type CardOverrides = {
   name?: string;
   status?: CryptoCard["status"];
   availability?: Partial<CryptoCard["availability"]>;
+  basics?: Partial<CryptoCard["basics"]>;
   features?: Partial<CryptoCard["features"]>;
   topUp?: Partial<CryptoCard["topUp"]>;
   tiers?: CardTier[];
@@ -25,7 +26,7 @@ export function makeCard(o: CardOverrides = {}): CryptoCard {
   return {
     id, slug: id, name: o.name ?? `Card ${id}`, status: o.status ?? "published",
     positioning: { tagline: "", shortDescription: "", bestFor: null, needsVerification: false },
-    basics: { issuer: "Issuer", network: "Visa", type: "debit", custodyModel: "provider_custody", fundingModel: "stablecoin", needsVerification: false },
+    basics: { issuer: "Issuer", network: "Visa", type: "debit", custodyModel: "provider_custody", fundingModel: "stablecoin", needsVerification: false, ...o.basics },
     availability: { countries: [], regions: [], exclusions: [], blocksUSPersons: false, needsVerification: false, ...o.availability },
     compatibility: { supportedAssets: ["USDC"], supportedChains: ["Ethereum"], needsVerification: false },
     fees: { monthly: "0", issuance: "0", annual: "0", foreignExchange: "0%", cryptoConversion: "0%", spending: "0%", atm: "0%", atmNote: null, needsVerification: false },

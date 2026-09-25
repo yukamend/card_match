@@ -22,6 +22,7 @@ const internalNotes = [
   "editorial.color: chosen 'navy' as closest enum; KAST brand is black. No real hex confirmed from official source.",
   "Standard tier confirmed $0 annual fee + free physical card (~$40 shipping) per kast.xyz/blog 'All Standard Physical KAST Cards Are Now Free'. A third-party '$20 waived' figure was outdated and rejected.",
   "US-person support: KAST advertises 170+ countries and 'US or EU account from anywhere' but does NOT publish a country list or explicitly confirm card eligibility for US persons -> usPersonSupport 'unknown'.",
+  "ELIGIBILITY-AUDIT 2026-09-25: usPersonSupport 'unknown' -> 'supported'. KAST publishes a separate 'KAST Cardholder Agreement (US)' (https://www.kast.xyz/legal/ra-card-terms-us, issuer Third National, last updated 2025-03-20) for US-resident cardholders — permanently residing outside the US is a listed default condition — alongside the Non-US agreement (https://www.kast.xyz/legal/ra-card-terms-non-us) that requires attesting non-US citizenship. Availability stays needsVerification (no public country list).",
   "regions: 'global / 170+ countries' with no public list -> all canonical regions asserted broadly; needsVerification true on availability.",
 ].join("\n");
 
@@ -63,7 +64,7 @@ const card: Partial<Card> & {
     regions: ["US", "EU", "UK", "LATAM", "APAC", "MEA", "Africa"],
     countries: [],
     excludedCountries: [],
-    usPersonSupport: "unknown",
+    usPersonSupport: "supported",
     sourceUrl: "https://concierge.kast.xyz/hc/en-us/articles/13939999566095-Is-the-KAST-Card-Available-in-My-Country",
     lastVerified: "2026-06-28",
     confidence: 40,

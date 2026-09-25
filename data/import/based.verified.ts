@@ -36,6 +36,7 @@ const internalNotes = [
   "US persons: BLOCKED (US is on the restricted list).",
   "Brand color real hex: enum 'orange' chosen for Based Orange brand accent (no exact hex published in docs).",
   "UNVERIFIED / needsVerification: issuer identity (BIN sponsor), custody model (docs do not state custodial vs self-custody), ATM withdrawal support, top-up methods beyond on-chain crypto, exact monthly fee (none stated => left null/unknown).",
+  "ELIGIBILITY-AUDIT 2026-09-25: basics.custodyModel 'unknown' -> 'provider_custody'. BasedApp Help Center ('Does BasedApp hold custody of my funds?', 'What is the difference between BasedApp Wallet and Card', https://help.basedapp.io/en/collections/4076523-card; read via official search snippets, the article URLs now return 404 to direct fetch): funds deposited into the BasedApp Card are stored in BasedApp's custody via Fireblocks; the trading wallet is self-custodial. Card custody is what matters for the card record. Keep basics.needsVerification true until the moved help articles are re-read directly.",
   "Sources:",
   "  https://basedapp.io/",
   "  https://basedapp.gitbook.io/docs",
@@ -71,7 +72,7 @@ const card: Partial<Card> & {
     issuer: null, // BIN sponsor not published
     network: "Visa",
     cardType: "debit",
-    custodyModel: "unknown", // docs do not state custodial vs self-custody
+    custodyModel: "provider_custody", // card balance held in BasedApp custody (Fireblocks); the separate wallet is self-custodial
     fundingModel: "crypto_balance", // on-chain balance auto-converted at POS
     needsVerification: true,
   },

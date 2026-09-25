@@ -25,6 +25,7 @@ const internalNotes = [
   "Cashback: 'up to 5%' cited in launch coverage as a promotional-window perk only; no standing base rate confirmed, so cardRewards.rate left null.",
   "Collateral assets per docs: HYPE, wstHYPE, UBTC, UETH, sUSDe, mETH, hbUSDT, Pendle PT-hbUSDT, RLP; marketing also lists BTC, ETH, SOL, stocks and gold. Chain is Hyperliquid / HyperEVM — not in canonical CHAIN_OPTIONS, so mapped to 'Other'.",
   "Regions left empty: '100+ countries / spend anywhere Visa is accepted' describes acceptance, not eligibility, and has no clean map to the canonical vocab. usPersonSupport left 'unknown'.",
+  "ELIGIBILITY-AUDIT 2026-09-25: usPersonSupport 'unknown' -> 'supported'. Official Terms of Use (https://hyperbeat.org/terms, last updated 2026-03-01): residents or citizens of the United States may use the Pay Service subject to the Hyperbeat Pay Cardholder Agreement (U.S.) eligibility requirements. Restricted jurisdictions are Ontario (Canada) and sanctioned countries, not the US. Regions/other availability fields untouched.",
 ].join("\n");
 
 const card: Partial<Card> & {
@@ -63,7 +64,7 @@ const card: Partial<Card> & {
     regions: [],
     countries: [],
     excludedCountries: [],
-    usPersonSupport: "unknown",
+    usPersonSupport: "supported",
     sourceUrl: "https://docs.hyperbeat.org/liquid-banking",
     lastVerified: "2026-06-25",
     confidence: 40,

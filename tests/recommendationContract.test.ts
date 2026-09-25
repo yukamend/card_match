@@ -41,6 +41,7 @@ test("populated catalogue with eligible products reports matches and accurate co
     // us-only is excluded at card level, so only eu-a (2 tiers) and eu-b (1 tier) reach tier checks.
     tiersEvaluated: 3,
     eligibleTiers: 3,
+    needsVerification: 0,
   });
   assertCountsAreConsistent(response);
   assert.deepEqual(response.result.excludedCards.map(({ card }) => card.id), ["us-only"]);
@@ -78,7 +79,7 @@ test("an empty published catalogue is reported as catalogue_empty", () => {
   const response = buildRecommendationResponse(germany, []);
   assert.equal(response.outcome, "catalogue_empty");
   assert.deepEqual(response.counts, {
-    productsLoaded: 0, productsEvaluated: 0, eligible: 0, excluded: 0, tiersEvaluated: 0, eligibleTiers: 0,
+    productsLoaded: 0, productsEvaluated: 0, eligible: 0, excluded: 0, tiersEvaluated: 0, eligibleTiers: 0, needsVerification: 0,
   });
   assert.equal(response.result.categoryWinners.bestOverall, null);
 });
@@ -116,11 +117,11 @@ test("a representative APAC profile gets eligible matches from the local catalog
   assert.equal(response.outcome, "matches");
   assert.ok(response.counts.eligible > 0);
   assertCountsAreConsistent(response);
-  for (const { card } of response.result.recommendedCards) {
-    assert.ok(
-      card.availability.regions.includes("APAC") || card.availability.countries.includes("Singapore"),
-      `${card.slug} is available in Singapore`,
-    );
+  for (const { card, eligibility } of response.result.recommendedCards) {
+    // A listed card either covers Singapore or says its availability needs verification.
+    const covers = card.availability.regions.includes("APAC") || card.availability.countries.includes("Singapore");
+    const flagged = eligibility.warnings.some(({ category }) => category === "eligibility");
+    assert.ok(covers || flagged, `${card.slug} covers Singapore or flags availability`);
   }
 });
 

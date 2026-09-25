@@ -1,0 +1,71 @@
+name: Eligibility data audit
+
+# Non-blocking report on the eligibility-critical fields of the live, published
+# catalogue. Reads the public recommendations API only (no database access, no
+# secrets, no writes) and never fails the run: findings are published to the
+# job summary and raised as a warning annotation for editors to act on.
+
+on:
+  schedule:
+    - cron: "0 6 * * 1" # Mondays 06:00 UTC
+  push:
+    branches: [main]
+    paths:
+      - "lib/eligibility*.ts"
+      - "scripts/audit-eligibility.ts"
+      - ".github/workflows/eligibility-audit.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eligibility-audit
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      SITE_URL: ${{ vars.PRODUCTION_SITE_URL || 'https://cardmatch.bimlabs.xyz' }}
+      NEXT_TELEMETRY_DISABLED: "1"
+
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci
+
+      - name: Fetch published catalogue
+        # Any valid profile returns every published card, split between the
+        # recommended and excluded lists; the audit reads both.
+        run: |
+          curl --fail --silent --show-error --max-time 60 \
+            -X POST "$SITE_URL/api/recommendations" \
+            -H "Content-Type: application/json" \
+            -d '{"country":"Germany","usPerson":false}' \
+            -o catalogue.json
+
+      - name: Audit eligibility fields
+        run: |
+          set +e
+          npx tsx scripts/audit-eligibility.ts --file catalogue.json > report.txt
+          status=$?
+          set -e
+          {
+            echo "## Eligibility data audit"
+            echo
+            echo "Source: \`$SITE_URL\` (published, active cards). Policy: \`lib/eligibilityAudit.ts\`."
+            echo
+            echo '```'
+            cat report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          case "$status" in
+            0) echo "No critical eligibility findings." ;;
+            1) echo "::warning title=Eligibility data audit::$(tail -n 1 report.txt) See the job summary for card slugs and field paths." ;;
+            *) echo "::warning title=Eligibility data audit::The audit could not run (exit $status)." ; cat report.txt ;;
+          esac

@@ -78,6 +78,27 @@ function CompareToggle({
   );
 }
 
+/**
+ * Shown when eligibility could not be confirmed. Deliberately not phrased as a
+ * conflict: the data is missing or unverified, so the user has to check.
+ */
+function EligibilityNotice({ checks }: { checks: string[] }) {
+  const shown = checks.slice(0, 3);
+  return (
+    <div role="note" className="mb-5 rounded-xl border border-[#e7c089] bg-[#fdf6ea] px-4 py-3">
+      <p className="flex items-center gap-2 text-sm font-semibold text-[#7a4104]">
+        <AlertTriangle className="h-4 w-4 shrink-0" /> Eligibility needs verification
+      </p>
+      <ul className="mt-2 grid gap-1.5 text-sm leading-5 text-[#5c3a12]">
+        {shown.map((check) => <li key={check}>{check}</li>)}
+      </ul>
+      {checks.length > shown.length ? (
+        <p className="mt-1.5 text-xs text-[#7a4104]">+{checks.length - shown.length} more to check with the provider.</p>
+      ) : null}
+    </div>
+  );
+}
+
 /** Shared detail body, used expanded in the hero and on-open in accordion rows. */
 function ResultCardDetail({
   recommendation,
@@ -91,11 +112,12 @@ function ResultCardDetail({
   awards?: string[];
 }) {
   const { card, tierRequirements } = recommendation;
-  const { fitReasons, cautions, verifyCount, cashback, monthlyValue, applyUrl, detailUrl, hasReferral, highlightBadges } =
+  const { fitReasons, cautions, verifyCount, eligibilityChecks, cashback, monthlyValue, applyUrl, detailUrl, hasReferral, highlightBadges } =
     presentation;
 
   return (
     <div className="min-w-0">
+      {eligibilityChecks ? <EligibilityNotice checks={eligibilityChecks} /> : null}
       {awards.length || highlightBadges.length ? (
         <div className="flex flex-wrap items-center gap-2">
           <AwardChips awards={awards} />
@@ -171,7 +193,7 @@ function ResultCardDetail({
                 <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[#944f05]" /> {caution}
               </span>
             ))}
-            {!cautions.length ? (
+            {!cautions.length && !eligibilityChecks ? (
               <span className="flex items-start gap-3 py-2.5 text-sm leading-5 text-muted">
                 <Check className="mt-0.5 h-4 w-4 shrink-0 text-moss" /> No specific blockers for your profile.
               </span>
@@ -316,6 +338,11 @@ function RowResultCard({ recommendation, rank, presentation, expanded, onToggle,
           <span className="min-w-0 flex-1">
             <span className="block truncate font-semibold">{card.name}</span>
             <span className="mt-0.5 block truncate text-xs text-muted">{subtitle}</span>
+            {presentation.eligibilityChecks ? (
+              <span className="mt-1 inline-flex items-center gap-1 text-xs font-semibold text-[#944f05]">
+                <AlertTriangle className="h-3.5 w-3.5" /> Verify eligibility
+              </span>
+            ) : null}
           </span>
           {awards[0] ? (
             <span className="hidden shrink-0 items-center gap-1 rounded-full border border-moss/30 bg-[#efeef6] px-2.5 py-1 text-xs font-semibold text-moss lg:inline-flex">

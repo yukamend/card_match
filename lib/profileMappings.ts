@@ -52,6 +52,15 @@ export function normalizeRegion(value: string | undefined): Region | undefined {
 export interface CountryOption {
   name: string;
   region: Region;
+  /** ISO 3166-1 alpha-2 code; card data sometimes lists countries by code. */
+  code?: string;
+  /**
+   * True when `region` is only the nearest quiz grouping, not membership of the
+   * bloc a card's region availability refers to (e.g. Canada under "US",
+   * Switzerland or Russia under "EU/EEA"). Region-level card support or
+   * exclusion is never applied to these countries.
+   */
+  approximateRegion?: true;
 }
 
 /**
@@ -61,96 +70,138 @@ export interface CountryOption {
  */
 export const COUNTRIES: CountryOption[] = [
   // North America (US person handled separately)
-  { name: "United States", region: "US" },
-  { name: "Canada", region: "US" },
+  { name: "United States", region: "US", code: "US" },
+  { name: "Canada", region: "US", code: "CA", approximateRegion: true },
   // Europe (EU / EEA)
-  { name: "Germany", region: "EU" },
-  { name: "France", region: "EU" },
-  { name: "Spain", region: "EU" },
-  { name: "Italy", region: "EU" },
-  { name: "Netherlands", region: "EU" },
-  { name: "Belgium", region: "EU" },
-  { name: "Austria", region: "EU" },
-  { name: "Ireland", region: "EU" },
-  { name: "Portugal", region: "EU" },
-  { name: "Poland", region: "EU" },
-  { name: "Sweden", region: "EU" },
-  { name: "Denmark", region: "EU" },
-  { name: "Finland", region: "EU" },
-  { name: "Norway", region: "EU" },
-  { name: "Switzerland", region: "EU" },
-  { name: "Estonia", region: "EU" },
-  { name: "Lithuania", region: "EU" },
-  { name: "Latvia", region: "EU" },
-  { name: "Czechia", region: "EU" },
-  { name: "Hungary", region: "EU" },
-  { name: "Greece", region: "EU" },
-  { name: "Romania", region: "EU" },
-  { name: "Bulgaria", region: "EU" },
-  { name: "Croatia", region: "EU" },
-  { name: "Slovenia", region: "EU" },
-  { name: "Slovakia", region: "EU" },
-  { name: "Luxembourg", region: "EU" },
-  { name: "Malta", region: "EU" },
-  { name: "Cyprus", region: "EU" },
+  { name: "Germany", region: "EU", code: "DE" },
+  { name: "France", region: "EU", code: "FR" },
+  { name: "Spain", region: "EU", code: "ES" },
+  { name: "Italy", region: "EU", code: "IT" },
+  { name: "Netherlands", region: "EU", code: "NL" },
+  { name: "Belgium", region: "EU", code: "BE" },
+  { name: "Austria", region: "EU", code: "AT" },
+  { name: "Ireland", region: "EU", code: "IE" },
+  { name: "Portugal", region: "EU", code: "PT" },
+  { name: "Poland", region: "EU", code: "PL" },
+  { name: "Sweden", region: "EU", code: "SE" },
+  { name: "Denmark", region: "EU", code: "DK" },
+  { name: "Finland", region: "EU", code: "FI" },
+  { name: "Norway", region: "EU", code: "NO" },
+  { name: "Switzerland", region: "EU", code: "CH", approximateRegion: true },
+  { name: "Estonia", region: "EU", code: "EE" },
+  { name: "Lithuania", region: "EU", code: "LT" },
+  { name: "Latvia", region: "EU", code: "LV" },
+  { name: "Czechia", region: "EU", code: "CZ" },
+  { name: "Hungary", region: "EU", code: "HU" },
+  { name: "Greece", region: "EU", code: "GR" },
+  { name: "Romania", region: "EU", code: "RO" },
+  { name: "Bulgaria", region: "EU", code: "BG" },
+  { name: "Croatia", region: "EU", code: "HR" },
+  { name: "Slovenia", region: "EU", code: "SI" },
+  { name: "Slovakia", region: "EU", code: "SK" },
+  { name: "Luxembourg", region: "EU", code: "LU" },
+  { name: "Malta", region: "EU", code: "MT" },
+  { name: "Cyprus", region: "EU", code: "CY" },
   // United Kingdom
-  { name: "United Kingdom", region: "UK" },
+  { name: "United Kingdom", region: "UK", code: "GB" },
   // Latin America
-  { name: "Brazil", region: "LATAM" },
-  { name: "Mexico", region: "LATAM" },
-  { name: "Argentina", region: "LATAM" },
-  { name: "Colombia", region: "LATAM" },
-  { name: "Chile", region: "LATAM" },
-  { name: "Peru", region: "LATAM" },
-  { name: "Venezuela", region: "LATAM" },
-  { name: "Uruguay", region: "LATAM" },
-  { name: "Ecuador", region: "LATAM" },
-  { name: "Bolivia", region: "LATAM" },
-  { name: "Cuba", region: "LATAM" },
+  { name: "Brazil", region: "LATAM", code: "BR" },
+  { name: "Mexico", region: "LATAM", code: "MX" },
+  { name: "Argentina", region: "LATAM", code: "AR" },
+  { name: "Colombia", region: "LATAM", code: "CO" },
+  { name: "Chile", region: "LATAM", code: "CL" },
+  { name: "Peru", region: "LATAM", code: "PE" },
+  { name: "Venezuela", region: "LATAM", code: "VE" },
+  { name: "Uruguay", region: "LATAM", code: "UY" },
+  { name: "Ecuador", region: "LATAM", code: "EC" },
+  { name: "Bolivia", region: "LATAM", code: "BO" },
+  { name: "Cuba", region: "LATAM", code: "CU" },
   // Asia-Pacific
-  { name: "Singapore", region: "APAC" },
-  { name: "Hong Kong", region: "APAC" },
-  { name: "Japan", region: "APAC" },
-  { name: "South Korea", region: "APAC" },
-  { name: "Australia", region: "APAC" },
-  { name: "New Zealand", region: "APAC" },
-  { name: "India", region: "APAC" },
-  { name: "Indonesia", region: "APAC" },
-  { name: "Malaysia", region: "APAC" },
-  { name: "Thailand", region: "APAC" },
-  { name: "Vietnam", region: "APAC" },
-  { name: "Philippines", region: "APAC" },
-  { name: "China", region: "APAC" },
-  { name: "Taiwan", region: "APAC" },
-  { name: "Bangladesh", region: "APAC" },
-  { name: "Nepal", region: "APAC" },
+  { name: "Singapore", region: "APAC", code: "SG" },
+  { name: "Hong Kong", region: "APAC", code: "HK" },
+  { name: "Japan", region: "APAC", code: "JP" },
+  { name: "South Korea", region: "APAC", code: "KR" },
+  { name: "Australia", region: "APAC", code: "AU" },
+  { name: "New Zealand", region: "APAC", code: "NZ" },
+  { name: "India", region: "APAC", code: "IN" },
+  { name: "Indonesia", region: "APAC", code: "ID" },
+  { name: "Malaysia", region: "APAC", code: "MY" },
+  { name: "Thailand", region: "APAC", code: "TH" },
+  { name: "Vietnam", region: "APAC", code: "VN" },
+  { name: "Philippines", region: "APAC", code: "PH" },
+  { name: "China", region: "APAC", code: "CN" },
+  { name: "Taiwan", region: "APAC", code: "TW" },
+  { name: "Bangladesh", region: "APAC", code: "BD" },
+  { name: "Nepal", region: "APAC", code: "NP" },
   // Middle East
-  { name: "United Arab Emirates", region: "MEA" },
-  { name: "Saudi Arabia", region: "MEA" },
-  { name: "Israel", region: "MEA" },
-  { name: "Turkey", region: "MEA" },
-  { name: "Qatar", region: "MEA" },
-  { name: "Kuwait", region: "MEA" },
-  { name: "Bahrain", region: "MEA" },
-  { name: "Iraq", region: "MEA" },
-  { name: "Syria", region: "MEA" },
+  { name: "United Arab Emirates", region: "MEA", code: "AE" },
+  { name: "Saudi Arabia", region: "MEA", code: "SA" },
+  { name: "Israel", region: "MEA", code: "IL" },
+  { name: "Turkey", region: "MEA", code: "TR" },
+  { name: "Qatar", region: "MEA", code: "QA" },
+  { name: "Kuwait", region: "MEA", code: "KW" },
+  { name: "Bahrain", region: "MEA", code: "BH" },
+  { name: "Iraq", region: "MEA", code: "IQ" },
+  { name: "Syria", region: "MEA", code: "SY" },
   // Africa
-  { name: "Nigeria", region: "Africa" },
-  { name: "South Africa", region: "Africa" },
-  { name: "Kenya", region: "Africa" },
-  { name: "Egypt", region: "Africa" },
-  { name: "Ghana", region: "Africa" },
-  { name: "Morocco", region: "Africa" },
+  { name: "Nigeria", region: "Africa", code: "NG" },
+  { name: "South Africa", region: "Africa", code: "ZA" },
+  { name: "Kenya", region: "Africa", code: "KE" },
+  { name: "Egypt", region: "Africa", code: "EG" },
+  { name: "Ghana", region: "Africa", code: "GH" },
+  { name: "Morocco", region: "Africa", code: "MA" },
   // Other commonly-excluded jurisdictions
-  { name: "Russia", region: "EU" },
-  { name: "Belarus", region: "EU" },
-  { name: "Ukraine", region: "EU" },
-  { name: "North Korea", region: "APAC" },
+  { name: "Russia", region: "EU", code: "RU", approximateRegion: true },
+  { name: "Belarus", region: "EU", code: "BY", approximateRegion: true },
+  { name: "Ukraine", region: "EU", code: "UA", approximateRegion: true },
+  { name: "North Korea", region: "APAC", code: "KP" },
 ];
 
 const COUNTRY_REGION_LOOKUP: Record<string, Region> = Object.fromEntries(
   COUNTRIES.map((country) => [country.name.toLowerCase(), country.region]),
 );
+
+/** Spelling variants seen in card data and user input, keyed by lower-case alias. */
+const COUNTRY_ALIASES: Record<string, string> = {
+  usa: "United States", "u.s.": "United States", "u.s.a.": "United States", "united states of america": "United States",
+  uk: "United Kingdom", "great britain": "United Kingdom", britain: "United Kingdom",
+  "czech republic": "Czechia",
+  "mainland china": "China", "china (mainland)": "China", prc: "China", "people's republic of china": "China",
+  uae: "United Arab Emirates",
+  korea: "South Korea", "republic of korea": "South Korea", "korea, republic of": "South Korea",
+  dprk: "North Korea", "korea, democratic people's republic of": "North Korea",
+  "türkiye": "Turkey", turkiye: "Turkey",
+  "viet nam": "Vietnam",
+  "russian federation": "Russia",
+};
+
+const COUNTRY_BY_KEY: Map<string, CountryOption> = new Map(
+  COUNTRIES.flatMap((country) => [
+    [country.name.toLowerCase(), country] as const,
+    ...(country.code ? [[country.code.toLowerCase(), country] as const] : []),
+  ]),
+);
+
+/**
+ * Canonical key for a country string from card data or the quiz: resolves ISO
+ * codes and common aliases, case-insensitively. Unknown names fall back to their
+ * trimmed lower-case form so exact spellings still match each other.
+ */
+export function normalizeCountry(value: string | undefined): string | undefined {
+  if (!value) return undefined;
+  const key = value.trim().toLowerCase();
+  if (!key) return undefined;
+  const alias = COUNTRY_ALIASES[key];
+  if (alias) return alias.toLowerCase();
+  const known = COUNTRY_BY_KEY.get(key);
+  return known ? known.name.toLowerCase() : key;
+}
+
+/** The known country option for a string (name, ISO code, or alias), if any. */
+export function findCountry(value: string | undefined): CountryOption | undefined {
+  const key = normalizeCountry(value);
+  return key ? COUNTRY_BY_KEY.get(key) : undefined;
+}
 
 /** Resolve the region for a country label (case-insensitive). Accepts region strings too. */
 export function regionForCountry(country: string | undefined): string | undefined {

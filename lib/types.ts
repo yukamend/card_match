@@ -319,8 +319,45 @@ export interface ScoreBreakdown {
   warnings: string[];
 }
 
+export type EligibilityCategory =
+  | "eligibility" // location
+  | "us_person"
+  | "custody"
+  | "features"
+  | "top_up"
+  | "lockup"
+  | "tier";
+
+/** A confirmed conflict between a verified product (or tier) fact and a user requirement. */
 export interface ExclusionReason {
   cardId: string;
-  category: string;
+  category: EligibilityCategory | string;
+  /** User-facing sentence. */
   reason: string;
+  /** Stable identifier for the rule, e.g. "location.country_excluded"; used for de-duplication. */
+  code: string;
+  /** The user's requirement involved, e.g. "You live in Russia". */
+  requirement: string;
+  /** The verified product fact that conflicts, e.g. "Availability excludes Russia". */
+  fact: string;
+  /** Set when the conflict is specific to one tier. */
+  tierId?: string;
+  tierName?: string;
+}
+
+export type EligibilityStatus = "eligible" | "ineligible" | "needs_verification";
+
+/** Eligibility that could not be confirmed either way because data is missing, unknown, or unverified. */
+export interface EligibilityWarning {
+  code: string;
+  category: EligibilityCategory;
+  message: string;
+  tierId?: string;
+  tierName?: string;
+}
+
+export interface EligibilityEvaluation {
+  status: EligibilityStatus;
+  exclusions: ExclusionReason[];
+  warnings: EligibilityWarning[];
 }

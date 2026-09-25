@@ -26,6 +26,11 @@ export interface ResultPresentation {
   cautions: string[];
   /** Count of generic "needs verification" notes, aggregated into one line. */
   verifyCount: number;
+  /**
+   * Eligibility requirements that couldn't be confirmed either way (location, US
+   * persons, must-haves, tier conditions). Null when eligibility is confirmed.
+   */
+  eligibilityChecks: string[] | null;
   cashback: {
     label: string | null;
     estimateText: string;
@@ -123,8 +128,9 @@ export function buildFitReasons(recommendation: ScoredRecommendation, user: User
   if (user.requiredFeatures.includes("physical_card") && card.features.physicalCard === true) {
     reasons.push("You need a physical card — included");
   }
-  if (user.requiredFeatures.includes("apple_pay") && card.features.applePay === true) {
-    reasons.push("You need Apple Pay — supported");
+  if (user.requiredFeatures.includes("apple_pay") && (card.features.applePay === true || card.features.googlePay === true)) {
+    const wallets = [card.features.applePay === true ? "Apple Pay" : null, card.features.googlePay === true ? "Google Pay" : null].filter(Boolean);
+    reasons.push(`You need Apple Pay or Google Pay — ${wallets.join(" and ")} supported`);
   }
 
   const unique = Array.from(new Set(reasons));
@@ -276,6 +282,7 @@ export function selectAwards(result: RecommendationResult, user: UserProfile): C
 
 const EXCLUSION_SUMMARY_LABELS: Record<string, string> = {
   eligibility: "unavailable in your region",
+  us_person: "not open to US persons",
   custody: "custody mismatch",
   features: "missing a must-have",
   top_up: "top-up mismatch",
@@ -301,6 +308,9 @@ export function buildResultPresentation(
 ): ResultPresentation {
   const { card, selectedTier, score, tierReasons, tierWarnings } = recommendation;
   const { cautions, verifyCount } = partitionWarnings(Array.from(new Set([...tierWarnings, ...score.warnings])));
+  const eligibilityChecks = recommendation.eligibility.status === "needs_verification"
+    ? Array.from(new Set(recommendation.eligibility.warnings.map(({ message }) => message)))
+    : null;
   // tierReasons/score.reasons stay available for debugging, but the UI uses the
   // personalized fitReasons below.
   void tierReasons;
@@ -309,6 +319,7 @@ export function buildResultPresentation(
     highlightBadges: buildHighlightBadges(recommendation, user),
     cautions,
     verifyCount,
+    eligibilityChecks,
     cashback: buildCashback(recommendation, user),
     monthlyValue: estimateMonthlyCardValue(recommendation, user),
     applyUrl: card.links.referral ?? card.links.website,

@@ -32,6 +32,7 @@
     "import:cards:seed": "node scripts/check-node.mjs && payload run scripts/import-cards.ts -- --seed",
     "import:cards:seed:dry-run": "node scripts/check-node.mjs && payload run scripts/import-cards.ts -- --seed --dry-run",
     "reset:admin-password": "node scripts/check-node.mjs && payload run scripts/reset-admin-password.ts --",
+    "audit:eligibility": "node scripts/check-node.mjs && payload run scripts/audit-eligibility.ts --",
     "ci": "npm run migrate && npm run lint && npm run typecheck && npm test && npm run audit:prod && npm run build"
   },
   "dependencies": {

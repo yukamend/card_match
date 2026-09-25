@@ -231,7 +231,7 @@ export default function ResultsPage() {
           <section className="mt-16">
             <Card className="p-8 text-center">
               <h2 className="text-xl font-semibold">No eligible matches</h2>
-              <p className="mx-auto mt-2 max-w-xl text-sm text-muted">Each card below conflicts with your location, eligibility, or a requirement you marked as non-negotiable. Adjusting those answers is the quickest way to broaden the shortlist.</p>
+              <p className="mx-auto mt-2 max-w-xl text-sm text-muted">Each card below has a confirmed conflict with your location, US-person status, or a requirement you marked as non-negotiable. Adjusting those answers is the quickest way to broaden the shortlist.</p>
               <Button href="/quiz" variant="secondary" className="mt-6"><SlidersHorizontal className="h-4 w-4" /> Adjust answers</Button>
             </Card>
           </section>

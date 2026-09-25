@@ -35,8 +35,10 @@ export interface RecommendationCounts {
   excluded: number;
   /** Tier options checked for products that passed card-level eligibility. */
   tiersEvaluated: number;
-  /** Tier options that passed every tier-level exclusion. */
+  /** Tier options that were scored (verified-compatible, or needing verification when no verified option exists). */
   eligibleTiers: number;
+  /** Eligible products whose eligibility still needs verification (a subset of `eligible`). */
+  needsVerification: number;
 }
 
 export interface RecommendationSuccessResponse {
@@ -176,6 +178,7 @@ export function buildRecommendationResponse(profile: UserProfile, cards: CryptoC
     excluded: result.excludedCards.length,
     tiersEvaluated: result.evaluation.tiersEvaluated,
     eligibleTiers: result.evaluation.eligibleTiers,
+    needsVerification: result.evaluation.needsVerification,
   };
   return {
     version: RECOMMENDATION_CONTRACT_VERSION,

@@ -24,6 +24,7 @@ const internalNotes = [
   "- Regions: 'over 150 countries'; no explicit list published, so countries[] left empty. US supported via separate US program; intl program excludes US persons. Mapped to canonical regions broadly (US, EU, UK, LATAM, APAC, MEA, Africa) since 150+ countries spans all; needsVerification=true.",
   "- Cashback reward asset: stablecoins (USDC and/or USDT); per blog paid in USDT on Arbitrum via Merkle distribution.",
   "- Brand color: dark navy with blue accents (no published hex). Used 'navy' from the allowed enum.",
+  "ELIGIBILITY-AUDIT 2026-09-25: tria-signature and tria-premium requiresSubscription 'unknown' -> 'yes'. Official Tria blog 'Signature & Premium Memberships' (https://blogs.tria.so/en/signature-premium-membership-discount, 2026-08-17): regular membership price Signature $109, Premium $250; the promo applied only to the initial purchase and renewals return to regular pricing. tria-virtual left 'unknown': Season 3 post (https://blogs.tria.so/en/season-3-cashback-and-membership, 2026-06-01) says Virtual is free 'for a limited time' with no end date and 'check the app for the latest card pricing'.",
 ].join("\n");
 
 const card: Partial<Card> & {
@@ -209,7 +210,7 @@ const card: Partial<Card> & {
       monthlyFee: null,
       issuanceFee: null,
       requiresTokenLockup: "no",
-      requiresSubscription: "unknown",
+      requiresSubscription: "yes", // paid membership with renewals (ELIGIBILITY-AUDIT 2026-09-25)
       lockupAmountNote: null,
       minBalanceNote: null,
       physicalCardMaterial: "plastic",
@@ -284,7 +285,7 @@ const card: Partial<Card> & {
       monthlyFee: null,
       issuanceFee: null,
       requiresTokenLockup: "no",
-      requiresSubscription: "unknown",
+      requiresSubscription: "yes", // paid membership with renewals (ELIGIBILITY-AUDIT 2026-09-25)
       lockupAmountNote: null,
       minBalanceNote: null,
       physicalCardMaterial: "metal",

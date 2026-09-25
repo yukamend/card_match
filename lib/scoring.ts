@@ -1,6 +1,7 @@
 import type {
   CardTier,
   CryptoCard,
+  EligibilityWarning,
   ExclusionReason,
   MonthlySpendBand,
   RewardCategory,
@@ -10,6 +11,7 @@ import type {
   UserProfile,
 } from "@/lib/types";
 import { createEmptyUserProfile } from "@/lib/userProfile";
+import { evaluateCardEligibility, evaluateLocation, selectedTierEligibility, tierCandidates, type CardEligibility } from "@/lib/eligibility";
 import { getTierRequirements } from "@/lib/tierRequirements";
 import { estimateCashbackForMonthlySpend, getMatchingCashbackPrograms, monthlySpendFromBand, selectedCashbackCategories } from "@/lib/cashback";
 import { canonicalChain, cashbackCategoriesForUseCases, effectiveCustodyLevel, regionForCountry, TIER_PREFERENCE_MAP } from "@/lib/profileMappings";
@@ -134,104 +136,13 @@ function includesIgnoreCase(values: string[], target: string | undefined): boole
   return values.some((value) => value.toLowerCase() === target.toLowerCase());
 }
 
-type LocationFit = { hasLocationData: boolean; blocked: boolean; supported: boolean };
-
-/** Single source of truth for whether a card is available to the user's location. */
-function evaluateLocation(user: UserProfile, card: CryptoCard): LocationFit {
-  const hasLocationData = card.availability.countries.length > 0 || card.availability.regions.length > 0;
-  const blocked = includesIgnoreCase(card.availability.exclusions, user.country)
-    || includesIgnoreCase(card.availability.exclusions, user.region);
-  const supported = !blocked && (
-    includesIgnoreCase(card.availability.countries, user.country)
-    || includesIgnoreCase(card.availability.regions, user.region)
-  );
-  return { hasLocationData, blocked, supported };
-}
-
-function requiresFeature(user: UserProfile, ...aliases: string[]): boolean {
-  const required = new Set(user.requiredFeatures.map((feature) => feature.toLowerCase()));
-  return aliases.some((alias) => required.has(alias.toLowerCase()));
-}
-
 /**
- * Metal availability is reported per-tier. Mirror the conservative `physical_card`
- * check: only exclude when at least one tier reports metal status and none of them
- * offer it. "unknown" tiers are treated as inconclusive, never as a hard no.
+ * Why a card is excluded for this user: product-level conflicts, or — when every
+ * tier conflicts — each tier's conflicts. Empty when the card stays listed
+ * (including when its eligibility needs verification). Rules live in lib/eligibility.
  */
-function metalCardKnownUnavailable(card: CryptoCard): boolean {
-  const reported = card.tiers.filter(
-    (tier) => tier.metalCardAvailable !== undefined || tier.physicalCardMaterial !== undefined,
-  );
-  if (!reported.length) return false;
-  return reported.every(
-    (tier) =>
-      tier.metalCardAvailable === false ||
-      tier.physicalCardMaterial === "plastic" ||
-      tier.physicalCardMaterial === "virtual_only",
-  );
-}
-
-function baseExclusions(user: UserProfile, card: CryptoCard): ExclusionReason[] {
-  const reasons: ExclusionReason[] = [];
-  const { hasLocationData, blocked: locationBlocked, supported: locationSupported } = evaluateLocation(user, card);
-  if ((user.country || user.region) && (locationBlocked || hasLocationData) && !locationSupported) {
-    reasons.push({ cardId: card.id, category: "eligibility", reason: "Card is not listed as available in the selected country or region." });
-  }
-  if (user.usPerson === true && card.availability.blocksUSPersons === true) {
-    reasons.push({ cardId: card.id, category: "eligibility", reason: "Card does not accept US persons." });
-  }
-  if (user.custodyPreferenceLevel === 4 && card.basics.custodyModel === "provider_custody") {
-    reasons.push({ cardId: card.id, category: "custody", reason: "Excluded because you selected self-custody only." });
-  }
-  if (requiresFeature(user, "physical_card") && card.features.physicalCard === false) {
-    reasons.push({ cardId: card.id, category: "features", reason: "A physical card is required but not supported." });
-  }
-  if (requiresFeature(user, "apple_pay", "mobile_wallet") && card.features.applePay === false) {
-    reasons.push({ cardId: card.id, category: "features", reason: "Apple Pay is required but not supported." });
-  }
-  if (requiresFeature(user, "metal_card") && metalCardKnownUnavailable(card)) {
-    reasons.push({ cardId: card.id, category: "features", reason: "A metal card is required but not offered." });
-  }
-
-  if (user.topUpMethods.length) {
-    const matches = user.topUpMethods.some((method) => card.topUp.methods.includes(method));
-    if (!matches && !card.topUp.needsVerification) {
-      reasons.push({ cardId: card.id, category: "top_up", reason: "Card supports none of the selected top-up methods." });
-    }
-  }
-  if (requiresFeature(user, "stablecoin_top_up") && !card.topUp.methods.includes("stablecoins") && !card.topUp.needsVerification) {
-    reasons.push({ cardId: card.id, category: "top_up", reason: "Stablecoin top-up is required but not supported." });
-  }
-  return reasons;
-}
-
-function tierExclusions(user: UserProfile, card: CryptoCard, tier: CardTier | null): ExclusionReason[] {
-  const reasons: ExclusionReason[] = [];
-  const lockupRequired = tier ? tier.requiresTokenLockup : card.features.lockupRequired;
-  if ((user.lockupTolerance === "no" || user.priorities.includes("no_lockup")) && lockupRequired === true) {
-    reasons.push({ cardId: card.id, category: "lockup", reason: `${tier?.name ?? "Card"} requires a token lockup.` });
-  }
-  if (user.tierTolerance === "free_only" && tier) {
-    if ((tier.monthlyFee !== null && tier.monthlyFee > 0) || tier.requiresTokenLockup === true || tier.requiresSubscription === true) {
-      reasons.push({ cardId: card.id, category: "tier", reason: `${tier.name} is not compatible with a free-only tier preference.` });
-    }
-  }
-  return reasons;
-}
-
-function tierCandidates(card: CryptoCard): Array<CardTier | null> {
-  const tiers = Array.isArray(card.tiers) ? card.tiers.filter((tier): tier is CardTier => Boolean(tier && typeof tier.id === "string")) : [];
-  return tiers.length ? tiers : [null];
-}
-
 export function getExclusionReasons(user: UserProfile, card: CryptoCard): ExclusionReason[] {
-  const base = baseExclusions(user, card);
-  if (base.length) return base;
-  const exclusionsByTier = tierCandidates(card).map((tier) => tierExclusions(user, card, tier));
-  if (exclusionsByTier.some((reasons) => reasons.length === 0)) return [];
-  const unique = new Map<string, ExclusionReason>();
-  exclusionsByTier.flat().forEach((reason) => unique.set(`${reason.category}-${reason.reason}`, reason));
-  return Array.from(unique.values());
+  return evaluateCardEligibility(user, card).exclusions;
 }
 
 function clamp(value: number, minimum: number, maximum: number): number {
@@ -437,11 +348,12 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
   }
 
   let eligibility = 0;
-  const { hasLocationData, supported: locationSupported } = evaluateLocation(user, card);
-  if (user.country || user.region) {
-    if (locationSupported) { eligibility += 17; reasons.push("Available in the selected region"); }
-    else if (!hasLocationData) { eligibility += 7; warnings.add("Regional availability needs verification."); }
-  } else { eligibility += 7; warnings.add("No country or region was provided."); }
+  // Same point values as before; the location basis decides which applies.
+  const location = evaluateLocation(user, card);
+  if (location.basis === "no_user_location") { eligibility += 7; warnings.add("No country or region was provided."); }
+  else if (location.basis === "country_supported" || location.basis === "region_supported") {
+    eligibility += 17; reasons.push("Available in the selected region");
+  } else if (location.status === "needs_verification") { eligibility += 7; warnings.add("Regional availability needs verification."); }
   if (user.usPerson === false || card.availability.blocksUSPersons === false) eligibility += 8;
   else if (user.usPerson === true && card.availability.blocksUSPersons === true) eligibility += 0;
   else { eligibility += 4; warnings.add("US-person eligibility needs verification."); }
@@ -587,9 +499,8 @@ function scoreCardTier(user: UserProfile, card: CryptoCard, tier: CardTier | nul
 }
 
 export function scoreCard(user: UserProfile, card: CryptoCard): ScoreBreakdown {
-  const base = baseExclusions(user, card);
-  const compatible = tierCandidates(card).filter((tier) => base.length === 0 && tierExclusions(user, card, tier).length === 0);
-  const candidates = compatible.length ? compatible : tierCandidates(card);
+  const { candidates: eligibleTiers } = evaluateCardEligibility(user, card);
+  const candidates = eligibleTiers.length ? eligibleTiers.map(({ tier }) => tier) : tierCandidates(card);
   return candidates.map((tier) => scoreCardTier(user, card, tier)).sort((a, b) => b.total - a.total)[0];
 }
 
@@ -606,6 +517,15 @@ export function getConfidence(user: UserProfile): number {
   return clamp(confidence, 0, 100);
 }
 
+export interface RecommendationEligibility {
+  /** "needs_verification" when a card or selected-tier requirement couldn't be confirmed either way. */
+  status: "eligible" | "needs_verification";
+  /** What couldn't be confirmed (product-level, then selected-tier). */
+  warnings: EligibilityWarning[];
+  /** Confirmed conflicts of this card's other tiers, which were not considered. */
+  rejectedTiers: ExclusionReason[];
+}
+
 export type RecommendedCardTier = {
   card: CryptoCard;
   selectedTier: CardTier | null;
@@ -613,6 +533,7 @@ export type RecommendedCardTier = {
   tierReasons: string[];
   tierWarnings: string[];
   tierRequirements: TierRequirements;
+  eligibility: RecommendationEligibility;
 };
 
 export type CardTierMatch = RecommendedCardTier;
@@ -625,8 +546,10 @@ export interface RecommendationEvaluation {
   productsEvaluated: number;
   /** Tier options checked for cards that passed card-level eligibility (a tierless card counts as one). */
   tiersEvaluated: number;
-  /** Tier options that passed every tier-level exclusion. */
+  /** Tier options that were scored (verified-compatible, or needing verification when no verified option exists). */
   eligibleTiers: number;
+  /** Recommended products whose eligibility needs verification. */
+  needsVerification: number;
 }
 
 export interface RecommendationResult {
@@ -658,10 +581,11 @@ function hasReward(match: RecommendedCardTier, category: RewardCategory): boolea
   return match.selectedTier.cashbackPrograms.some((program) => program.category === (category === "general_cashback" ? "general" : category));
 }
 
-function buildTierRecommendation(user: UserProfile, card: CryptoCard, tier: CardTier | null): RecommendedCardTier {
+function buildTierRecommendation(user: UserProfile, card: CryptoCard, tier: CardTier | null, eligibility: CardEligibility): RecommendedCardTier {
   const score = scoreCardTier(user, card, tier);
   const tierEvaluation = tier ? scoreTierForUser(user, card, tier) : null;
   return {
+    eligibility: { ...selectedTierEligibility(eligibility, tier), rejectedTiers: eligibility.rejectedTierReasons },
     card,
     selectedTier: tier,
     score,
@@ -679,18 +603,15 @@ export function getRecommendations(user: UserProfile, cards: CryptoCard[]): Reco
   let tiersEvaluated = 0;
 
   for (const card of publishedCards) {
-    const base = baseExclusions(user, card);
-    if (base.length) { excludedCards.push({ card, reasons: base }); continue; }
-    const candidates = tierCandidates(card);
-    tiersEvaluated += candidates.length;
-    const compatible = candidates.filter((tier) => tierExclusions(user, card, tier).length === 0);
-    if (!compatible.length) {
-      const unique = new Map<string, ExclusionReason>();
-      candidates.flatMap((tier) => tierExclusions(user, card, tier)).forEach((reason) => unique.set(`${reason.category}-${reason.reason}`, reason));
-      excludedCards.push({ card, reasons: Array.from(unique.values()) });
+    const eligibility = evaluateCardEligibility(user, card);
+    if (eligibility.status === "ineligible") {
+      excludedCards.push({ card, reasons: eligibility.exclusions });
+      // Product-level exclusions stop before tiers are checked.
+      tiersEvaluated += eligibility.tiers.length;
       continue;
     }
-    const scoredTiers = compatible.map((tier) => buildTierRecommendation(user, card, tier));
+    tiersEvaluated += eligibility.tiers.length;
+    const scoredTiers = eligibility.candidates.map(({ tier }) => buildTierRecommendation(user, card, tier, eligibility));
     compatibleTierMatches.push(...scoredTiers);
     const best = scoredTiers.sort((a, b) => {
       const scoreDifference = b.score.total - a.score.total;
@@ -716,6 +637,7 @@ export function getRecommendations(user: UserProfile, cards: CryptoCard[]): Reco
       productsEvaluated: publishedCards.length,
       tiersEvaluated,
       eligibleTiers: compatibleTierMatches.length,
+      needsVerification: recommendedCards.filter((match) => match.eligibility.status === "needs_verification").length,
     },
     categoryWinners: {
       bestOverall: recommendedCards[0] ?? null,

@@ -99,5 +99,8 @@ export function evaluationSummary(counts: RecommendationCounts): string {
       ? "We checked 1 published card and it was excluded by your answers."
       : `We checked ${cards(counts.productsEvaluated)} and all ${counts.productsEvaluated} were excluded by your answers.`;
   }
-  return `${counts.eligible} of ${cards(counts.productsEvaluated)} fit your answers.`;
+  const summary = `${counts.eligible} of ${cards(counts.productsEvaluated)} fit your answers`;
+  const unconfirmed = counts.needsVerification ?? 0;
+  if (!unconfirmed) return `${summary}.`;
+  return `${summary}; ${unconfirmed === counts.eligible ? (unconfirmed === 1 ? "it needs" : "all need") : `${unconfirmed} need`} an eligibility check.`;
 }

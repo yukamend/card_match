@@ -61,3 +61,18 @@ test("useCaseCashbackCategories maps use cases to cashback categories", () => {
   // De-duplicates overlapping categories across multiple use cases.
   assert.deepEqual(cashbackCategoriesForUseCases(["online_subscriptions", "business_expenses"]).sort(), ["ai_software", "subscriptions"]);
 });
+
+test("country normalisation resolves ISO codes, aliases and case", async () => {
+  const { findCountry, normalizeCountry } = await import("../lib/profileMappings");
+  assert.equal(normalizeCountry("SG"), "singapore");
+  assert.equal(normalizeCountry(" singapore "), "singapore");
+  assert.equal(normalizeCountry("Czech Republic"), "czechia");
+  assert.equal(normalizeCountry("Mainland China"), "china");
+  assert.equal(normalizeCountry("China (Mainland)"), "china");
+  assert.equal(normalizeCountry("USA"), "united states");
+  assert.equal(normalizeCountry("Antigua & Barbuda"), "antigua & barbuda");
+  assert.equal(findCountry("DE")?.name, "Germany");
+  assert.equal(findCountry("Canada")?.approximateRegion, true);
+  assert.equal(findCountry("Russia")?.approximateRegion, true);
+  assert.equal(findCountry("Norway")?.approximateRegion, undefined);
+});

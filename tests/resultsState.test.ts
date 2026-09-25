@@ -98,3 +98,10 @@ test("evaluation summaries use accurate counts", () => {
   const allExcluded = buildRecommendationResponse(profile, [cards[2], { ...cards[2], id: "d" }]);
   assert.equal(evaluationSummary(allExcluded.counts), "We checked 2 published cards and all 2 were excluded by your answers.");
 });
+
+test("evaluation summaries say how many listed cards still need an eligibility check", () => {
+  const counts = { productsLoaded: 5, productsEvaluated: 5, eligible: 3, excluded: 2, tiersEvaluated: 3, eligibleTiers: 3, needsVerification: 2 };
+  assert.equal(evaluationSummary(counts), "3 of 5 published cards fit your answers; 2 need an eligibility check.");
+  assert.equal(evaluationSummary({ ...counts, needsVerification: 3 }), "3 of 5 published cards fit your answers; all need an eligibility check.");
+  assert.equal(evaluationSummary({ ...counts, eligible: 1, excluded: 4, needsVerification: 1 }), "1 of 5 published cards fit your answers; it needs an eligibility check.");
+});

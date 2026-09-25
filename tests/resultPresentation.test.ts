@@ -142,3 +142,18 @@ test("cards without structured rewards remain visible with value fallback", () =
   assert.equal(presentation.monthlyValue.status, "unavailable");
   assert.equal(presentation.monthlyValue.primaryText, "Rewards need verification");
 });
+
+test("eligibility checks are surfaced only when eligibility needs verification", async () => {
+  const { makeCard } = await import("./fixtures/cards");
+  const { buildUserProfileFromAnswers } = await import("../lib/scoring");
+  const user = buildUserProfileFromAnswers({ country: "Germany", usPerson: true, requiredFeatures: ["apple_pay"] });
+  const confirmed = makeCard({ id: "confirmed", availability: { regions: ["EU"], blocksUSPersons: false, needsVerification: false } });
+  const unconfirmed = makeCard({ id: "unconfirmed", availability: { regions: ["EU"], blocksUSPersons: null, needsVerification: false }, features: { applePay: false, googlePay: true } });
+  const [first, second] = getRecommendations(user, [confirmed, unconfirmed]).recommendedCards
+    .sort((a, b) => a.card.id.localeCompare(b.card.id));
+
+  assert.equal(buildResultPresentation(first, user).eligibilityChecks, null);
+  const presentation = buildResultPresentation(second, user);
+  assert.deepEqual(presentation.eligibilityChecks, ["Whether the provider accepts US persons isn't recorded — check before applying."]);
+  assert.ok(presentation.fitReasons.includes("You need Apple Pay or Google Pay — Google Pay supported"));
+});
